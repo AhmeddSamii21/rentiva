@@ -47,6 +47,7 @@ interface Props {
   onProfileClick: () => void;
   onOpenFavorites: () => void;
   onOpenAlerts: () => void;
+  onOpenOffers: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -62,6 +63,7 @@ export default function Header({
   onProfileClick,
   onOpenFavorites,
   onOpenAlerts,
+  onOpenOffers,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -239,6 +241,18 @@ export default function Header({
                   }}
                 >
                   <span>المفضلة</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenOffers();
+                  }}
+                >
+                  <span>عروضي</span>
                 </button>
 
                 <div className="menu-divider" aria-hidden="true" />

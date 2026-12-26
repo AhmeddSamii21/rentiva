@@ -5,6 +5,9 @@ import Rail from './Rail';
 import ListingCard from './ListingCard';
 import BookingCard from './BookingCard';
 import FeasibilityCalculator from './FeasibilityCalculator';
+import OfferModal from './OfferModal';
+import HandoverChecklist from './HandoverChecklist';
+import type { DemoUser } from '../data/listings';
 
 interface Props {
   listing: Listing;
@@ -13,6 +16,10 @@ interface Props {
   onToggleFavourite: (id: string) => void;
   onBack: () => void;
   onOpen: (listing: Listing) => void;
+  user: DemoUser | null;
+  onRequireLogin: (afterLogin: () => void) => void;
+  onSendOffer: (listing: Listing, amount: number, message: string) => void;
+  onOpenContract: (listing: Listing) => void;
 }
 
 function hashOf(text: string): number {
@@ -150,7 +157,19 @@ function derive(listing: Listing): Derived {
   };
 }
 
-export default function DetailPage({ listing, favourite, favourites, onToggleFavourite, onBack, onOpen }: Props) {
+export default function DetailPage({
+  listing,
+  favourite,
+  favourites,
+  onToggleFavourite,
+  onBack,
+  onOpen,
+  user,
+  onRequireLogin,
+  onSendOffer,
+  onOpenContract,
+}: Props) {
+  const [offerOpen, setOfferOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [toast, setToast] = useState('');
@@ -401,10 +420,32 @@ export default function DetailPage({ listing, favourite, favourites, onToggleFav
                 </button>
               </div>
             </section>
+
+            <section className="detail-section">
+              <h2 className="detail-h2">عقد نموذجي</h2>
+              <p className="detail-description">
+                شوف شكل العقد وبنوده الأساسية قبل أي التزام — ده نموذج استرشادي تجريبي، مش عقد قانوني.
+              </p>
+              <button type="button" className="contract-open-btn" onClick={() => onOpenContract(listing)}>
+                شوف العقد النموذجي
+              </button>
+            </section>
+
+            <HandoverChecklist listingId={listing.id} />
           </div>
 
           <div className="detail-side" ref={bookingRef}>
-            <BookingCard listing={listing} onBooked={setToast} />
+            <BookingCard
+              listing={listing}
+              onBooked={setToast}
+              onMakeOffer={() => {
+                if (user) {
+                  setOfferOpen(true);
+                } else {
+                  onRequireLogin(() => setOfferOpen(true));
+                }
+              }}
+            />
           </div>
         </div>
 
@@ -432,6 +473,16 @@ export default function DetailPage({ listing, favourite, favourites, onToggleFav
           احجز معاينة
         </button>
       </div>
+
+      <OfferModal
+        open={offerOpen}
+        listing={listing}
+        onClose={() => setOfferOpen(false)}
+        onSend={(amount, message) => {
+          onSendOffer(listing, amount, message);
+          setOfferOpen(false);
+        }}
+      />
 
       {toast && (
         <div className="detail-toast" role="status">

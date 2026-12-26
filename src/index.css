@@ -1989,6 +1989,516 @@ html.dark .favorites-primary-btn {
   }
 }
 
+/* ---- Phase 5: offers ---- */
+.offer-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.offer-btn:hover {
+  border-color: var(--ink);
+}
+
+.offer-title {
+  margin-bottom: 10px;
+}
+
+.offer-listing-title {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.offer-current-rent {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.offer-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.offer-quick-chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.offer-quick-chip:hover {
+  border-color: var(--ink);
+}
+
+.offer-message-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.offer-textarea {
+  border: 1px solid #b0b0b0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-family: inherit;
+  padding: 12px 14px;
+  width: 100%;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+html.dark .offer-textarea {
+  border-color: var(--hairline);
+}
+
+.offer-textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.offer-note {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 14px;
+  line-height: 1.7;
+}
+
+/* ---- Phase 5: my offers ---- */
+.offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 780px;
+}
+
+.offer-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.offer-card-main {
+  flex: 1;
+  min-width: 220px;
+}
+
+.offer-card-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.offer-card-line {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.offer-card-rent {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.offer-card-counter {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: #9a6a00;
+}
+
+html.dark .offer-card-counter {
+  color: var(--amber);
+}
+
+.offer-card-message {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.offer-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex: none;
+}
+
+.offer-status-chip {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.offer-status-chip.is-pending {
+  background: var(--chip);
+  color: var(--muted);
+}
+
+.offer-status-chip.is-preliminary {
+  background: #e3f2e6;
+  color: #1e7b34;
+  border-color: #bfe3cb;
+}
+
+html.dark .offer-status-chip.is-preliminary {
+  background: #17301f;
+  color: #4cc38a;
+  border-color: #28543a;
+}
+
+.offer-status-chip.is-counter {
+  background: #fbeed3;
+  color: #9a6a00;
+  border-color: #f3dcac;
+}
+
+html.dark .offer-status-chip.is-counter {
+  background: #3a2c10;
+  color: var(--amber);
+  border-color: #6b531e;
+}
+
+.offer-status-chip.is-rejected {
+  background: #fbe7e5;
+  color: #c62828;
+  border-color: #f3c3be;
+}
+
+html.dark .offer-status-chip.is-rejected {
+  background: #3a1e1b;
+  color: #ff8a80;
+  border-color: #6b322c;
+}
+
+.offer-status-chip.is-accepted {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+html.dark .offer-status-chip.is-accepted {
+  color: #06231f;
+}
+
+.offer-counter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.offer-accept-btn {
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.dark .offer-accept-btn {
+  color: #06231f;
+}
+
+.offer-reject-btn,
+.offer-contract-btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- Phase 5: contract ---- */
+.contract-open-btn {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.contract-open-btn:hover {
+  border-color: var(--ink);
+}
+
+.contract-modal {
+  max-width: 640px;
+}
+
+.contract-title {
+  margin-bottom: 16px;
+}
+
+.contract-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.contract-print {
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 24px;
+}
+
+.contract-demo-label {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #9a6a00;
+  background: var(--chip);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 8px 14px;
+  margin: 0 0 18px;
+}
+
+html.dark .contract-demo-label {
+  color: var(--amber);
+}
+
+.contract-doc-title {
+  text-align: center;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+
+.contract-line {
+  font-size: 15px;
+  line-height: 1.95;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.contract-facts {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.contract-facts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 15px;
+}
+
+.contract-facts li span {
+  color: var(--muted);
+}
+
+.contract-facts li strong {
+  color: var(--ink);
+}
+
+.contract-clauses-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 22px 0 10px;
+  color: var(--ink);
+}
+
+.contract-clauses {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--ink);
+}
+
+.contract-signatures {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.contract-signatures p {
+  margin: 0;
+}
+
+.contract-print-btn {
+  margin-top: 18px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .contract-print,
+  .contract-print * {
+    visibility: visible;
+  }
+
+  .contract-print {
+    position: absolute;
+    inset: 0;
+    border: none;
+    border-radius: 0;
+    background: #ffffff;
+    color: #222222;
+    padding: 24px;
+  }
+
+  .contract-print * {
+    color: #222222 !important;
+    border-color: #dddddd !important;
+    background: transparent !important;
+  }
+
+  .contract-print .contract-demo-label {
+    color: #9a6a00 !important;
+    background: #f7f7f7 !important;
+  }
+}
+
+/* ---- Phase 5: handover checklist ---- */
+.checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checklist-heading {
+  margin: 0;
+}
+
+.checklist-reset {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  flex: none;
+}
+
+.checklist-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 6px;
+}
+
+.checklist-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+}
+
+.checklist-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.checklist-progress-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.checklist-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--hairline);
+  cursor: pointer;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+
+.checklist-item.is-checked {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.checklist-checkbox {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  .contract-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .contract-print {
+    padding: 18px;
+  }
+
+  .contract-modal {
+    padding: 24px 18px;
+  }
+}
+
 /* ---- Phase 4: search results ---- */
 .results-page {
   background: var(--bg);

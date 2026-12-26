@@ -15,6 +15,7 @@ interface BookingRecord {
 interface Props {
   listing: Listing;
   onBooked: (message: string) => void;
+  onMakeOffer?: () => void;
 }
 
 function todayIso(): string {
@@ -24,7 +25,7 @@ function todayIso(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-export default function BookingCard({ listing, onBooked }: Props) {
+export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
   const [date, setDate] = useState('');
   const [time, setTime] = useState(TIME_SLOTS[1]);
   const [error, setError] = useState('');
@@ -122,6 +123,12 @@ export default function BookingCard({ listing, onBooked }: Props) {
             احجز معاينة
           </button>
         </form>
+      )}
+
+      {onMakeOffer && (
+        <button type="button" className="offer-btn" onClick={onMakeOffer}>
+          قدّم عرض سعر
+        </button>
       )}
 
       <div className="booking-breakdown">

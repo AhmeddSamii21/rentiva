@@ -1,0 +1,181 @@
+import { useEffect, useState } from 'react';
+import { formatNumber, type Listing } from '../data/listings';
+
+interface Props {
+  listing: Listing | null;
+  agreedRent?: number;
+  onClose: () => void;
+}
+
+const DURATIONS = [
+  { value: '1', label: 'سنة' },
+  { value: '2', label: 'سنتين' },
+  { value: '3', label: '3 سنين' },
+];
+
+const CLAUSES: { title: string; text: string }[] = [
+  {
+    title: 'الاستخدام',
+    text: 'يُستخدم المكان في الغرض المتفق عليه فقط، وهو النشاط التجاري الموضح في هذا النموذج، ولا يجوز تغيير النشاط أو التأجير من الباطن دون موافقة كتابية من الطرف الأول.',
+  },
+  {
+    title: 'الصيانة',
+    text: 'يتحمّل المستأجر الصيانة الدورية البسيطة داخل المكان، بينما يتحمّل المالك إصلاح الأعطال الجوهرية في الهيكل والشبكات الأساسية ما لم تنتج عن سوء استخدام.',
+  },
+  {
+    title: 'الإنهاء',
+    text: 'يحق لأي طرف إنهاء التعاقد بإخطار كتابي قبل الموعد المتفق عليه بمدة لا تقل عن شهرين، على أن تُسلّم المفاتيح ويُحرر محضر استلام عند الإخلاء.',
+  },
+  {
+    title: 'التأمين',
+    text: 'يُخصم من مبلغ التأمين أي مستحقات متأخرة أو تلفيات تتجاوز الاستخدام الطبيعي، ويُسترد الباقي للمستأجر عند انتهاء المدة وتسليم المكان بحالته المتفق عليها.',
+  },
+];
+
+function todayIso(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export default function ContractModal({ listing, agreedRent, onClose }: Props) {
+  const [duration, setDuration] = useState('1');
+  const [startDate, setStartDate] = useState(todayIso());
+
+  useEffect(() => {
+    if (!listing) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [listing, onClose]);
+
+  useEffect(() => {
+    if (listing) {
+      setDuration('1');
+      setStartDate(todayIso());
+    }
+  }, [listing]);
+
+  if (!listing) return null;
+
+  const monthlyRent = agreedRent ?? listing.monthlyRent;
+  const deposit = listing.depositMonths * monthlyRent;
+  const durationLabel = DURATIONS.find((d) => d.value === duration)?.label ?? 'سنة';
+  const typeLabel = listing.type === 'shop' ? 'محل تجاري' : 'جراج';
+  const startLabel = startDate ? startDate.replaceAll('-', '/') : '…………/…………/……';
+
+  return (
+    <div className="login-backdrop" onClick={onClose} role="presentation">
+      <div
+        className="login-modal contract-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="عقد نموذجي"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+
+        <h2 className="login-title contract-title">عقد نموذجي</h2>
+
+        <div className="contract-controls">
+          <label className="filters-field">
+            <span className="filters-field-label">مدة العقد</span>
+            <select
+              className="filters-input contract-select"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+              aria-label="مدة العقد"
+            >
+              {DURATIONS.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="filters-field">
+            <span className="filters-field-label">تاريخ بداية العقد</span>
+            <input
+              type="date"
+              lang="ar-EG"
+              className="filters-input"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              aria-label="تاريخ بداية العقد"
+            />
+          </label>
+        </div>
+
+        <div className="contract-print">
+          <p className="contract-demo-label">نموذج استرشادي تجريبي، مش عقد قانوني</p>
+
+          <h3 className="contract-doc-title">عقد إيجار {typeLabel}</h3>
+
+          <p className="contract-line">
+            <strong>الطرف الأول (المالك):</strong> …………………………………… — الرقم القومي: …………………………
+          </p>
+          <p className="contract-line">
+            <strong>الطرف الثاني (المستأجر):</strong> …………………………………… — الرقم القومي: …………………………
+          </p>
+
+          <p className="contract-line">
+            اتفق الطرفان على إيجار {typeLabel} بعنوان: {listing.title} — {listing.area}، {listing.city}،
+            بمساحة {formatNumber(listing.sizeM2)} م²، وذلك للاستخدام في نشاط: {listing.activity}.
+          </p>
+
+          <ul className="contract-facts">
+            <li>
+              <span>الإيجار الشهري</span>
+              <strong>{formatNumber(monthlyRent)} ج</strong>
+            </li>
+            <li>
+              <span>مبلغ التأمين ({listing.depositMonths} × شهر)</span>
+              <strong>{formatNumber(deposit)} ج</strong>
+            </li>
+            <li>
+              <span>مدة العقد</span>
+              <strong>{durationLabel}</strong>
+            </li>
+            <li>
+              <span>يبدأ من تاريخ</span>
+              <strong>{startLabel}</strong>
+            </li>
+          </ul>
+
+          <h4 className="contract-clauses-title">البنود الأساسية</h4>
+          <ol className="contract-clauses">
+            {CLAUSES.map((clause) => (
+              <li key={clause.title}>
+                <strong>{clause.title}:</strong> {clause.text}
+              </li>
+            ))}
+          </ol>
+
+          <div className="contract-signatures">
+            <p>
+              <strong>توقيع الطرف الأول (المالك):</strong> …………………………
+            </p>
+            <p>
+              <strong>توقيع الطرف الثاني (المستأجر):</strong> …………………………
+            </p>
+          </div>
+        </div>
+
+        <button type="button" className="login-continue-btn contract-print-btn" onClick={() => window.print()}>
+          نزّل نسخة
+        </button>
+      </div>
+    </div>
+  );
+}

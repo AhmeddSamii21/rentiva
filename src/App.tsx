@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Header, { type TabKey } from './components/Header';
 import SearchBar from './components/SearchBar';
 import Rail from './components/Rail';
@@ -8,6 +8,8 @@ import LoginModal from './components/LoginModal';
 import FavoritesPage from './components/FavoritesPage';
 import ResultsPage from './components/ResultsPage';
 import AlertsPage from './components/AlertsPage';
+import MyOffersPage from './components/MyOffersPage';
+import ContractModal from './components/ContractModal';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing } from './data/listings';
@@ -19,11 +21,18 @@ import {
   type SavedAlert,
   type SortKey,
 } from './data/searchFilters';
+import {
+  replyForOffer,
+  replyMessage,
+  settlePendingOffers,
+  type Offer,
+} from './data/offers';
 
 const FAVOURITES_KEY = 'rentiva-favourites';
 const THEME_KEY = 'rentiva-theme';
 const USER_KEY = 'rentiva-user';
 const ALERTS_KEY = 'rentiva-alerts';
+const OFFERS_KEY = 'rentiva-offers';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -43,6 +52,17 @@ function loadUser(): DemoUser | null {
       : null;
   } catch {
     return null;
+  }
+}
+
+function loadOffers(): Offer[] {
+  try {
+    const raw = localStorage.getItem(OFFERS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    const offers = Array.isArray(parsed) ? (parsed as Offer[]) : [];
+    return settlePendingOffers(offers, Date.now());
+  } catch {
+    return [];
   }
 }
 
@@ -83,6 +103,10 @@ export default function App() {
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>('relevance');
   const [savedAlerts, setSavedAlerts] = useState<SavedAlert[]>(loadAlerts);
+  const [offersOpen, setOffersOpen] = useState(false);
+  const [savedOffers, setSavedOffers] = useState<Offer[]>(loadOffers);
+  const [contractFor, setContractFor] = useState<{ listing: Listing; agreedRent?: number } | null>(null);
+  const pendingLoginAction = useRef<(() => void) | null>(null);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -102,6 +126,32 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [appToast]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(OFFERS_KEY, JSON.stringify(savedOffers));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [savedOffers]);
+
+  // Simulated owner reply: schedule for the remaining time on every pending offer,
+  // so it still fires after navigating away or reloading before the reply is due.
+  useEffect(() => {
+    const timers = savedOffers
+      .filter((offer) => offer.status === 'pending')
+      .map((offer) => {
+        const created = Date.parse(offer.createdAt);
+        const delay = Number.isFinite(created) ? Math.max(0, 4000 - (Date.now() - created)) : 4000;
+        return window.setTimeout(() => {
+          setSavedOffers((prev) =>
+            prev.map((o) => (o.id === offer.id && o.status === 'pending' ? { ...o, ...replyForOffer(o) } : o)),
+          );
+          setAppToast(replyMessage(offer));
+        }, delay);
+      });
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [savedOffers]);
+
   const handleLogin = (demoUser: DemoUser) => {
     setUser(demoUser);
     setLoginOpen(false);
@@ -111,6 +161,39 @@ export default function App() {
       /* التخزين المحلي غير متاح */
     }
     setAppToast('أهلاً بيك في رينتيفا');
+    const afterLogin = pendingLoginAction.current;
+    pendingLoginAction.current = null;
+    afterLogin?.();
+  };
+
+  const requireLogin = (afterLogin: () => void) => {
+    pendingLoginAction.current = afterLogin;
+    setLoginOpen(true);
+  };
+
+  const sendOffer = (listing: Listing, amount: number, message: string) => {
+    const offer: Offer = {
+      id: `${Date.now()}`,
+      listingId: listing.id,
+      listingTitle: listing.title,
+      rent: listing.monthlyRent,
+      amount,
+      message,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+    setSavedOffers((prev) => [offer, ...prev]);
+    setAppToast('اتبعت عرضك للمالك');
+  };
+
+  const acceptCounterOffer = (id: string) => {
+    setSavedOffers((prev) => prev.map((o) => (o.id === id ? { ...o, status: 'accepted' as const } : o)));
+    setAppToast('اتقبل العرض المضاد');
+  };
+
+  const rejectCounterOffer = (id: string) => {
+    setSavedOffers((prev) => prev.map((o) => (o.id === id ? { ...o, status: 'rejected' as const } : o)));
+    setAppToast('اترفض العرض المضاد');
   };
 
   const handleLogout = () => {
@@ -166,6 +249,7 @@ export default function App() {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
+    setOffersOpen(false);
     window.scrollTo({ top: 0 });
   };
 
@@ -221,6 +305,7 @@ export default function App() {
         onTabChange={(t) => {
           setTab(t);
           setFavoritesOpen(false);
+          setOffersOpen(false);
         }}
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
@@ -230,13 +315,23 @@ export default function App() {
           setSelectedId(null);
           setResultsOpen(false);
           setAlertsOpen(false);
+          setOffersOpen(false);
           setFavoritesOpen(true);
         }}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
+          setOffersOpen(false);
           setAlertsOpen(true);
+        }}
+        onOpenOffers={() => {
+          setSelectedId(null);
+          setFavoritesOpen(false);
+          setResultsOpen(false);
+          setAlertsOpen(false);
+          setOffersOpen(true);
+          window.scrollTo({ top: 0 });
         }}
         onLoginClick={() => setLoginOpen(true)}
         onLogout={handleLogout}
@@ -246,6 +341,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
+          setOffersOpen(false);
           window.scrollTo({ top: 0 });
         }}
       />
@@ -258,6 +354,26 @@ export default function App() {
           onToggleFavourite={toggleFavourite}
           onBack={() => setSelectedId(null)}
           onOpen={openListing}
+          user={user}
+          onRequireLogin={requireLogin}
+          onSendOffer={sendOffer}
+          onOpenContract={(listing) => setContractFor({ listing })}
+        />
+      ) : offersOpen ? (
+        <MyOffersPage
+          user={user}
+          offers={savedOffers}
+          onAcceptCounter={acceptCounterOffer}
+          onRejectCounter={rejectCounterOffer}
+          onOpenContract={(offer) => {
+            const listing = LISTINGS.find((l) => l.id === offer.listingId);
+            if (listing) setContractFor({ listing, agreedRent: offer.counterAmount ?? offer.amount });
+          }}
+          onLoginClick={() => setLoginOpen(true)}
+          onExplore={() => {
+            setOffersOpen(false);
+            window.scrollTo({ top: 0 });
+          }}
         />
       ) : alertsOpen ? (
         <AlertsPage
@@ -364,6 +480,12 @@ export default function App() {
       )}
 
       <SiteFooter onDemoAction={setAppToast} />
+
+      <ContractModal
+        listing={contractFor?.listing ?? null}
+        agreedRent={contractFor?.agreedRent}
+        onClose={() => setContractFor(null)}
+      />
 
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} onLogin={handleLogin} />
 
