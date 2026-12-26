@@ -1,0 +1,57 @@
+import { firstPayment, formatNumber, type Listing } from '../data/listings';
+import SceneArt from './SceneArt';
+
+interface Props {
+  listing: Listing;
+  favourite: boolean;
+  onToggleFavourite: (id: string) => void;
+}
+
+export default function ListingCard({ listing, favourite, onToggleFavourite }: Props) {
+  const quality = Math.round(listing.score * 10);
+  return (
+    <article className="listing-card">
+      <div className="listing-photo">
+        <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
+        {listing.badge && (
+          <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{listing.badge}</span>
+        )}
+        <button
+          type="button"
+          className={`heart-btn ${favourite ? 'is-favourite' : ''}`}
+          onClick={() => onToggleFavourite(listing.id)}
+          aria-label={favourite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+          aria-pressed={favourite}
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path
+              d="M12 20.7C6.4 16.9 3 13.6 3 9.8 3 6.9 5.2 4.8 8 4.8c1.7 0 3.2.9 4 2.2.8-1.3 2.3-2.2 4-2.2 2.8 0 5 2.1 5 5 0 3.8-3.4 7.1-9 10.9Z"
+              fill={favourite ? '#E31C5F' : 'rgba(0,0,0,0.35)'}
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+            />
+          </svg>
+        </button>
+        <div className="carousel-dots" aria-hidden="true">
+          <span className="dot" />
+          <span className="dot is-active" />
+          <span className="dot" />
+        </div>
+      </div>
+      <div className="listing-meta">
+        <div className="listing-title-row">
+          <h3 className="listing-title">{listing.title}</h3>
+          <span className="listing-score">★ {listing.score.toFixed(1)}/10</span>
+        </div>
+        <p className="listing-sub">
+          {formatNumber(listing.sizeM2)} م² · {listing.features[0]} · درجة المكان {quality}
+        </p>
+        <p className="listing-price">
+          <strong>{formatNumber(listing.monthlyRent)} ج</strong>
+          <span className="price-period"> / شهر</span>
+          <span className="first-payment"> · أول دفعة {formatNumber(firstPayment(listing))} ج</span>
+        </p>
+      </div>
+    </article>
+  );
+}
