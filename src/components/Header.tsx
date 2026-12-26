@@ -1,6 +1,10 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import SceneArt from './SceneArt';
+import type { DemoUser } from '../data/listings';
+
 export type TabKey = 'all' | 'shop' | 'garage';
 
-const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+const TABS: { key: TabKey; label: string; icon: ReactNode }[] = [
   {
     key: 'all',
     label: 'الكل',
@@ -39,13 +43,61 @@ interface Props {
   onTabChange: (tab: TabKey) => void;
   dark: boolean;
   onToggleDark: () => void;
+  user: DemoUser | null;
+  onProfileClick: () => void;
+  onOpenFavorites: () => void;
+  onLoginClick: () => void;
+  onLogout: () => void;
+  onDemoAction: (message: string) => void;
+  onLogoClick: () => void;
 }
 
-export default function Header({ tab, onTabChange, dark, onToggleDark }: Props) {
+export default function Header({
+  tab,
+  onTabChange,
+  dark,
+  onToggleDark,
+  user,
+  onProfileClick,
+  onOpenFavorites,
+  onLoginClick,
+  onLogout,
+  onDemoAction,
+  onLogoClick,
+}: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuAnchorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuAnchorRef.current && !menuAnchorRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const close = () => setMenuOpen(false);
+  const act = (message: string) => () => {
+    close();
+    onDemoAction(message);
+  };
+
   return (
     <header className="site-header">
       <div className="header-inner">
-        <div className="logo">Rentiva</div>
+        <button type="button" className="logo" onClick={onLogoClick} aria-label="رينتيفا — الصفحة الرئيسية">
+          Rentiva
+        </button>
 
         <nav className="header-tabs" aria-label="تصنيفات الأماكن">
           {TABS.map((t) => (
@@ -63,7 +115,9 @@ export default function Header({ tab, onTabChange, dark, onToggleDark }: Props) 
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="list-place-btn">اعرض مكانك</button>
+          <button type="button" className="list-place-btn" onClick={act('تسجيل مكانك هيتوفر قريباً في النسخة التجريبية')}>
+            اعرض مكانك
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -82,17 +136,137 @@ export default function Header({ tab, onTabChange, dark, onToggleDark }: Props) 
               </svg>
             )}
           </button>
-          <button type="button" className="icon-btn" aria-label="الحساب الشخصي">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.6" />
-              <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
-            </svg>
+          <button
+            type="button"
+            className={`icon-btn profile-btn ${user ? 'is-logged' : ''}`}
+            onClick={onProfileClick}
+            aria-label="الحساب الشخصي"
+          >
+            {user ? (
+              <span className="profile-initial">{user.name.charAt(0)}</span>
+            ) : (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.6" />
+                <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
+              </svg>
+            )}
           </button>
-          <button type="button" className="icon-btn menu-btn" aria-label="القائمة">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
+
+          <div className="menu-anchor" ref={menuAnchorRef}>
+            <button
+              type="button"
+              className="icon-btn menu-btn"
+              aria-label="القائمة"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+
+            {menuOpen && (
+              <div className="account-menu" role="menu">
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={act('اللغة: العربية (مصر) · العملة: الجنيه المصري')}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M3 12h18M12 3c2.7 2.5 4 5.6 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.6-4-9s1.3-6.5 4-9Z" />
+                  </svg>
+                  <span>اللغة والعملة</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={act('مركز المساعدة — قريباً في النسخة التجريبية')}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9.5 9.3c.3-1.4 1.3-2.3 2.6-2.3 1.4 0 2.5 1 2.5 2.3 0 1.7-2.4 2-2.4 3.5M12 17.2h.01" />
+                  </svg>
+                  <span>مركز المساعدة</span>
+                </button>
+
+                <div className="menu-divider" aria-hidden="true" />
+
+                <button
+                  type="button"
+                  className="menu-row menu-row-tall menu-row-bold"
+                  role="menuitem"
+                  onClick={act('تسجيل مكانك هيتوفر قريباً في النسخة التجريبية')}
+                >
+                  <span className="menu-row-text">
+                    <span className="menu-row-title">اعرض مكانك</span>
+                    <small>سهل تبدأ وتكسب من مكانك</small>
+                  </span>
+                  <span className="menu-store-art" aria-hidden="true">
+                    <SceneArt kind="shop" seed="menu-store" />
+                  </span>
+                </button>
+
+                <button type="button" className="menu-row" role="menuitem" onClick={act('اتنسخ رابط دعوة مالك مكان')}>
+                  <span>ادعُ مالك</span>
+                </button>
+
+                <button type="button" className="menu-row" role="menuitem" onClick={act('تنبيهاتك هتظهر هنا قريباً')}>
+                  <span>تنبيهاتي</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenFavorites();
+                  }}
+                >
+                  <span>المفضلة</span>
+                </button>
+
+                <div className="menu-divider" aria-hidden="true" />
+
+                {user ? (
+                  <button
+                    type="button"
+                    className="menu-row menu-row-user"
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      onLogout();
+                    }}
+                  >
+                    <span className="menu-user-avatar" aria-hidden="true">
+                      {user.name.charAt(0)}
+                    </span>
+                    <span className="menu-row-text">
+                      <span className="menu-row-title">{user.name}</span>
+                      <small>تسجيل الخروج</small>
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="menu-row"
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      onLoginClick();
+                    }}
+                  >
+                    <span>تسجيل الدخول</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

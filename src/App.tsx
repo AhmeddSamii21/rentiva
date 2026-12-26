@@ -4,11 +4,15 @@ import SearchBar from './components/SearchBar';
 import Rail from './components/Rail';
 import ListingCard from './components/ListingCard';
 import DetailPage from './components/DetailPage';
+import LoginModal from './components/LoginModal';
+import FavoritesPage from './components/FavoritesPage';
+import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
-import { ACTIVITIES, LISTINGS, type Listing } from './data/listings';
+import { ACTIVITIES, LISTINGS, type DemoUser, type Listing } from './data/listings';
 
 const FAVOURITES_KEY = 'rentiva-favourites';
 const THEME_KEY = 'rentiva-theme';
+const USER_KEY = 'rentiva-user';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -17,6 +21,19 @@ const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'ورشة ومخزن': 'garage',
   'جراج عربية': 'garage',
 };
+
+function loadUser(): DemoUser | null {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DemoUser>;
+    return parsed && typeof parsed.name === 'string' && parsed.name
+      ? { name: parsed.name, identifier: typeof parsed.identifier === 'string' ? parsed.identifier : '' }
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 function loadFavourites(): string[] {
   try {
@@ -34,6 +51,10 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [favourites, setFavourites] = useState<string[]>(loadFavourites);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [user, setUser] = useState<DemoUser | null>(loadUser);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [appToast, setAppToast] = useState('');
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -46,6 +67,33 @@ export default function App() {
       /* التخزين المحلي غير متاح */
     }
   }, [dark]);
+
+  useEffect(() => {
+    if (!appToast) return;
+    const t = window.setTimeout(() => setAppToast(''), 3500);
+    return () => window.clearTimeout(t);
+  }, [appToast]);
+
+  const handleLogin = (demoUser: DemoUser) => {
+    setUser(demoUser);
+    setLoginOpen(false);
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(demoUser));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+    setAppToast('أهلاً بيك في رينتيفا');
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    try {
+      localStorage.removeItem(USER_KEY);
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+    setAppToast('اتسجل خروجك');
+  };
 
   const toggleFavourite = (id: string) => {
     setFavourites((prev) => {
@@ -76,11 +124,45 @@ export default function App() {
   const selected = selectedId ? LISTINGS.find((l) => l.id === selectedId) ?? null : null;
   const openListing = (listing: Listing) => setSelectedId(listing.id);
 
+  const favouriteListings = LISTINGS.filter((l) => favourites.includes(l.id));
+
   return (
     <div className="page">
-      <Header tab={tab} onTabChange={setTab} dark={dark} onToggleDark={() => setDark((d) => !d)} />
+      <Header
+        tab={tab}
+        onTabChange={(t) => {
+          setTab(t);
+          setFavoritesOpen(false);
+        }}
+        dark={dark}
+        onToggleDark={() => setDark((d) => !d)}
+        user={user}
+        onProfileClick={() => (user ? setAppToast(`أهلاً بيك، ${user.name}`) : setLoginOpen(true))}
+        onOpenFavorites={() => {
+          setSelectedId(null);
+          setFavoritesOpen(true);
+        }}
+        onLoginClick={() => setLoginOpen(true)}
+        onLogout={handleLogout}
+        onDemoAction={setAppToast}
+        onLogoClick={() => {
+          setSelectedId(null);
+          setFavoritesOpen(false);
+          window.scrollTo({ top: 0 });
+        }}
+      />
 
-      {selected ? (
+      {!selected && favoritesOpen ? (
+        <FavoritesPage
+          user={user}
+          favouriteListings={favouriteListings}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
+          onOpen={openListing}
+          onLoginClick={() => setLoginOpen(true)}
+          onBackHome={() => setFavoritesOpen(false)}
+        />
+      ) : selected ? (
         <DetailPage
           listing={selected}
           favourite={favourites.includes(selected.id)}
@@ -148,9 +230,15 @@ export default function App() {
       </>
       )}
 
-      <footer className="site-footer">
-        <p>رينتيفا — بيانات تجريبية للعرض فقط، وليست بيانات حقيقية ولا يُعتد بها في أي تعاقد.</p>
-      </footer>
+      <SiteFooter onDemoAction={setAppToast} />
+
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} onLogin={handleLogin} />
+
+      {appToast && (
+        <div className="detail-toast app-toast" role="status">
+          {appToast}
+        </div>
+      )}
     </div>
   );
 }

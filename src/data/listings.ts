@@ -1,4 +1,9 @@
 export type ListingType = 'shop' | 'garage';
+
+export interface DemoUser {
+  name: string;
+  identifier: string;
+}
 export type Badge = 'موثّق بزيارة' | 'مميز' | null;
 
 export interface Listing {
