@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Listing } from '../data/listings';
 import {
   CHIP_DEFS,
@@ -10,6 +10,7 @@ import {
 import ListingCard from './ListingCard';
 import FiltersPanel from './FiltersPanel';
 import MapPanel from './MapPanel';
+import EmptyState from './EmptyState';
 
 interface Props {
   query: string;
@@ -53,6 +54,15 @@ export default function ResultsPage({
   onSaveAlert,
 }: Props) {
   const [panelOpen, setPanelOpen] = useState(false);
+  useEffect(() => {
+    if (!mapOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onMapOpenChange(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mapOpen, onMapOpenChange]);
+
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [lastClickedId, setLastClickedId] = useState<string | null>(null);
 
@@ -194,6 +204,7 @@ export default function ResultsPage({
 
         {listings.length === 0 ? (
           <div className="results-empty">
+            <EmptyState kind="search" />
             <p className="results-empty-title">مفيش أماكن مطابقة</p>
             <button type="button" className="favorites-primary-btn" onClick={onClearAll}>
               امسح الفلاتر

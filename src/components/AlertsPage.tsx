@@ -1,5 +1,6 @@
 import type { DemoUser } from '../data/listings';
 import { filterSummary, type SavedAlert } from '../data/searchFilters';
+import EmptyState from './EmptyState';
 
 interface Props {
   user: DemoUser | null;
@@ -18,6 +19,7 @@ export default function AlertsPage({ user, alerts, onToggleAlert, onDeleteAlert,
 
         {!user ? (
           <div className="favorites-empty">
+            <EmptyState kind="bell" />
             <h2 className="favorites-h2">سجّل دخولك عشان تشوف تنبيهاتك</h2>
             <p className="favorites-muted">
               احفظ بحثك كتنبيه وهنبعتلك لما ينزل مكان مطابق أو سعر يقل.
@@ -28,6 +30,7 @@ export default function AlertsPage({ user, alerts, onToggleAlert, onDeleteAlert,
           </div>
         ) : alerts.length === 0 ? (
           <div className="favorites-empty">
+            <EmptyState kind="bell" />
             <h2 className="favorites-h2">لسه ما عندكش تنبيهات</h2>
             <p className="favorites-muted">
               ابحث عن مكان واحفظ البحث ده كتنبيه، وهنبعتلك لما ينزل مكان مطابق أو سعر يقل.

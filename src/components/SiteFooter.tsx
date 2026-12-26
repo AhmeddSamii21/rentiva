@@ -1,6 +1,8 @@
 interface Props {
   onDemoAction: (message: string) => void;
   onOpenDashboard: () => void;
+  onOpenHost: () => void;
+  onOpenInfoLink: (label: string) => void;
 }
 
 const COLUMNS: { heading: string; links: string[] }[] = [
@@ -9,7 +11,7 @@ const COLUMNS: { heading: string; links: string[] }[] = [
   { heading: 'رينتيفا', links: ['من نحن', 'الوظائف', 'الأخبار'] },
 ];
 
-export default function SiteFooter({ onDemoAction, onOpenDashboard }: Props) {
+export default function SiteFooter({ onOpenDashboard, onOpenHost, onOpenInfoLink }: Props) {
   const year = 2026;
   return (
     <footer className="site-footer-new">
@@ -23,11 +25,11 @@ export default function SiteFooter({ onDemoAction, onOpenDashboard }: Props) {
                   key={link}
                   type="button"
                   className="footer-link"
-                  onClick={() =>
-                    link === 'لوحة المالك'
-                      ? onOpenDashboard()
-                      : onDemoAction(`${link} — قريباً في النسخة التجريبية`)
-                  }
+                  onClick={() => {
+                    if (link === 'لوحة المالك' || link === 'موارد الملاك') onOpenDashboard();
+                    else if (link === 'اعرض مكانك') onOpenHost();
+                    else onOpenInfoLink(link);
+                  }}
                 >
                   {link}
                 </button>
@@ -42,7 +44,14 @@ export default function SiteFooter({ onDemoAction, onOpenDashboard }: Props) {
 
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © {year} رينتيفا <span aria-hidden="true">·</span> الخصوصية <span aria-hidden="true">·</span> الشروط
+            © {year} رينتيفا <span aria-hidden="true">·</span>{' '}
+            <button type="button" className="footer-inline-link" onClick={() => onOpenInfoLink('الخصوصية')}>
+              الخصوصية
+            </button>{' '}
+            <span aria-hidden="true">·</span>{' '}
+            <button type="button" className="footer-inline-link" onClick={() => onOpenInfoLink('الشروط')}>
+              الشروط
+            </button>
           </p>
           <p className="footer-locale">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">

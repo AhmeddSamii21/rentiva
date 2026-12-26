@@ -50,6 +50,7 @@ interface Props {
   onOpenOffers: () => void;
   onOpenHost: () => void;
   onOpenDashboard: () => void;
+  onOpenHelp: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -68,6 +69,7 @@ export default function Header({
   onOpenOffers,
   onOpenHost,
   onOpenDashboard,
+  onOpenHelp,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -193,7 +195,10 @@ export default function Header({
                   type="button"
                   className="menu-row"
                   role="menuitem"
-                  onClick={act('مركز المساعدة — قريباً في النسخة التجريبية')}
+                  onClick={() => {
+                    close();
+                    onOpenHelp();
+                  }}
                 >
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />

@@ -1,5 +1,6 @@
 import type { DemoUser, Listing } from '../data/listings';
 import ListingCard from './ListingCard';
+import EmptyState from './EmptyState';
 
 interface Props {
   user: DemoUser | null;
@@ -27,6 +28,7 @@ export default function FavoritesPage({
 
         {!user ? (
           <div className="favorites-empty">
+            <EmptyState kind="heart" />
             <h2 className="favorites-h2">سجّل دخولك عشان تشوف مفضلتك</h2>
             <p className="favorites-muted">
               لما تسجّل دخولك هتلاقي كل الأماكن اللي حفظتها هنا في مكان واحد.
@@ -37,6 +39,7 @@ export default function FavoritesPage({
           </div>
         ) : favouriteListings.length === 0 ? (
           <div className="favorites-empty">
+            <EmptyState kind="heart" />
             <h2 className="favorites-h2">لسه ما حفظتش أماكن</h2>
             <p className="favorites-muted">
               دوس على القلب في أي مكان عشان تحفظه هنا وتلاقيه بسرعة.

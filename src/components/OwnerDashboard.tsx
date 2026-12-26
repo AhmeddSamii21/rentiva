@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { formatNumber, LISTINGS, type DemoUser, type Listing, type MyListing } from '../data/listings';
 import SceneArt from './SceneArt';
+import EmptyState from './EmptyState';
 
 interface ViewingRequest {
   id: string;
@@ -206,6 +207,7 @@ export default function OwnerDashboard({
         <div className="favorites-container">
           <h1 className="favorites-h1">لوحة المالك</h1>
           <div className="favorites-empty">
+            <EmptyState kind="key" />
             <h2 className="favorites-h2">سجّل دخولك عشان تشوف لوحة المالك</h2>
             <p className="favorites-muted">
               من هنا تقدر تنشر مكانك وتتابع المعاينات والعروض وإدارة الإيجار في مكان واحد.
@@ -289,6 +291,7 @@ export default function OwnerDashboard({
 
           {myListings.length === 0 ? (
             <div className="dashboard-empty">
+              <EmptyState kind="key" />
               <p className="favorites-muted">لسه ما نشرت إعلانات. انشر أول مكان وابدأ استقبل العروض.</p>
               <button type="button" className="favorites-primary-btn" onClick={onAddListing}>
                 أضف مكانك

@@ -13,6 +13,8 @@ import ContractModal from './components/ContractModal';
 import HostLanding from './components/HostLanding';
 import AddListingPage, { type NewListingInput } from './components/AddListingPage';
 import OwnerDashboard from './components/OwnerDashboard';
+import MobileNav, { type MobileNavKey } from './components/MobileNav';
+import InfoModal, { type InfoTopic } from './components/InfoModal';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
@@ -80,6 +82,61 @@ function loadMyListings(): MyListing[] {
   }
 }
 
+const INFO_TOPICS: Record<string, InfoTopic> = {
+  'مركز المساعدة': {
+    title: 'مركز المساعدة',
+    lines: [
+      'لأي استفسار عن الحجز أو المعاينة أو العروض، راسلنا من داخل التطبيق وهنرد عليك في أقرب وقت.',
+      'تقدر تتابع حالة طلبات المعاينة والعروض من «عروضي» و«تنبيهاتي» في القائمة.',
+      'كل البيانات المعروضة حالياً تجريبية ولأغراض العرض فقط.',
+    ],
+  },
+  'الإلغاء والاسترداد': {
+    title: 'الإلغاء والاسترداد',
+    lines: [
+      'إلغاء طلب معاينة قبل موعده لا يترتب عليه أي رسوم في النسخة التجريبية.',
+      'في حالة التعاقد، يُسترد مبلغ التأمين بعد خصم أي مستحقات موضحة في العقد النموذجي.',
+      'هذه المعلومات استرشادية وتجريبية وليست سياسة ملزمة.',
+    ],
+  },
+  'الإبلاغ عن مشكلة': {
+    title: 'الإبلاغ عن مشكلة',
+    lines: [
+      'لو لاحظت أي مشكلة في إعلان أو تعامل، بلّغنا من هنا وهنراجع البلاغ خلال يومي عمل.',
+      'التواصل التجريبي الحالي لا يرسل بيانات حقيقية لأي جهة خارجية.',
+    ],
+  },
+  'من نحن': {
+    title: 'من نحن',
+    lines: [
+      'رينتيفا منصة مصرية لتأجير المحلات والجراجات بين الملاك والمستأجرين بكل بساطة وشفافية.',
+      'هدفنا نخلي إيجاد مكان مناسب لنشاطك أسرع، وتأجير مكانك أسهل.',
+    ],
+  },
+  'الوظائف': {
+    title: 'الوظائف',
+    lines: ['فريقنا بيكبر في القاهرة والإسكندرية. هتلاقي فرص الانضمام معلنة هنا أول ما تتاح.'],
+  },
+  'الأخبار': {
+    title: 'الأخبار',
+    lines: ['آخر أخبار رينتيفا وتحديثات المنصة هتظهر هنا أول بأول. هذه النسخة تجريبية للعرض فقط.'],
+  },
+  'الخصوصية': {
+    title: 'الخصوصية',
+    lines: [
+      'بياناتك في هذه النسخة التجريبية تُحفظ على جهازك فقط ولا تُرسل لأي خادم.',
+      'رقم الموبايل لا يظهر للمالك أبداً، والتفاوض كله داخل رينتيفا.',
+    ],
+  },
+  'الشروط': {
+    title: 'الشروط',
+    lines: [
+      'استخدامك للنسخة التجريبية يعني موافقتك على أن كل المحتوى عرض توضيحي وغير ملزم قانونياً.',
+      'العقود النماذج استرشادية وليست عقوداً قانونية.',
+    ],
+  },
+};
+
 function loadAlerts(): SavedAlert[] {
   try {
     const raw = localStorage.getItem(ALERTS_KEY);
@@ -125,6 +182,13 @@ export default function App() {
   const [dashboardOpen, setDashboardOpen] = useState(false);
   const [myListings, setMyListings] = useState<MyListing[]>(loadMyListings);
   const pendingLoginAction = useRef<(() => void) | null>(null);
+  const [booting, setBooting] = useState(true);
+  const [infoTopic, setInfoTopic] = useState<InfoTopic | null>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setBooting(false), 400);
+    return () => window.clearTimeout(t);
+  }, []);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -404,6 +468,66 @@ export default function App() {
     setAppToast('اتحفظ البحث كتنبيه');
   };
 
+  const goHome = () => {
+    setSelectedId(null);
+    setFavoritesOpen(false);
+    setResultsOpen(false);
+    setAlertsOpen(false);
+    setOffersOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openFavoritesView = () => {
+    setSelectedId(null);
+    setResultsOpen(false);
+    setAlertsOpen(false);
+    setOffersOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    setFavoritesOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openAlertsView = () => {
+    setSelectedId(null);
+    setFavoritesOpen(false);
+    setResultsOpen(false);
+    setOffersOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    setAlertsOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openOffersView = () => {
+    setSelectedId(null);
+    setFavoritesOpen(false);
+    setResultsOpen(false);
+    setAlertsOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    setOffersOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openInfoLink = (label: string) => {
+    setInfoTopic(INFO_TOPICS[label] ?? { title: label, lines: ['صفحة تجريبية للعرض داخل رينتيفا.'] });
+  };
+
+  const mobileNavActive: MobileNavKey = favoritesOpen
+    ? 'favorites'
+    : alertsOpen
+      ? 'alerts'
+      : offersOpen
+        ? 'offers'
+        : 'explore';
+
   return (
     <div className="page">
       <Header
@@ -432,6 +556,7 @@ export default function App() {
         }}
         onOpenHost={openHost}
         onOpenDashboard={openDashboard}
+        onOpenHelp={() => setInfoTopic(INFO_TOPICS['مركز المساعدة'])}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
@@ -557,6 +682,23 @@ export default function App() {
           onLoginClick={() => setLoginOpen(true)}
           onBackHome={() => setFavoritesOpen(false)}
         />
+      ) : booting ? (
+        <div className="skeleton-wrap" aria-hidden="true">
+          {[0, 1].map((rail) => (
+            <div key={rail} className="skeleton-rail">
+              <div className="skeleton-heading" />
+              <div className="skeleton-row">
+                {[0, 1, 2, 3].map((card) => (
+                  <div key={card} className="skeleton-card">
+                    <div className="skeleton-photo" />
+                    <div className="skeleton-line skeleton-line-title" />
+                    <div className="skeleton-line skeleton-line-sub" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
         <>
 
@@ -616,7 +758,25 @@ export default function App() {
       </>
       )}
 
-      <SiteFooter onDemoAction={setAppToast} onOpenDashboard={openDashboard} />
+      <SiteFooter
+        onDemoAction={setAppToast}
+        onOpenDashboard={openDashboard}
+        onOpenHost={openHost}
+        onOpenInfoLink={openInfoLink}
+      />
+
+      {!selected && (
+        <MobileNav
+          active={mobileNavActive}
+          onExplore={goHome}
+          onFavorites={openFavoritesView}
+          onAlerts={openAlertsView}
+          onOffers={openOffersView}
+          onAccount={() => (user ? setAppToast(`أهلاً بيك، ${user.name}`) : setLoginOpen(true))}
+        />
+      )}
+
+      <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
 
       <ContractModal
         listing={contractFor?.listing ?? null}

@@ -1,6 +1,7 @@
 import type { DemoUser } from '../data/listings';
 import { formatNumber } from '../data/listings';
 import { STATUS_LABELS, type Offer } from '../data/offers';
+import EmptyState from './EmptyState';
 
 interface Props {
   user: DemoUser | null;
@@ -28,6 +29,7 @@ export default function MyOffersPage({
 
         {!user ? (
           <div className="favorites-empty">
+            <EmptyState kind="tag" />
             <h2 className="favorites-h2">سجّل دخولك عشان تشوف عروضك</h2>
             <p className="favorites-muted">
               كل العروض اللي هتقدمها على الأماكن هتلاقيها هنا وحالتها أول بأول.
@@ -38,6 +40,7 @@ export default function MyOffersPage({
           </div>
         ) : offers.length === 0 ? (
           <div className="favorites-empty">
+            <EmptyState kind="tag" />
             <h2 className="favorites-h2">لسه ما قدمتش عروض</h2>
             <p className="favorites-muted">
               افتح أي مكان وقدم عرض سعر، ورد المالك هيجيلك هنا على طول.
