@@ -21,6 +21,7 @@ export interface Listing {
   score: number;
   badge: Badge;
   verifiedAt: string | null;
+  coords: { x: number; y: number };
 }
 
 export const ACTIVITIES = [
@@ -34,6 +35,7 @@ export const ACTIVITIES = [
 export const LISTINGS: Listing[] = [
   {
     id: 's1',
+    coords: { x: 38, y: 30 },
     type: 'shop',
     activity: 'كافيه ومطعم',
     title: 'كافيه بواجهة زجاج وأوت دور في الحي الأول',
@@ -50,6 +52,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's2',
+    coords: { x: 30, y: 46 },
     type: 'shop',
     activity: 'ملابس ومعرض',
     title: 'محل ملابس على شارع تجاري حيوي',
@@ -66,6 +69,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's3',
+    coords: { x: 47, y: 38 },
     type: 'shop',
     activity: 'صالون وبوتيك',
     title: 'بوتيك نسائي في مول صغير بالحي السادس',
@@ -82,6 +86,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's4',
+    coords: { x: 56, y: 25 },
     type: 'shop',
     activity: 'كافيه ومطعم',
     title: 'مطعم بتراس خارجي على ميدان رئيسي',
@@ -98,6 +103,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's5',
+    coords: { x: 22, y: 60 },
     type: 'shop',
     activity: 'ورشة ومخزن',
     title: 'ورشة حرفية بباب تحميل وعلى شارع جانبي',
@@ -114,6 +120,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's6',
+    coords: { x: 63, y: 47 },
     type: 'shop',
     activity: 'ملابس ومعرض',
     title: 'معرض ملابس بواجهة عريضة في مركز تجاري',
@@ -130,6 +137,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g1',
+    coords: { x: 72, y: 29 },
     type: 'garage',
     activity: 'جراج عربية',
     title: 'جراج خاص بعربية واحدة قرب البوابة',
@@ -146,6 +154,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g2',
+    coords: { x: 81, y: 41 },
     type: 'garage',
     activity: 'جراج عربية',
     title: 'جراج مزدوج برولر شاتر في حي البستان',
@@ -162,6 +171,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g3',
+    coords: { x: 68, y: 56 },
     type: 'garage',
     activity: 'ورشة ومخزن',
     title: 'جراج ورشة بارتفاع مضاعف في الحي التاسع',
@@ -178,6 +188,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g4',
+    coords: { x: 87, y: 65 },
     type: 'garage',
     activity: 'جراج عربية',
     title: 'باركينج مغطى على شارع التسعين',
@@ -194,6 +205,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g5',
+    coords: { x: 77, y: 76 },
     type: 'garage',
     activity: 'جراج عربية',
     title: 'جراج تحت عمارة سكنية في مدينة نصر',
@@ -210,6 +222,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g6',
+    coords: { x: 15, y: 79 },
     type: 'garage',
     activity: 'ورشة ومخزن',
     title: 'مخزن بجراج كبير في المعادي قرب الطريق',

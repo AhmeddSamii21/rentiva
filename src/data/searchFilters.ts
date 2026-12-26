@@ -1,0 +1,168 @@
+import { formatNumber, type Listing } from './listings';
+
+export type ResultsTab = 'all' | 'shop' | 'garage';
+export type SortKey = 'relevance' | 'cheapest' | 'expensive' | 'largest';
+
+export interface FilterState {
+  minPrice: string;
+  maxPrice: string;
+  minArea: string;
+  minLocationScore: number;
+  maxDepositMonths: string;
+}
+
+export const EMPTY_FILTERS: FilterState = {
+  minPrice: '',
+  maxPrice: '',
+  minArea: '',
+  minLocationScore: 0,
+  maxDepositMonths: '',
+};
+
+export interface AlertQuery {
+  query: string;
+  tab: ResultsTab;
+  chips: string[];
+  filters: FilterState;
+}
+
+export interface SavedAlert extends AlertQuery {
+  id: string;
+  createdAt: string;
+  active: boolean;
+}
+
+export const CHIP_DEFS: { key: string; label: string }[] = [
+  { key: 'all', label: 'الكل' },
+  { key: 'shop', label: 'محلات' },
+  { key: 'garage', label: 'جراجات' },
+  { key: 'verified', label: 'موثّق بزيارة' },
+  { key: 'quality85', label: 'درجة مكان 85+' },
+  { key: 'outdoor', label: 'أوت دور' },
+  { key: 'roller', label: 'رولر شاتر' },
+  { key: 'access24', label: 'دخول 24 ساعة' },
+  { key: 'cameras', label: 'كاميرات' },
+];
+
+const EXTRA_CHIP_KEYS = ['verified', 'quality85', 'outdoor', 'roller', 'access24', 'cameras'];
+
+export function hashOf(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i += 1) n += text.charCodeAt(i) * (i + 1);
+  return n;
+}
+
+export function hasOutdoor(listing: Listing): boolean {
+  return listing.features.some((f) => f.includes('أوت') || f.includes('تراس') || f.includes('خارجي'));
+}
+
+export function hasRollerShutter(listing: Listing): boolean {
+  return listing.features.some((f) => f.includes('رولر'));
+}
+
+export function has24hAccess(listing: Listing): boolean {
+  return listing.type === 'garage';
+}
+
+export function hasCameras(listing: Listing): boolean {
+  return listing.type === 'garage' && hashOf(listing.id) % 2 === 0;
+}
+
+export function locationScore(listing: Listing): number {
+  return Math.round(listing.score * 10);
+}
+
+function parseNum(raw: string): number | null {
+  const cleaned = raw.replace(/,/g, '').trim();
+  if (!cleaned) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : null;
+}
+
+export interface FilterContext {
+  tab: ResultsTab;
+  query: string;
+  chips: string[];
+  filters: FilterState;
+}
+
+export function matchesFilters(listing: Listing, ctx: FilterContext): boolean {
+  if (ctx.tab !== 'all' && listing.type !== ctx.tab) return false;
+
+  const q = ctx.query.trim();
+  if (q && !`${listing.area} ${listing.city}`.includes(q)) return false;
+
+  for (const chip of ctx.chips) {
+    if (chip === 'verified' && !listing.verifiedAt) return false;
+    if (chip === 'quality85' && locationScore(listing) < 85) return false;
+    if (chip === 'outdoor' && !hasOutdoor(listing)) return false;
+    if (chip === 'roller' && !hasRollerShutter(listing)) return false;
+    if (chip === 'access24' && !has24hAccess(listing)) return false;
+    if (chip === 'cameras' && !hasCameras(listing)) return false;
+  }
+
+  const f = ctx.filters;
+  const minPrice = parseNum(f.minPrice);
+  const maxPrice = parseNum(f.maxPrice);
+  const minArea = parseNum(f.minArea);
+  const maxDeposit = parseNum(f.maxDepositMonths);
+
+  if (minPrice !== null && listing.monthlyRent < minPrice) return false;
+  if (maxPrice !== null && listing.monthlyRent > maxPrice) return false;
+  if (minArea !== null && listing.sizeM2 < minArea) return false;
+  if (f.minLocationScore > 0 && locationScore(listing) < f.minLocationScore) return false;
+  if (maxDeposit !== null && listing.depositMonths > maxDeposit) return false;
+
+  return true;
+}
+
+export function sortListings(listings: Listing[], sort: SortKey): Listing[] {
+  const arr = [...listings];
+  switch (sort) {
+    case 'cheapest':
+      return arr.sort((a, b) => a.monthlyRent - b.monthlyRent);
+    case 'expensive':
+      return arr.sort((a, b) => b.monthlyRent - a.monthlyRent);
+    case 'largest':
+      return arr.sort((a, b) => b.sizeM2 - a.sizeM2);
+    default:
+      return arr.sort((a, b) => b.score - a.score);
+  }
+}
+
+export function isChipActive(chipKey: string, tab: ResultsTab, chips: string[]): boolean {
+  if (chipKey === 'all') return tab === 'all';
+  if (chipKey === 'shop') return tab === 'shop';
+  if (chipKey === 'garage') return tab === 'garage';
+  return EXTRA_CHIP_KEYS.includes(chipKey) && chips.includes(chipKey);
+}
+
+export function filterSummary(alert: AlertQuery): string {
+  const parts: string[] = [];
+
+  parts.push(alert.query.trim() ? `منطقة: ${alert.query.trim()}` : 'كل المناطق');
+
+  if (alert.tab === 'shop') parts.push('محلات');
+  else if (alert.tab === 'garage') parts.push('جراجات');
+
+  for (const chip of alert.chips) {
+    const def = CHIP_DEFS.find((c) => c.key === chip);
+    if (def) parts.push(def.label);
+  }
+
+  const f = alert.filters;
+  const minPrice = parseNum(f.minPrice);
+  const maxPrice = parseNum(f.maxPrice);
+  if (minPrice !== null || maxPrice !== null) {
+    const from = minPrice !== null ? formatNumber(minPrice) : '…';
+    const to = maxPrice !== null ? formatNumber(maxPrice) : '…';
+    parts.push(`السعر ${from} – ${to} ج`);
+  }
+  const minArea = parseNum(f.minArea);
+  if (minArea !== null) parts.push(`مساحة ${formatNumber(minArea)} م² فأكثر`);
+  if (f.minLocationScore > 0) parts.push(`درجة موقع ${f.minLocationScore}+`);
+  const maxDeposit = parseNum(f.maxDepositMonths);
+  if (maxDeposit !== null) parts.push(`تأمين بحد أقصى ${formatNumber(maxDeposit)} شهر`);
+
+  return parts.join(' · ');
+}

@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 interface Props {
   query: string;
   onQueryChange: (value: string) => void;
+  onSubmitSearch?: () => void;
 }
 
-export default function SearchBar({ query, onQueryChange }: Props) {
+export default function SearchBar({ query, onQueryChange, onSubmitSearch }: Props) {
   const [compact, setCompact] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
   );
@@ -19,7 +20,14 @@ export default function SearchBar({ query, onQueryChange }: Props) {
   }, []);
   return (
     <div className="search-wrap">
-      <div className="search-pill" role="search">
+      <form
+        className="search-pill"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmitSearch?.();
+        }}
+      >
         <label className="search-segment">
           <span className="search-segment-label">فين؟</span>
           <input
@@ -27,6 +35,12 @@ export default function SearchBar({ query, onQueryChange }: Props) {
             type="text"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onSubmitSearch?.();
+              }
+            }}
             placeholder={compact ? 'منطقة؟' : 'دوّر على منطقة'}
             aria-label={compact ? 'منطقة؟' : 'دوّر على منطقة'}
           />
@@ -47,13 +61,13 @@ export default function SearchBar({ query, onQueryChange }: Props) {
             <span className="search-short">شهرياً</span>
           </span>
         </div>
-        <button type="button" className="search-orb" aria-label="ابحث">
+        <button type="submit" className="search-orb" aria-label="ابحث">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" strokeWidth="2.2" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="M15.5 15.5 21 21" />
           </svg>
         </button>
-      </div>
+      </form>
     </div>
   );
 }

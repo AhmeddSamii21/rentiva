@@ -6,13 +6,24 @@ import ListingCard from './components/ListingCard';
 import DetailPage from './components/DetailPage';
 import LoginModal from './components/LoginModal';
 import FavoritesPage from './components/FavoritesPage';
+import ResultsPage from './components/ResultsPage';
+import AlertsPage from './components/AlertsPage';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing } from './data/listings';
+import {
+  EMPTY_FILTERS,
+  matchesFilters,
+  sortListings,
+  type FilterState,
+  type SavedAlert,
+  type SortKey,
+} from './data/searchFilters';
 
 const FAVOURITES_KEY = 'rentiva-favourites';
 const THEME_KEY = 'rentiva-theme';
 const USER_KEY = 'rentiva-user';
+const ALERTS_KEY = 'rentiva-alerts';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -32,6 +43,16 @@ function loadUser(): DemoUser | null {
       : null;
   } catch {
     return null;
+  }
+}
+
+function loadAlerts(): SavedAlert[] {
+  try {
+    const raw = localStorage.getItem(ALERTS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as SavedAlert[]) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -55,6 +76,13 @@ export default function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [appToast, setAppToast] = useState('');
+  const [resultsOpen, setResultsOpen] = useState(false);
+  const [resultsMapOpen, setResultsMapOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [extraChips, setExtraChips] = useState<string[]>([]);
+  const [appliedFilters, setAppliedFilters] = useState<FilterState>(EMPTY_FILTERS);
+  const [sort, setSort] = useState<SortKey>('relevance');
+  const [savedAlerts, setSavedAlerts] = useState<SavedAlert[]>(loadAlerts);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -126,6 +154,66 @@ export default function App() {
 
   const favouriteListings = LISTINGS.filter((l) => favourites.includes(l.id));
 
+  const resultListings = useMemo(
+    () => sortListings(LISTINGS.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })), sort),
+    [tab, query, extraChips, appliedFilters, sort],
+  );
+
+  const countFor = (draft: FilterState) =>
+    LISTINGS.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: draft })).length;
+
+  const openResults = () => {
+    setResultsOpen(true);
+    setFavoritesOpen(false);
+    setAlertsOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  const clearAllSearch = () => {
+    setAppliedFilters(EMPTY_FILTERS);
+    setExtraChips([]);
+    setTab('all');
+  };
+
+  const handleChipClick = (key: string) => {
+    if (key === 'shop' || key === 'garage') {
+      setTab((prev) => (prev === key ? 'all' : key));
+      return;
+    }
+    if (key === 'all') {
+      setTab('all');
+      return;
+    }
+    setExtraChips((prev) => (prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key]));
+  };
+
+  const persistAlerts = (next: SavedAlert[]) => {
+    setSavedAlerts(next);
+    try {
+      localStorage.setItem(ALERTS_KEY, JSON.stringify(next));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  };
+
+  const saveCurrentAsAlert = () => {
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
+    const alert: SavedAlert = {
+      id: `${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      query,
+      tab,
+      chips: [...extraChips],
+      filters: { ...appliedFilters },
+      active: true,
+    };
+    persistAlerts([alert, ...savedAlerts]);
+    setAppToast('اتحفظ البحث كتنبيه');
+  };
+
   return (
     <div className="page">
       <Header
@@ -140,7 +228,15 @@ export default function App() {
         onProfileClick={() => (user ? setAppToast(`أهلاً بيك، ${user.name}`) : setLoginOpen(true))}
         onOpenFavorites={() => {
           setSelectedId(null);
+          setResultsOpen(false);
+          setAlertsOpen(false);
           setFavoritesOpen(true);
+        }}
+        onOpenAlerts={() => {
+          setSelectedId(null);
+          setFavoritesOpen(false);
+          setResultsOpen(false);
+          setAlertsOpen(true);
         }}
         onLoginClick={() => setLoginOpen(true)}
         onLogout={handleLogout}
@@ -148,11 +244,57 @@ export default function App() {
         onLogoClick={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
+          setResultsOpen(false);
+          setAlertsOpen(false);
           window.scrollTo({ top: 0 });
         }}
       />
 
-      {!selected && favoritesOpen ? (
+      {selected ? (
+        <DetailPage
+          listing={selected}
+          favourite={favourites.includes(selected.id)}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
+          onBack={() => setSelectedId(null)}
+          onOpen={openListing}
+        />
+      ) : alertsOpen ? (
+        <AlertsPage
+          user={user}
+          alerts={savedAlerts}
+          onToggleAlert={(id) =>
+            persistAlerts(savedAlerts.map((a) => (a.id === id ? { ...a, active: !a.active } : a)))
+          }
+          onDeleteAlert={(id) => persistAlerts(savedAlerts.filter((a) => a.id !== id))}
+          onLoginClick={() => setLoginOpen(true)}
+          onSearch={() => {
+            setAlertsOpen(false);
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      ) : resultsOpen ? (
+        <ResultsPage
+          query={query}
+          onQueryChange={setQuery}
+          tab={tab}
+          chips={extraChips}
+          onChipClick={handleChipClick}
+          filters={appliedFilters}
+          onApplyFilters={setAppliedFilters}
+          onClearAll={clearAllSearch}
+          countFor={countFor}
+          sort={sort}
+          onSortChange={setSort}
+          mapOpen={resultsMapOpen}
+          onMapOpenChange={setResultsMapOpen}
+          listings={resultListings}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
+          onOpen={openListing}
+          onSaveAlert={saveCurrentAsAlert}
+        />
+      ) : favoritesOpen ? (
         <FavoritesPage
           user={user}
           favouriteListings={favouriteListings}
@@ -162,20 +304,11 @@ export default function App() {
           onLoginClick={() => setLoginOpen(true)}
           onBackHome={() => setFavoritesOpen(false)}
         />
-      ) : selected ? (
-        <DetailPage
-          listing={selected}
-          favourite={favourites.includes(selected.id)}
-          favourites={favourites}
-          onToggleFavourite={toggleFavourite}
-          onBack={() => setSelectedId(null)}
-          onOpen={openListing}
-        />
       ) : (
         <>
 
       <main className="page-body">
-        <SearchBar query={query} onQueryChange={setQuery} />
+        <SearchBar query={query} onQueryChange={setQuery} onSubmitSearch={openResults} />
 
         <Rail title="ابدأ بنشاطك">
           {ACTIVITIES.map((a) => (

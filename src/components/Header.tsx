@@ -46,6 +46,7 @@ interface Props {
   user: DemoUser | null;
   onProfileClick: () => void;
   onOpenFavorites: () => void;
+  onOpenAlerts: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -60,6 +61,7 @@ export default function Header({
   user,
   onProfileClick,
   onOpenFavorites,
+  onOpenAlerts,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -215,7 +217,15 @@ export default function Header({
                   <span>ادعُ مالك</span>
                 </button>
 
-                <button type="button" className="menu-row" role="menuitem" onClick={act('تنبيهاتك هتظهر هنا قريباً')}>
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenAlerts();
+                  }}
+                >
                   <span>تنبيهاتي</span>
                 </button>
 
