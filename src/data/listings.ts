@@ -4,7 +4,11 @@ export interface DemoUser {
   name: string;
   identifier: string;
 }
-export type Badge = 'موثّق بزيارة' | 'مميز' | null;
+export type Badge = 'موثّق بزيارة' | 'مميز' | 'جديد' | null;
+
+export interface MyListing extends Listing {
+  status: 'published' | 'paused';
+}
 
 export interface Listing {
   id: string;

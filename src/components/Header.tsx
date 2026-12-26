@@ -48,6 +48,8 @@ interface Props {
   onOpenFavorites: () => void;
   onOpenAlerts: () => void;
   onOpenOffers: () => void;
+  onOpenHost: () => void;
+  onOpenDashboard: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -64,6 +66,8 @@ export default function Header({
   onOpenFavorites,
   onOpenAlerts,
   onOpenOffers,
+  onOpenHost,
+  onOpenDashboard,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -119,7 +123,7 @@ export default function Header({
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="list-place-btn" onClick={act('تسجيل مكانك هيتوفر قريباً في النسخة التجريبية')}>
+          <button type="button" className="list-place-btn" onClick={onOpenHost}>
             اعرض مكانك
           </button>
           <button
@@ -204,7 +208,10 @@ export default function Header({
                   type="button"
                   className="menu-row menu-row-tall menu-row-bold"
                   role="menuitem"
-                  onClick={act('تسجيل مكانك هيتوفر قريباً في النسخة التجريبية')}
+                  onClick={() => {
+                    close();
+                    onOpenHost();
+                  }}
                 >
                   <span className="menu-row-text">
                     <span className="menu-row-title">اعرض مكانك</span>
@@ -253,6 +260,18 @@ export default function Header({
                   }}
                 >
                   <span>عروضي</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenDashboard();
+                  }}
+                >
+                  <span>لوحة المالك</span>
                 </button>
 
                 <div className="menu-divider" aria-hidden="true" />

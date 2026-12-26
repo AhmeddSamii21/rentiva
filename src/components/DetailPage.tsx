@@ -20,6 +20,7 @@ interface Props {
   onRequireLogin: (afterLogin: () => void) => void;
   onSendOffer: (listing: Listing, amount: number, message: string) => void;
   onOpenContract: (listing: Listing) => void;
+  allListings?: Listing[];
 }
 
 function hashOf(text: string): number {
@@ -168,6 +169,7 @@ export default function DetailPage({
   onRequireLogin,
   onSendOffer,
   onOpenContract,
+  allListings,
 }: Props) {
   const [offerOpen, setOfferOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -179,7 +181,7 @@ export default function DetailPage({
   const quality = Math.round(listing.score * 10);
   const kind = listing.type === 'shop' ? 'shop' : 'garage';
   const typeLabel = listing.type === 'shop' ? 'محل' : 'جراج';
-  const similar = LISTINGS.filter((l) => l.type === listing.type && l.id !== listing.id);
+  const similar = (allListings ?? LISTINGS).filter((l) => l.type === listing.type && l.id !== listing.id);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

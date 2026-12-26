@@ -10,9 +10,12 @@ import ResultsPage from './components/ResultsPage';
 import AlertsPage from './components/AlertsPage';
 import MyOffersPage from './components/MyOffersPage';
 import ContractModal from './components/ContractModal';
+import HostLanding from './components/HostLanding';
+import AddListingPage, { type NewListingInput } from './components/AddListingPage';
+import OwnerDashboard from './components/OwnerDashboard';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
-import { ACTIVITIES, LISTINGS, type DemoUser, type Listing } from './data/listings';
+import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
 import {
   EMPTY_FILTERS,
   matchesFilters,
@@ -33,6 +36,7 @@ const THEME_KEY = 'rentiva-theme';
 const USER_KEY = 'rentiva-user';
 const ALERTS_KEY = 'rentiva-alerts';
 const OFFERS_KEY = 'rentiva-offers';
+const MY_LISTINGS_KEY = 'rentiva-my-listings';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -61,6 +65,16 @@ function loadOffers(): Offer[] {
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
     const offers = Array.isArray(parsed) ? (parsed as Offer[]) : [];
     return settlePendingOffers(offers, Date.now());
+  } catch {
+    return [];
+  }
+}
+
+function loadMyListings(): MyListing[] {
+  try {
+    const raw = localStorage.getItem(MY_LISTINGS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as MyListing[]) : [];
   } catch {
     return [];
   }
@@ -106,6 +120,10 @@ export default function App() {
   const [offersOpen, setOffersOpen] = useState(false);
   const [savedOffers, setSavedOffers] = useState<Offer[]>(loadOffers);
   const [contractFor, setContractFor] = useState<{ listing: Listing; agreedRent?: number } | null>(null);
+  const [hostOpen, setHostOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [myListings, setMyListings] = useState<MyListing[]>(loadMyListings);
   const pendingLoginAction = useRef<(() => void) | null>(null);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
@@ -218,38 +236,126 @@ export default function App() {
     });
   };
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(MY_LISTINGS_KEY, JSON.stringify(myListings));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [myListings]);
+
+  const allListings = useMemo<Listing[]>(
+    () => [...LISTINGS, ...myListings.filter((l) => l.status === 'published')],
+    [myListings],
+  );
+
+  const closeAllViews = () => {
+    setFavoritesOpen(false);
+    setAlertsOpen(false);
+    setOffersOpen(false);
+    setResultsOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+  };
+
+  const openHost = () => {
+    closeAllViews();
+    setSelectedId(null);
+    setHostOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const goAddListing = () => {
+    closeAllViews();
+    setSelectedId(null);
+    setAddOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const openAddListing = () => {
+    if (user) {
+      goAddListing();
+    } else {
+      requireLogin(goAddListing);
+    }
+  };
+
+  const openDashboard = () => {
+    closeAllViews();
+    setSelectedId(null);
+    setDashboardOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const addListing = (input: NewListingInput) => {
+    const seed = input.sizeM2 * 7 + input.monthlyRent;
+    const listing: MyListing = {
+      id: `mine-${Date.now()}`,
+      type: input.type,
+      activity: input.type === 'shop' ? 'ملابس ومعرض' : 'جراج عربية',
+      title: input.title,
+      area: input.areaText,
+      city: input.city,
+      sizeM2: input.sizeM2,
+      features: input.specs.length > 0 ? input.specs : input.type === 'shop' ? ['تشطيب كامل'] : ['باب صاج'],
+      monthlyRent: input.monthlyRent,
+      depositMonths: input.depositMonths,
+      commission: input.commission,
+      score: 8.0,
+      badge: 'جديد',
+      verifiedAt: null,
+      coords: { x: 15 + (seed % 70), y: 15 + ((seed >> 3) % 70) },
+      status: 'published',
+    };
+    setMyListings((prev) => [...prev, listing]);
+    setAddOpen(false);
+    setHostOpen(false);
+    setAppToast('اتنشر إعلانك');
+    window.scrollTo({ top: 0 });
+  };
+
+  const toggleMyListing = (id: string) => {
+    setMyListings((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, status: l.status === 'published' ? 'paused' : 'published' } : l)),
+    );
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim();
-    return LISTINGS.filter((l) => {
+    return allListings.filter((l) => {
       if (tab !== 'all' && l.type !== tab) return false;
       if (activity && l.activity !== activity) return false;
       if (q && !`${l.area} ${l.city}`.includes(q)) return false;
       return true;
     });
-  }, [tab, activity, query]);
+  }, [allListings, tab, activity, query]);
 
   const shops = filtered.filter((l) => l.type === 'shop');
   const garages = filtered.filter((l) => l.type === 'garage');
   const empty = filtered.length === 0;
 
-  const selected = selectedId ? LISTINGS.find((l) => l.id === selectedId) ?? null : null;
+  const selected = selectedId ? allListings.find((l) => l.id === selectedId) ?? null : null;
   const openListing = (listing: Listing) => setSelectedId(listing.id);
 
-  const favouriteListings = LISTINGS.filter((l) => favourites.includes(l.id));
+  const favouriteListings = allListings.filter((l) => favourites.includes(l.id));
 
   const resultListings = useMemo(
-    () => sortListings(LISTINGS.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })), sort),
-    [tab, query, extraChips, appliedFilters, sort],
+    () => sortListings(allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })), sort),
+    [allListings, tab, query, extraChips, appliedFilters, sort],
   );
 
   const countFor = (draft: FilterState) =>
-    LISTINGS.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: draft })).length;
+    allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: draft })).length;
 
   const openResults = () => {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
     setOffersOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
     window.scrollTo({ top: 0 });
   };
 
@@ -306,6 +412,9 @@ export default function App() {
           setTab(t);
           setFavoritesOpen(false);
           setOffersOpen(false);
+          setHostOpen(false);
+          setAddOpen(false);
+          setDashboardOpen(false);
         }}
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
@@ -316,8 +425,13 @@ export default function App() {
           setResultsOpen(false);
           setAlertsOpen(false);
           setOffersOpen(false);
+          setHostOpen(false);
+          setAddOpen(false);
+          setDashboardOpen(false);
           setFavoritesOpen(true);
         }}
+        onOpenHost={openHost}
+        onOpenDashboard={openDashboard}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
@@ -342,6 +456,9 @@ export default function App() {
           setResultsOpen(false);
           setAlertsOpen(false);
           setOffersOpen(false);
+          setHostOpen(false);
+          setAddOpen(false);
+          setDashboardOpen(false);
           window.scrollTo({ top: 0 });
         }}
       />
@@ -358,6 +475,7 @@ export default function App() {
           onRequireLogin={requireLogin}
           onSendOffer={sendOffer}
           onOpenContract={(listing) => setContractFor({ listing })}
+          allListings={allListings}
         />
       ) : offersOpen ? (
         <MyOffersPage
@@ -366,7 +484,7 @@ export default function App() {
           onAcceptCounter={acceptCounterOffer}
           onRejectCounter={rejectCounterOffer}
           onOpenContract={(offer) => {
-            const listing = LISTINGS.find((l) => l.id === offer.listingId);
+            const listing = allListings.find((l) => l.id === offer.listingId);
             if (listing) setContractFor({ listing, agreedRent: offer.counterAmount ?? offer.amount });
           }}
           onLoginClick={() => setLoginOpen(true)}
@@ -409,6 +527,25 @@ export default function App() {
           onToggleFavourite={toggleFavourite}
           onOpen={openListing}
           onSaveAlert={saveCurrentAsAlert}
+        />
+      ) : dashboardOpen ? (
+        <OwnerDashboard
+          user={user}
+          myListings={myListings}
+          rentalListing={myListings.find((l) => l.status === 'published') ?? LISTINGS[0]}
+          onToggleMyListing={toggleMyListing}
+          onAddListing={openAddListing}
+          onLoginClick={() => setLoginOpen(true)}
+        />
+      ) : hostOpen ? (
+        <HostLanding onStart={openAddListing} />
+      ) : addOpen ? (
+        <AddListingPage
+          onSubmitListing={addListing}
+          onCancel={() => {
+            setAddOpen(false);
+            window.scrollTo({ top: 0 });
+          }}
         />
       ) : favoritesOpen ? (
         <FavoritesPage
@@ -479,7 +616,7 @@ export default function App() {
       </>
       )}
 
-      <SiteFooter onDemoAction={setAppToast} />
+      <SiteFooter onDemoAction={setAppToast} onOpenDashboard={openDashboard} />
 
       <ContractModal
         listing={contractFor?.listing ?? null}
