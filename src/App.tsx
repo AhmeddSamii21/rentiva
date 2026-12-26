@@ -3,8 +3,9 @@ import Header, { type TabKey } from './components/Header';
 import SearchBar from './components/SearchBar';
 import Rail from './components/Rail';
 import ListingCard from './components/ListingCard';
+import DetailPage from './components/DetailPage';
 import SceneArt from './components/SceneArt';
-import { ACTIVITIES, LISTINGS } from './data/listings';
+import { ACTIVITIES, LISTINGS, type Listing } from './data/listings';
 
 const FAVOURITES_KEY = 'rentiva-favourites';
 const THEME_KEY = 'rentiva-theme';
@@ -32,6 +33,7 @@ export default function App() {
   const [activity, setActivity] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [favourites, setFavourites] = useState<string[]>(loadFavourites);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -71,9 +73,24 @@ export default function App() {
   const garages = filtered.filter((l) => l.type === 'garage');
   const empty = filtered.length === 0;
 
+  const selected = selectedId ? LISTINGS.find((l) => l.id === selectedId) ?? null : null;
+  const openListing = (listing: Listing) => setSelectedId(listing.id);
+
   return (
     <div className="page">
       <Header tab={tab} onTabChange={setTab} dark={dark} onToggleDark={() => setDark((d) => !d)} />
+
+      {selected ? (
+        <DetailPage
+          listing={selected}
+          favourite={favourites.includes(selected.id)}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
+          onBack={() => setSelectedId(null)}
+          onOpen={openListing}
+        />
+      ) : (
+        <>
 
       <main className="page-body">
         <SearchBar query={query} onQueryChange={setQuery} />
@@ -106,6 +123,7 @@ export default function App() {
                 listing={l}
                 favourite={favourites.includes(l.id)}
                 onToggleFavourite={toggleFavourite}
+                onOpen={openListing}
               />
             ))}
           </Rail>
@@ -119,6 +137,7 @@ export default function App() {
                 listing={l}
                 favourite={favourites.includes(l.id)}
                 onToggleFavourite={toggleFavourite}
+                onOpen={openListing}
               />
             ))}
           </Rail>
@@ -126,6 +145,8 @@ export default function App() {
 
         {empty && <p className="empty-state">مفيش أماكن مطابقة دلوقتي</p>}
       </main>
+      </>
+      )}
 
       <footer className="site-footer">
         <p>رينتيفا — بيانات تجريبية للعرض فقط، وليست بيانات حقيقية ولا يُعتد بها في أي تعاقد.</p>

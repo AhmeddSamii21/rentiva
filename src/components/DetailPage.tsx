@@ -1,0 +1,443 @@
+import { useEffect, useRef, useState } from 'react';
+import { LISTINGS, firstPayment, formatNumber, type Listing } from '../data/listings';
+import SceneArt from './SceneArt';
+import Rail from './Rail';
+import ListingCard from './ListingCard';
+import BookingCard from './BookingCard';
+import FeasibilityCalculator from './FeasibilityCalculator';
+
+interface Props {
+  listing: Listing;
+  favourite: boolean;
+  favourites: string[];
+  onToggleFavourite: (id: string) => void;
+  onBack: () => void;
+  onOpen: (listing: Listing) => void;
+}
+
+function hashOf(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i += 1) n += text.charCodeAt(i) * (i + 1);
+  return n;
+}
+
+function clampPercent(value: number): number {
+  return Math.max(5, Math.min(98, Math.round(value)));
+}
+
+const OWNER_NAMES = ['أحمد سامي', 'منى خالد', 'كريم عادل', 'سارة محمود', 'عمرو فاروق', 'هبة مصطفى'];
+
+/* Small inline stroke icons (24px) */
+function SpecIcon({ name }: { name: string }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    viewBox: '0 0 24 24',
+    width: 22,
+    height: 22,
+    'aria-hidden': true,
+  } as const;
+  switch (name) {
+    case 'ruler':
+      return <svg {...common}><path d="M3 17L17 3l4 4L7 21l-4-4ZM8.5 12.5l1.8 1.8M12 9l1.8 1.8M15.5 5.5L17.3 7.3" /></svg>;
+    case 'door':
+      return <svg {...common}><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h18M12 12h.01" /></svg>;
+    case 'up':
+      return <svg {...common}><path d="M12 20V5M6 11l6-6 6 6M4 21h16" /></svg>;
+    case 'camera':
+      return <svg {...common}><path d="M4 8h3l2-2.5h6L17 8h3v11H4V8ZM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /></svg>;
+    case 'shield':
+      return <svg {...common}><path d="M12 3l7 2.5V11c0 4.8-3 7.8-7 10-4-2.2-7-5.2-7-10V5.5L12 3ZM9 11.5l2.2 2.2L15.5 9" /></svg>;
+    case 'clock':
+      return <svg {...common}><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>;
+    case 'bolt':
+      return <svg {...common}><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" /></svg>;
+    case 'sun':
+      return <svg {...common}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5" /></svg>;
+    case 'truck':
+      return <svg {...common}><path d="M2.5 6h12v10h-12zM14.5 10h4l3 3v3h-7zM6 19a1.8 1.8 0 1 0 0-.01M17.5 19a1.8 1.8 0 1 0 0-.01" /></svg>;
+    case 'pin':
+      return <svg {...common}><path d="M12 21s7-5.8 7-11a7 7 0 1 0-14 0c0 5.2 7 11 7 11Z" /><circle cx="12" cy="10" r="2.8" /></svg>;
+    case 'key':
+      return <svg {...common}><circle cx="8" cy="15" r="4.5" /><path d="M11 12l8.5-8.5M17 6l3 3M14.5 8.5l2.5 2.5" /></svg>;
+    case 'layers':
+      return <svg {...common}><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3ZM3 12.5l9 4.5 9-4.5M3 17l9 4.5 9-4.5" /></svg>;
+    default:
+      return <svg {...common}><path d="M4 12.5l5 5L20 6.5" /></svg>;
+  }
+}
+
+interface Derived {
+  frontageOrDoor: string;
+  finishing: string;
+  ceilingHeight: string;
+  specs: { icon: string; label: string; value: string }[];
+  highlights: { icon: string; title: string; sub: string }[];
+  locationScores: { label: string; value: number }[];
+  ownerName: string;
+  ownerStats: string;
+}
+
+function derive(listing: Listing): Derived {
+  const h = hashOf(listing.id);
+  const isShop = listing.type === 'shop';
+  const frontage = `${4 + (h % 5)},${h % 10 === 0 ? '5' : '0'}`.replace(',', '.') === '4.0' ? '4' : (4 + (h % 5)).toString();
+  const doorWidth = (2.4 + (h % 4) * 0.3).toFixed(1).replace('.', ',');
+  const ceiling = (3 + (h % 4) * 0.5).toFixed(1).replace('.', ',');
+  const outdoor = listing.features.some((f) => f.includes('أوت') || f.includes('تراس') || f.includes('خارجي'));
+  const loading = listing.features.some((f) => f.includes('تحميل'));
+  const quality = Math.round(listing.score * 10);
+
+  const specs = isShop
+    ? [
+        { icon: 'check', label: 'التشطيب', value: listing.features.some((f) => f.includes('تشطيب جاهز')) ? 'تشطيب تجاري جاهز' : 'جاهز للتشغيل فوراً' },
+        { icon: 'shield', label: 'الترخيص', value: h % 3 === 0 ? 'رخصة سارية' : 'قابل للترخيص التجاري' },
+        { icon: 'ruler', label: 'المساحة', value: `${formatNumber(listing.sizeM2)} م²` },
+        { icon: 'door', label: 'عرض الواجهة', value: `${frontage} م` },
+        { icon: 'up', label: 'ارتفاع السقف', value: `${ceiling} م` },
+        { icon: 'sun', label: 'أوت دور', value: outdoor ? 'متاح' : 'غير متاح' },
+        { icon: 'truck', label: 'باب التحميل', value: loading ? 'يوجد باب تحميل' : 'غير متوفر' },
+      ]
+    : [
+        { icon: 'door', label: 'عرض الباب', value: `${doorWidth} م` },
+        { icon: 'up', label: 'الارتفاع الداخلي', value: `${ceiling} م` },
+        { icon: 'camera', label: 'كاميرات مراقبة', value: h % 2 === 0 ? 'يوجد كاميرات' : 'غير متوفر' },
+        { icon: 'shield', label: 'الأمن', value: h % 2 === 0 ? 'دخول ذاتي بالبطاقة + كاميرات' : 'دخول ذاتي بالبطاقة' },
+        { icon: 'clock', label: 'الدخول', value: 'متاح على مدار الساعة' },
+        { icon: 'bolt', label: 'مياه وكهرباء', value: 'متوفران داخل المكان' },
+      ];
+
+  const highlights = isShop
+    ? [
+        { icon: 'pin', title: `موقع حيوي في ${listing.city}`, sub: `حركة الشارع عالية ومناسب لنشاط «${listing.activity}»` },
+        { icon: 'key', title: 'جاهز للاستلام الفوري', sub: `${listing.features[0]} · ${listing.features[1] ?? 'تشطيب مناسب للتشغيل'}` },
+        {
+          icon: 'shield',
+          title: listing.verifiedAt ? 'موثّق بزيارة ميدانية' : 'بيانات موضحة بالكامل',
+          sub: listing.verifiedAt ? `تمت زيارة المكان في ${listing.verifiedAt}` : 'راجع المواصفات وحاسبة الجدوى قبل الحجز',
+        },
+      ]
+    : [
+        { icon: 'pin', title: `دخول سهل في ${listing.city}`, sub: `${listing.area} · ${listing.features[1] ?? 'قريب من الطريق الرئيسي'}` },
+        { icon: 'door', title: 'باب آمن ومحمي', sub: `${listing.features[0]} · مناسب لعربية أو تخزين` },
+        {
+          icon: 'shield',
+          title: listing.verifiedAt ? 'موثّق بزيارة ميدانية' : 'بيانات موضحة بالكامل',
+          sub: listing.verifiedAt ? `تمت زيارة المكان في ${listing.verifiedAt}` : 'راجع المواصفات وحاسبة الجدوى قبل الحجز',
+        },
+      ];
+
+  const locationScores = [
+    { label: 'حركة الشارع', value: clampPercent(listing.score * 9 + (listing.sizeM2 > 100 ? 6 : 2)) },
+    { label: 'المنافسين القريبين', value: clampPercent(100 - listing.score * 7 + (h % 9)) },
+    { label: 'سهولة الوصول', value: clampPercent(quality - (h % 8)) },
+  ];
+
+  return {
+    frontageOrDoor: isShop ? `واجهة ${frontage} م` : `باب بعرض ${doorWidth} م`,
+    finishing: isShop
+      ? listing.features.some((f) => f.includes('تشطيب جاهز'))
+        ? 'تشطيب جاهز'
+        : 'تشطيب تجاري'
+      : listing.features[1] ?? 'أرضية خرسانية',
+    ceilingHeight: ceiling,
+    specs,
+    highlights,
+    locationScores,
+    ownerName: OWNER_NAMES[h % OWNER_NAMES.length],
+    ownerStats: `يرد عادة خلال ${h % 2 === 0 ? 'ساعة' : 'ساعتين'} · ${2 + (h % 5)} أماكن أخرى`,
+  };
+}
+
+export default function DetailPage({ listing, favourite, favourites, onToggleFavourite, onBack, onOpen }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [toast, setToast] = useState('');
+  const bookingRef = useRef<HTMLDivElement>(null);
+
+  const d = derive(listing);
+  const quality = Math.round(listing.score * 10);
+  const kind = listing.type === 'shop' ? 'shop' : 'garage';
+  const typeLabel = listing.type === 'shop' ? 'محل' : 'جراج';
+  const similar = LISTINGS.filter((l) => l.type === listing.type && l.id !== listing.id);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    setExpanded(false);
+    setShowAll(false);
+  }, [listing.id]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(''), 3500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const share = () => {
+    try {
+      void navigator.clipboard?.writeText(window.location.href);
+    } catch {
+      /* النسخ اختياري في العرض التجريبي */
+    }
+    setToast('اتنسخ رابط المكان');
+  };
+
+  const scrollToBooking = () => {
+    bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const descriptionShort = `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.area} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
+  const descriptionLong = `يقع المكان في قلب ${listing.city} بمنطقة ${listing.area}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
+
+  const shareIcon = (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <path d="M12 3v12M7.5 7L12 2.5 16.5 7M5 12v8h14v-8" />
+    </svg>
+  );
+  const heartIcon = (filled: boolean) => (
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+      <path
+        d="M12 20.7C6.4 16.9 3 13.6 3 9.8 3 6.9 5.2 4.8 8 4.8c1.7 0 3.2.9 4 2.2.8-1.3 2.3-2.2 4-2.2 2.8 0 5 2.1 5 5 0 3.8-3.4 7.1-9 10.9Z"
+        fill={filled ? '#E31C5F' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+  const backIcon = (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M14 5l7 7-7 7" />
+    </svg>
+  );
+
+  return (
+    <div className="detail-page">
+      <div className="detail-container">
+        <button type="button" className="detail-back" onClick={onBack}>
+          {backIcon}
+          <span>رجوع</span>
+        </button>
+
+        <div className="detail-title-row">
+          <h1 className="detail-title">{listing.title}</h1>
+          <div className="detail-title-actions">
+            <button type="button" className="detail-text-action" onClick={share}>
+              {shareIcon}
+              <span>مشاركة</span>
+            </button>
+            <button
+              type="button"
+              className="detail-text-action"
+              onClick={() => onToggleFavourite(listing.id)}
+              aria-pressed={favourite}
+            >
+              {heartIcon(favourite)}
+              <span>حفظ</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop gallery mosaic */}
+        <div className="gallery-mosaic">
+          <div className="gallery-tile gallery-tile-main">
+            <SceneArt kind={kind} seed={`${listing.id}-1`} />
+          </div>
+          {[2, 3, 4, 5].map((n) => (
+            <div key={n} className={`gallery-tile gallery-tile-${n}`}>
+              <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+              {n === 5 && (
+                <button type="button" className="gallery-show-all" onClick={() => setShowAll((s) => !s)}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="1.5" />
+                    <rect x="13" y="3" width="8" height="8" rx="1.5" />
+                    <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                    <rect x="13" y="13" width="8" height="8" rx="1.5" />
+                  </svg>
+                  عرض كل الصور
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {showAll && (
+          <div className="gallery-all-strip">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="gallery-all-tile">
+                <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Mobile gallery */}
+        <div className="gallery-mobile">
+          <div className="gallery-mobile-track">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="gallery-mobile-slide">
+                <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+              </div>
+            ))}
+          </div>
+          <div className="gallery-mobile-actions">
+            <button type="button" className="gallery-circle-btn" onClick={onBack} aria-label="رجوع">
+              {backIcon}
+            </button>
+            <span className="gallery-mobile-spacer" />
+            <button type="button" className="gallery-circle-btn" onClick={share} aria-label="مشاركة">
+              {shareIcon}
+            </button>
+            <button
+              type="button"
+              className="gallery-circle-btn"
+              onClick={() => onToggleFavourite(listing.id)}
+              aria-label="حفظ"
+              aria-pressed={favourite}
+            >
+              {heartIcon(favourite)}
+            </button>
+          </div>
+        </div>
+
+        <div className="detail-grid">
+          <div className="detail-content">
+            <section className="detail-section detail-first-section">
+              <h2 className="detail-h2">
+                {typeLabel} في {listing.area}، {listing.city}
+              </h2>
+              <p className="detail-meta">
+                {formatNumber(listing.sizeM2)} م² · {d.frontageOrDoor} · {d.finishing}
+              </p>
+              <p className="detail-rating">
+                <span className="rating-star">★ {listing.score.toFixed(1)}/10</span>
+                <span aria-hidden="true">·</span>
+                <span>درجة المكان {quality}</span>
+                {listing.verifiedAt && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>موثّق بزيارة</span>
+                    <span aria-hidden="true">·</span>
+                    <span>آخر زيارة: {listing.verifiedAt}</span>
+                  </>
+                )}
+              </p>
+            </section>
+
+            <section className="detail-section highlights">
+              {d.highlights.map((row) => (
+                <div key={row.title} className="highlight-row">
+                  <span className="highlight-icon">
+                    <SpecIcon name={row.icon} />
+                  </span>
+                  <span className="highlight-text">
+                    <strong>{row.title}</strong>
+                    <small>{row.sub}</small>
+                  </span>
+                </div>
+              ))}
+            </section>
+
+            <section className="detail-section">
+              <p className="detail-description">{descriptionShort}</p>
+              {expanded && <p className="detail-description">{descriptionLong}</p>}
+              <button type="button" className="detail-more-btn" onClick={() => setExpanded((e) => !e)}>
+                {expanded ? 'عرض أقل' : 'عرض المزيد'}
+              </button>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-h2">المواصفات</h2>
+              <div className="specs-grid">
+                {d.specs.map((s) => (
+                  <div key={s.label} className="spec-row">
+                    <span className="spec-icon">
+                      <SpecIcon name={s.icon} />
+                    </span>
+                    <span className="spec-text">
+                      <span className="spec-label">{s.label}</span>
+                      <span className="spec-value">{s.value}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="detail-section">
+              <h2 className="detail-h2">درجة الموقع</h2>
+              <div className="location-bars">
+                {d.locationScores.map((bar, i) => (
+                  <div key={bar.label} className="location-bar-row">
+                    <div className="location-bar-head">
+                      <span>{bar.label}</span>
+                      <span>{bar.value}%</span>
+                    </div>
+                    <div className="location-bar-track">
+                      <div
+                        className={`location-bar-fill ${i === 1 ? 'is-amber' : ''}`}
+                        style={{ width: `${bar.value}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="location-note">درجات تقديرية تجريبية محسوبة من تقييم المكان ومواصفاته.</p>
+            </section>
+
+            <FeasibilityCalculator listing={listing} />
+
+            <section className="detail-section owner-section">
+              <div className="owner-card">
+                <span className="owner-avatar" aria-hidden="true">
+                  {d.ownerName.charAt(0)}
+                </span>
+                <div className="owner-info">
+                  <p className="owner-name">{d.ownerName}</p>
+                  <p className="owner-verified">مالك موثّق</p>
+                  <p className="owner-stats">{d.ownerStats}</p>
+                </div>
+                <button type="button" className="owner-message-btn" onClick={() => setToast('اترسلت رسالتك للمالك (بيانات تجريبية)')}>
+                  راسل المالك
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <div className="detail-side" ref={bookingRef}>
+            <BookingCard listing={listing} onBooked={setToast} />
+          </div>
+        </div>
+
+        <div className="similar-wrap">
+          <Rail title="أماكن مشابهة">
+            {similar.map((l) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                favourite={favourites.includes(l.id)}
+                onToggleFavourite={onToggleFavourite}
+                onOpen={onOpen}
+              />
+            ))}
+          </Rail>
+        </div>
+      </div>
+
+      <div className="mobile-booking-bar">
+        <div className="mobile-booking-prices">
+          <strong>{formatNumber(listing.monthlyRent)} ج / شهر</strong>
+          <small>أول دفعة {formatNumber(firstPayment(listing))} ج</small>
+        </div>
+        <button type="button" className="mobile-booking-btn" onClick={scrollToBooking}>
+          احجز معاينة
+        </button>
+      </div>
+
+      {toast && (
+        <div className="detail-toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

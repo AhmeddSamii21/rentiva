@@ -5,12 +5,16 @@ interface Props {
   listing: Listing;
   favourite: boolean;
   onToggleFavourite: (id: string) => void;
+  onOpen?: (listing: Listing) => void;
 }
 
-export default function ListingCard({ listing, favourite, onToggleFavourite }: Props) {
+export default function ListingCard({ listing, favourite, onToggleFavourite, onOpen }: Props) {
   const quality = Math.round(listing.score * 10);
   return (
-    <article className="listing-card">
+    <article
+      className={`listing-card ${onOpen ? 'is-clickable' : ''}`}
+      onClick={onOpen ? () => onOpen(listing) : undefined}
+    >
       <div className="listing-photo">
         <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
         {listing.badge && (
@@ -19,7 +23,10 @@ export default function ListingCard({ listing, favourite, onToggleFavourite }: P
         <button
           type="button"
           className={`heart-btn ${favourite ? 'is-favourite' : ''}`}
-          onClick={() => onToggleFavourite(listing.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavourite(listing.id);
+          }}
           aria-label={favourite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
           aria-pressed={favourite}
         >
