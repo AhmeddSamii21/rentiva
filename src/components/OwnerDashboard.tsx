@@ -81,6 +81,8 @@ interface Props {
   user: DemoUser | null;
   myListings: MyListing[];
   rentalListing: Listing;
+  verified: boolean;
+  onChat: (listingId: string, listingTitle: string, counterpartName: string) => void;
   onToggleMyListing: (id: string) => void;
   onAddListing: () => void;
   onLoginClick: () => void;
@@ -90,6 +92,8 @@ export default function OwnerDashboard({
   user,
   myListings,
   rentalListing,
+  verified,
+  onChat,
   onToggleMyListing,
   onAddListing,
   onLoginClick,
@@ -311,6 +315,7 @@ export default function OwnerDashboard({
                     </p>
                   </div>
                   <div className="dash-row-side">
+                    {verified && <span className="offer-status-chip is-accepted">موثّق</span>}
                     <span className={`offer-status-chip ${listing.status === 'published' ? 'is-preliminary' : 'is-pending'}`}>
                       {listing.status === 'published' ? 'منشور' : 'موقوف'}
                     </span>
@@ -412,6 +417,15 @@ export default function OwnerDashboard({
                         ? 'مؤكد'
                         : 'ملغي'}
                   </span>
+                  {request.status === 'confirmed' && (
+                    <button
+                      type="button"
+                      className="offer-reject-btn"
+                      onClick={() => onChat(request.listingId, request.listingTitle, request.visitorName)}
+                    >
+                      مراسلة
+                    </button>
+                  )}
                   {request.status === 'pending' && (
                     <div className="offer-counter-actions">
                       <button

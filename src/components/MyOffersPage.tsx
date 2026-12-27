@@ -9,6 +9,7 @@ interface Props {
   onAcceptCounter: (id: string) => void;
   onRejectCounter: (id: string) => void;
   onOpenContract: (offer: Offer) => void;
+  onChat: (offer: Offer) => void;
   onLoginClick: () => void;
   onExplore: () => void;
 }
@@ -19,6 +20,7 @@ export default function MyOffersPage({
   onAcceptCounter,
   onRejectCounter,
   onOpenContract,
+  onChat,
   onLoginClick,
   onExplore,
 }: Props) {
@@ -87,6 +89,12 @@ export default function MyOffersPage({
                         رفض
                       </button>
                     </div>
+                  )}
+
+                  {(offer.status === 'preliminary' || offer.status === 'accepted') && (
+                    <button type="button" className="offer-contract-btn" onClick={() => onChat(offer)}>
+                      راسل المالك
+                    </button>
                   )}
 
                   {offer.status === 'accepted' && (

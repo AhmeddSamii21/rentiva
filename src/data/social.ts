@@ -1,0 +1,132 @@
+export interface ChatMessage {
+  id: string;
+  from: 'me' | 'them';
+  text: string;
+  ts: number;
+}
+
+export interface ChatThread {
+  id: string;
+  listingId: string;
+  listingTitle: string;
+  counterpartName: string;
+  messages: ChatMessage[];
+  unread: boolean;
+}
+
+export interface Verification {
+  name: string;
+  role: 'owner' | 'tenant';
+  maskedId: string;
+  status: 'pending' | 'verified';
+  submittedAt: string;
+}
+
+export interface Review {
+  id: string;
+  listingId: string;
+  name: string;
+  stars: number;
+  text: string;
+  dateLabel: string;
+}
+
+export interface Report {
+  id: string;
+  listingId: string;
+  reason: string;
+  note: string;
+  ts: number;
+}
+
+const PRICE_REPLIES = [
+  'السعر المعلن هو النهائي تقريباً، بس ممكن نتكلم لو المدة أطول.',
+  'الإيجار شامل الصيانة الأساسية، والتأمين بيتحدد حسب عدد الشهور اللي هتتفقوا عليها.',
+  'السعر قابل للتفاوض البسيط، ابعت عرضك من زر «قدّم عرض سعر» وهنرد عليك.',
+];
+
+const VISIT_REPLIES = [
+  'تمام، تقدر تيجي تعاين في أي وقت يناسبك من ١٠ الصبح لحد ٦ بالليل.',
+  'المعاينة متاحة كل يوم. أكدلي الميعاد اللي يناسبك وأنا أكون هناك.',
+  'أهلاً بيك، المعاينة على الطبيعة هتوضحلك كل التفاصيل.',
+];
+
+const AVAILABLE_REPLIES = [
+  'أيوه، المكان لسه متاح. تحب تحجز معاينة؟',
+  'متاح دلوقتي. ابعتلي الميعاد المناسب للمعاينة.',
+  'لسه متاح، ولو مناسب ليك نقدر نتكلم في التفاصيل.',
+];
+
+const DEFAULT_REPLIES = [
+  'تمام، وصلتني رسالتك. لو عندك أي سؤال تاني أنا معاك.',
+  'شكراً لتواصلك. المكان متاح للمعاينة، وبرضو تقدر تقدم عرض سعر.',
+  'ماشي، نتفق على المعاينة وبعدين نكمل باقي التفاصيل.',
+];
+
+export function simulatedReply(text: string, turn: number): string {
+  const pick = (pool: string[]) => pool[Math.abs(turn) % pool.length];
+  if (/سعر|إيجار|كام|خصم|عرض/.test(text)) return pick(PRICE_REPLIES);
+  if (/معاينة|ازور|أزور|ميعاد|امتى|إمتى/.test(text)) return pick(VISIT_REPLIES);
+  if (/متاح|متوفر|لسه|موجود/.test(text)) return pick(AVAILABLE_REPLIES);
+  return pick(DEFAULT_REPLIES);
+}
+
+/** Detects phone-number-like sequences and masks them. Returns the cleaned text + whether a number was found. */
+export function maskPhoneNumbers(text: string): { text: string; found: boolean } {
+  const pattern = /\+?\d[\d\s-]{7,}\d/g;
+  let found = false;
+  const cleaned = text.replace(pattern, (match) => {
+    const digits = match.replace(/\D/g, '');
+    if (digits.length >= 9) {
+      found = true;
+      return '•••';
+    }
+    return match;
+  });
+  return { text: cleaned, found };
+}
+
+const REVIEW_NAMES = ['أحمد م.', 'سارة ع.', 'محمود خ.', 'نورهان س.', 'كريم ت.', 'هبة ر.'];
+const REVIEW_TEXTS = [
+  'المكان زي ما هو في الصور بالظبط، والتعامل راقي ومحترم.',
+  'الموقع ممتاز وحركة الشارع قوية، مناسب جداً لنشاطي.',
+  'التشطيب جاهز وكل حاجة شغالة، أنصح بيه.',
+  'المعاينة كانت سريعة وصاحب المكان متعاون جداً.',
+  'المساحة مريحة والسعر مناسب للمنطقة.',
+];
+
+export function seedReviews(listingId: string): Review[] {
+  let n = 0;
+  for (let i = 0; i < listingId.length; i += 1) n += listingId.charCodeAt(i) * (i + 2);
+  const count = 2 + (n % 2);
+  return Array.from({ length: count }, (_, i) => {
+    const idx = (n + i * 3) % REVIEW_TEXTS.length;
+    return {
+      id: `seed-${listingId}-${i}`,
+      listingId,
+      name: REVIEW_NAMES[(n + i * 2) % REVIEW_NAMES.length],
+      stars: 4 + ((n + i) % 2),
+      text: REVIEW_TEXTS[idx],
+      dateLabel: ['نوفمبر 2026', 'أكتوبر 2026', 'ديسمبر 2026'][(n + i) % 3],
+    };
+  });
+}
+
+export function averageStars(reviews: Review[]): number {
+  if (reviews.length === 0) return 0;
+  return Math.round((reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length) * 10) / 10;
+}
+
+export function formatChatTime(ts: number): string {
+  const date = new Date(ts);
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const suffix = hours >= 12 ? 'م' : 'ص';
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${minutes} ${suffix}`;
+}
+
+export function formatChatDate(ts: number): string {
+  const date = new Date(ts);
+  return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+}

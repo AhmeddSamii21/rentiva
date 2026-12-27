@@ -7,6 +7,8 @@ import BookingCard from './BookingCard';
 import FeasibilityCalculator from './FeasibilityCalculator';
 import OfferModal from './OfferModal';
 import HandoverChecklist from './HandoverChecklist';
+import ReportModal from './ReportModal';
+import ReviewsSection from './ReviewsSection';
 import type { DemoUser } from '../data/listings';
 
 interface Props {
@@ -21,6 +23,8 @@ interface Props {
   onSendOffer: (listing: Listing, amount: number, message: string) => void;
   onOpenContract: (listing: Listing) => void;
   allListings?: Listing[];
+  onOpenChat: (listing: Listing, counterpartName: string) => void;
+  canReview: boolean;
 }
 
 function hashOf(text: string): number {
@@ -85,6 +89,8 @@ interface Derived {
   locationScores: { label: string; value: number }[];
   ownerName: string;
   ownerStats: string;
+  ownerRating: number;
+  ownerRatingCount: number;
 }
 
 function derive(listing: Listing): Derived {
@@ -155,6 +161,8 @@ function derive(listing: Listing): Derived {
     locationScores,
     ownerName: OWNER_NAMES[h % OWNER_NAMES.length],
     ownerStats: `يرد عادة خلال ${h % 2 === 0 ? 'ساعة' : 'ساعتين'} · ${2 + (h % 5)} أماكن أخرى`,
+    ownerRating: Math.round((4.2 + (h % 8) / 10) * 10) / 10,
+    ownerRatingCount: 12 + (h % 60),
   };
 }
 
@@ -170,8 +178,11 @@ export default function DetailPage({
   onSendOffer,
   onOpenContract,
   allListings,
+  onOpenChat,
+  canReview,
 }: Props) {
   const [offerOpen, setOfferOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [toast, setToast] = useState('');
@@ -255,6 +266,12 @@ export default function DetailPage({
             >
               {heartIcon(favourite)}
               <span>حفظ</span>
+            </button>
+            <button type="button" className="detail-text-action" onClick={() => setReportOpen(true)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <path d="M5 21V4m0 1h12l-2.5 3.5L17 12H5" />
+              </svg>
+              <span>بلّغ</span>
             </button>
           </div>
         </div>
@@ -415,12 +432,27 @@ export default function DetailPage({
                 <div className="owner-info">
                   <p className="owner-name">{d.ownerName}</p>
                   <p className="owner-verified">مالك موثّق</p>
-                  <p className="owner-stats">{d.ownerStats}</p>
+                  <p className="owner-stats">
+                    ★ {d.ownerRating.toFixed(1)} ({d.ownerRatingCount} تقييم) · {d.ownerStats}
+                  </p>
                 </div>
-                <button type="button" className="owner-message-btn" onClick={() => setToast('اترسلت رسالتك للمالك (بيانات تجريبية)')}>
-                  راسل المالك
+                <button
+                  type="button"
+                  className="owner-message-btn"
+                  onClick={() => {
+                    if (user) {
+                      onOpenChat(listing, d.ownerName);
+                    } else {
+                      onRequireLogin(() => onOpenChat(listing, d.ownerName));
+                    }
+                  }}
+                >
+                  تواصل مع المالك
                 </button>
               </div>
+              <button type="button" className="report-link-btn" onClick={() => setReportOpen(true)}>
+                بلّغ عن الإعلان
+              </button>
             </section>
 
             <section className="detail-section">
@@ -434,6 +466,8 @@ export default function DetailPage({
             </section>
 
             <HandoverChecklist listingId={listing.id} />
+
+            <ReviewsSection key={listing.id} listingId={listing.id} canReview={canReview} />
           </div>
 
           <div className="detail-side" ref={bookingRef}>
@@ -475,6 +509,27 @@ export default function DetailPage({
           احجز معاينة
         </button>
       </div>
+
+      <ReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        onSubmit={(reason, note) => {
+          try {
+            const raw = localStorage.getItem('rentiva-reports');
+            const existing = raw ? (JSON.parse(raw) as unknown[]) : [];
+            localStorage.setItem(
+              'rentiva-reports',
+              JSON.stringify([
+                ...existing,
+                { id: `report-${Date.now()}`, listingId: listing.id, reason, note, ts: Date.now() },
+              ]),
+            );
+          } catch {
+            /* التخزين المحلي غير متاح */
+          }
+          setToast('شكراً، وصلنا بلاغك وهنراجعه');
+        }}
+      />
 
       <OfferModal
         open={offerOpen}

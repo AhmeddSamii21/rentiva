@@ -51,6 +51,9 @@ interface Props {
   onOpenHost: () => void;
   onOpenDashboard: () => void;
   onOpenHelp: () => void;
+  onOpenMessages: () => void;
+  onOpenVerification: () => void;
+  verified: boolean;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -70,6 +73,9 @@ export default function Header({
   onOpenHost,
   onOpenDashboard,
   onOpenHelp,
+  onOpenMessages,
+  onOpenVerification,
+  verified,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -149,11 +155,21 @@ export default function Header({
           <button
             type="button"
             className={`icon-btn profile-btn ${user ? 'is-logged' : ''}`}
-            onClick={onProfileClick}
+            onClick={() => (user ? setMenuOpen((o) => !o) : onProfileClick())}
             aria-label="الحساب الشخصي"
+            aria-expanded={user ? menuOpen : undefined}
           >
             {user ? (
-              <span className="profile-initial">{user.name.charAt(0)}</span>
+              <span className="profile-initial">
+                {user.name.charAt(0)}
+                {verified && (
+                  <span className="verified-badge" aria-label="حساب موثّق">
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                      <path d="M4 12.5l5 5L20 6.5" />
+                    </svg>
+                  </span>
+                )}
+              </span>
             ) : (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <circle cx="12" cy="8" r="3.6" />
@@ -265,6 +281,31 @@ export default function Header({
                   }}
                 >
                   <span>عروضي</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenMessages();
+                  }}
+                >
+                  <span>رسايلي</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenVerification();
+                  }}
+                >
+                  <span>توثيق الحساب</span>
+                  {verified && <span className="menu-verified-chip">موثّق</span>}
                 </button>
 
                 <button

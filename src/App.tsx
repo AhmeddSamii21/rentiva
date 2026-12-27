@@ -15,6 +15,9 @@ import AddListingPage, { type NewListingInput } from './components/AddListingPag
 import OwnerDashboard from './components/OwnerDashboard';
 import MobileNav, { type MobileNavKey } from './components/MobileNav';
 import InfoModal, { type InfoTopic } from './components/InfoModal';
+import MessagesPage from './components/MessagesPage';
+import VerificationPage, { type VerificationInput } from './components/VerificationPage';
+import { maskPhoneNumbers, simulatedReply, type ChatThread, type Verification } from './data/social';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
@@ -39,6 +42,9 @@ const USER_KEY = 'rentiva-user';
 const ALERTS_KEY = 'rentiva-alerts';
 const OFFERS_KEY = 'rentiva-offers';
 const MY_LISTINGS_KEY = 'rentiva-my-listings';
+const CHATS_KEY = 'rentiva-chats';
+const VERIFICATION_KEY = 'rentiva-verification';
+const BOOKINGS_KEY = 'rentiva-bookings';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -137,6 +143,37 @@ const INFO_TOPICS: Record<string, InfoTopic> = {
   },
 };
 
+function loadChats(): ChatThread[] {
+  try {
+    const raw = localStorage.getItem(CHATS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as ChatThread[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadVerification(): Verification | null {
+  try {
+    const raw = localStorage.getItem(VERIFICATION_KEY);
+    return raw ? (JSON.parse(raw) as Verification) : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadBookingListingIds(): string[] {
+  try {
+    const raw = localStorage.getItem(BOOKINGS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed)
+      ? (parsed as { listingId?: unknown }[]).flatMap((b) => (typeof b.listingId === 'string' ? [b.listingId] : []))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 function loadAlerts(): SavedAlert[] {
   try {
     const raw = localStorage.getItem(ALERTS_KEY);
@@ -181,6 +218,12 @@ export default function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [dashboardOpen, setDashboardOpen] = useState(false);
   const [myListings, setMyListings] = useState<MyListing[]>(loadMyListings);
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [verificationOpen, setVerificationOpen] = useState(false);
+  const [chats, setChats] = useState<ChatThread[]>(loadChats);
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [verification, setVerification] = useState<Verification | null>(loadVerification);
+  const bookingListingIds = useMemo(loadBookingListingIds, []);
   const pendingLoginAction = useRef<(() => void) | null>(null);
   const [booting, setBooting] = useState(true);
   const [infoTopic, setInfoTopic] = useState<InfoTopic | null>(null);
@@ -215,6 +258,61 @@ export default function App() {
       /* التخزين المحلي غير متاح */
     }
   }, [savedOffers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [chats]);
+
+  useEffect(() => {
+    try {
+      if (verification) localStorage.setItem(VERIFICATION_KEY, JSON.stringify(verification));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [verification]);
+
+  // Simulated chat reply ~3s after my last message, based on remaining time so it
+  // also fires after navigating away or reloading.
+  useEffect(() => {
+    const timers = chats.flatMap((thread) => {
+      const last = thread.messages[thread.messages.length - 1];
+      if (!last || last.from !== 'me') return [];
+      const delay = Math.max(0, 3000 - (Date.now() - last.ts));
+      return [
+        window.setTimeout(() => {
+          const replyText = simulatedReply(last.text, thread.messages.length);
+          setChats((prev) =>
+            prev.map((t) =>
+              t.id === thread.id
+                ? {
+                    ...t,
+                    unread: activeThreadId !== t.id,
+                    messages: [...t.messages, { id: `reply-${Date.now()}`, from: 'them' as const, text: replyText, ts: Date.now() }],
+                  }
+                : t,
+            ),
+          );
+        }, delay),
+      ];
+    });
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [chats, activeThreadId]);
+
+  // Simulated verification approval ~8s after submission (remaining-time based).
+  useEffect(() => {
+    if (!verification || verification.status !== 'pending') return;
+    const created = Date.parse(verification.submittedAt);
+    const delay = Number.isFinite(created) ? Math.max(0, 8000 - (Date.now() - created)) : 8000;
+    const t = window.setTimeout(() => {
+      setVerification((prev) => (prev && prev.status === 'pending' ? { ...prev, status: 'verified' } : prev));
+      setAppToast('تم توثيق حسابك');
+    }, delay);
+    return () => window.clearTimeout(t);
+  }, [verification?.status, verification?.submittedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Simulated owner reply: schedule for the remaining time on every pending offer,
   // so it still fires after navigating away or reloading before the reply is due.
@@ -280,6 +378,16 @@ export default function App() {
 
   const handleLogout = () => {
     setUser(null);
+    setSelectedId(null);
+    setFavoritesOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setResultsOpen(false);
+    setAlertsOpen(false);
+    setOffersOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    setActiveThreadId(null);
+    window.scrollTo({ top: 0 });
     try {
       localStorage.removeItem(USER_KEY);
     } catch {
@@ -316,7 +424,7 @@ export default function App() {
   const closeAllViews = () => {
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -385,6 +493,64 @@ export default function App() {
     );
   };
 
+  const openChat = (listingId: string, listingTitle: string, counterpartName: string) => {
+    const existing = chats.find((c) => c.listingId === listingId && c.counterpartName === counterpartName);
+    const threadId = existing?.id ?? `chat-${listingId}-${Date.now()}`;
+    if (!existing) {
+      const thread: ChatThread = {
+        id: threadId,
+        listingId,
+        listingTitle,
+        counterpartName,
+        messages: [],
+        unread: false,
+      };
+      setChats((prev) => [thread, ...prev]);
+    }
+    setActiveThreadId(threadId);
+    setSelectedId(null);
+    setFavoritesOpen(false);
+    setAlertsOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setResultsOpen(false);
+    setHostOpen(false);
+    setAddOpen(false);
+    setDashboardOpen(false);
+    setVerificationOpen(false);
+    setMessagesOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const sendChatMessage = (threadId: string, rawText: string) => {
+    const { text, found } = maskPhoneNumbers(rawText);
+    if (found) {
+      setAppToast('رقم الموبايل ممنوع جوه المحادثة — خلي التواصل كله داخل رينتيفا');
+    }
+    const message = { id: `msg-${Date.now()}`, from: 'me' as const, text, ts: Date.now() };
+    setChats((prev) =>
+      prev.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, message] } : t)),
+    );
+  };
+
+  const selectThread = (id: string | null) => {
+    setActiveThreadId(id);
+    if (id) {
+      setChats((prev) => prev.map((t) => (t.id === id ? { ...t, unread: false } : t)));
+    }
+  };
+
+  const submitVerification = (input: VerificationInput) => {
+    const record: Verification = {
+      name: input.name,
+      role: input.role,
+      maskedId: `••••••••••${input.nationalIdLast4}`,
+      status: 'pending',
+      submittedAt: new Date().toISOString(),
+    };
+    setVerification(record);
+    setAppToast('وصل طلب التوثيق، قيد المراجعة');
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim();
     return allListings.filter((l) => {
@@ -416,7 +582,7 @@ export default function App() {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -473,7 +639,7 @@ export default function App() {
     setFavoritesOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -484,7 +650,7 @@ export default function App() {
     setSelectedId(null);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -496,7 +662,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setResultsOpen(false);
-    setOffersOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -522,11 +688,13 @@ export default function App() {
 
   const mobileNavActive: MobileNavKey = favoritesOpen
     ? 'favorites'
-    : alertsOpen
-      ? 'alerts'
-      : offersOpen
-        ? 'offers'
-        : 'explore';
+    : messagesOpen
+      ? 'messages'
+      : alertsOpen
+        ? 'alerts'
+        : offersOpen
+          ? 'offers'
+          : 'explore';
 
   return (
     <div className="page">
@@ -535,7 +703,7 @@ export default function App() {
         onTabChange={(t) => {
           setTab(t);
           setFavoritesOpen(false);
-          setOffersOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -548,7 +716,7 @@ export default function App() {
           setSelectedId(null);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -557,11 +725,36 @@ export default function App() {
         onOpenHost={openHost}
         onOpenDashboard={openDashboard}
         onOpenHelp={() => setInfoTopic(INFO_TOPICS['مركز المساعدة'])}
+        onOpenMessages={() => {
+          setSelectedId(null);
+          setFavoritesOpen(false);
+          setResultsOpen(false);
+          setAlertsOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setHostOpen(false);
+          setAddOpen(false);
+          setDashboardOpen(false);
+          setMessagesOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenVerification={() => {
+          setSelectedId(null);
+          setFavoritesOpen(false);
+          setResultsOpen(false);
+          setAlertsOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setHostOpen(false);
+          setAddOpen(false);
+          setDashboardOpen(false);
+          setVerificationOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        verified={verification?.status === 'verified'}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
-          setOffersOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
           setAlertsOpen(true);
         }}
         onOpenOffers={() => {
@@ -580,7 +773,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -601,6 +794,11 @@ export default function App() {
           onSendOffer={sendOffer}
           onOpenContract={(listing) => setContractFor({ listing })}
           allListings={allListings}
+          onOpenChat={(listing, counterpartName) => openChat(listing.id, listing.title, counterpartName)}
+          canReview={
+            bookingListingIds.includes(selected.id) ||
+            savedOffers.some((o) => o.listingId === selected.id)
+          }
         />
       ) : offersOpen ? (
         <MyOffersPage
@@ -614,9 +812,10 @@ export default function App() {
           }}
           onLoginClick={() => setLoginOpen(true)}
           onExplore={() => {
-            setOffersOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
             window.scrollTo({ top: 0 });
           }}
+          onChat={(offer) => openChat(offer.listingId, offer.listingTitle, 'المالك')}
         />
       ) : alertsOpen ? (
         <AlertsPage
@@ -658,6 +857,8 @@ export default function App() {
           user={user}
           myListings={myListings}
           rentalListing={myListings.find((l) => l.status === 'published') ?? LISTINGS[0]}
+          verified={verification?.status === 'verified'}
+          onChat={(listingId, listingTitle, counterpartName) => openChat(listingId, listingTitle, counterpartName)}
           onToggleMyListing={toggleMyListing}
           onAddListing={openAddListing}
           onLoginClick={() => setLoginOpen(true)}
@@ -671,6 +872,23 @@ export default function App() {
             setAddOpen(false);
             window.scrollTo({ top: 0 });
           }}
+        />
+      ) : messagesOpen ? (
+        <MessagesPage
+          user={user}
+          chats={chats}
+          activeThreadId={activeThreadId}
+          onSelectThread={selectThread}
+          onSendMessage={sendChatMessage}
+          onLoginClick={() => setLoginOpen(true)}
+          onExplore={goHome}
+        />
+      ) : verificationOpen ? (
+        <VerificationPage
+          user={user}
+          verification={verification}
+          onSubmitVerification={submitVerification}
+          onLoginClick={() => setLoginOpen(true)}
         />
       ) : favoritesOpen ? (
         <FavoritesPage
@@ -770,6 +988,18 @@ export default function App() {
           active={mobileNavActive}
           onExplore={goHome}
           onFavorites={openFavoritesView}
+          onMessages={() => {
+            setSelectedId(null);
+            setFavoritesOpen(false);
+            setResultsOpen(false);
+            setAlertsOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+            setHostOpen(false);
+            setAddOpen(false);
+            setDashboardOpen(false);
+            setMessagesOpen(true);
+            window.scrollTo({ top: 0 });
+          }}
           onAlerts={openAlertsView}
           onOffers={openOffersView}
           onAccount={() => (user ? setAppToast(`أهلاً بيك، ${user.name}`) : setLoginOpen(true))}
