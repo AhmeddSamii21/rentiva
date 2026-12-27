@@ -25,6 +25,8 @@ interface Props {
   allListings?: Listing[];
   onOpenChat: (listing: Listing, counterpartName: string) => void;
   canReview: boolean;
+  onViewingBooked: (listing: Listing) => void;
+  onReportReceived: (listing: Listing) => void;
 }
 
 function hashOf(text: string): number {
@@ -180,6 +182,8 @@ export default function DetailPage({
   allListings,
   onOpenChat,
   canReview,
+  onViewingBooked,
+  onReportReceived,
 }: Props) {
   const [offerOpen, setOfferOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -473,7 +477,10 @@ export default function DetailPage({
           <div className="detail-side" ref={bookingRef}>
             <BookingCard
               listing={listing}
-              onBooked={setToast}
+              onBooked={(message) => {
+                setToast(message);
+                onViewingBooked(listing);
+              }}
               onMakeOffer={() => {
                 if (user) {
                   setOfferOpen(true);
@@ -528,6 +535,7 @@ export default function DetailPage({
             /* التخزين المحلي غير متاح */
           }
           setToast('شكراً، وصلنا بلاغك وهنراجعه');
+          onReportReceived(listing);
         }}
       />
 

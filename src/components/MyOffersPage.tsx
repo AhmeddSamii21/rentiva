@@ -10,6 +10,8 @@ interface Props {
   onRejectCounter: (id: string) => void;
   onOpenContract: (offer: Offer) => void;
   onChat: (offer: Offer) => void;
+  onPayCommission: (offer: Offer) => void;
+  paidOfferIds: string[];
   onLoginClick: () => void;
   onExplore: () => void;
 }
@@ -21,6 +23,8 @@ export default function MyOffersPage({
   onRejectCounter,
   onOpenContract,
   onChat,
+  onPayCommission,
+  paidOfferIds,
   onLoginClick,
   onExplore,
 }: Props) {
@@ -98,13 +102,24 @@ export default function MyOffersPage({
                   )}
 
                   {offer.status === 'accepted' && (
-                    <button
-                      type="button"
-                      className="offer-contract-btn"
-                      onClick={() => onOpenContract(offer)}
-                    >
-                      عقد نموذجي
-                    </button>
+                    <>
+                      {!paidOfferIds.includes(offer.id) && (
+                        <button
+                          type="button"
+                          className="offer-accept-btn"
+                          onClick={() => onPayCommission(offer)}
+                        >
+                          ادفع العمولة
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="offer-contract-btn"
+                        onClick={() => onOpenContract(offer)}
+                      >
+                        عقد نموذجي
+                      </button>
+                    </>
                   )}
                 </div>
               </article>

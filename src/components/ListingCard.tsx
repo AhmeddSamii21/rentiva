@@ -8,8 +8,22 @@ interface Props {
   onOpen?: (listing: Listing) => void;
 }
 
+function isFeaturedListing(id: string): boolean {
+  try {
+    const raw = localStorage.getItem('rentiva-featured');
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, string>;
+    const expiry = map[id];
+    return expiry ? Date.parse(expiry) > Date.now() : false;
+  } catch {
+    return false;
+  }
+}
+
 export default function ListingCard({ listing, favourite, onToggleFavourite, onOpen }: Props) {
   const quality = Math.round(listing.score * 10);
+  const featured = isFeaturedListing(listing.id);
+  const showOriginalBadge = listing.badge && !(featured && listing.badge === 'مميز');
   return (
     <article
       className={`listing-card ${onOpen ? 'is-clickable' : ''}`}
@@ -17,8 +31,13 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
     >
       <div className="listing-photo">
         <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
-        {listing.badge && (
-          <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{listing.badge}</span>
+        {(featured || showOriginalBadge) && (
+          <span className="photo-badges">
+            {featured && <span className="photo-badge is-amber">مميز</span>}
+            {showOriginalBadge && (
+              <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{listing.badge}</span>
+            )}
+          </span>
         )}
         <button
           type="button"

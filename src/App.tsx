@@ -18,6 +18,22 @@ import InfoModal, { type InfoTopic } from './components/InfoModal';
 import MessagesPage from './components/MessagesPage';
 import VerificationPage, { type VerificationInput } from './components/VerificationPage';
 import { maskPhoneNumbers, simulatedReply, type ChatThread, type Verification } from './data/social';
+import NotificationsPage from './components/NotificationsPage';
+import PaymentsPage from './components/PaymentsPage';
+import PlansPage from './components/PlansPage';
+import PaymentModal, { type PaymentIntent } from './components/PaymentModal';
+import AdminPage, { type PendingListing } from './components/AdminPage';
+import {
+  FEATURED_DAYS,
+  FEATURED_PRICE,
+  commissionFor,
+  type AppNotification,
+  type NotificationKind,
+  type NotificationTarget,
+  type PaymentMethod,
+  type PaymentRecord,
+  type PlanKey,
+} from './data/money';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
@@ -45,6 +61,11 @@ const MY_LISTINGS_KEY = 'rentiva-my-listings';
 const CHATS_KEY = 'rentiva-chats';
 const VERIFICATION_KEY = 'rentiva-verification';
 const BOOKINGS_KEY = 'rentiva-bookings';
+const NOTIFICATIONS_KEY = 'rentiva-notifications';
+const PAYMENTS_KEY_VAL = 'rentiva-payments';
+const PLAN_KEY = 'rentiva-plan';
+const FEATURED_KEY = 'rentiva-featured';
+const APPROVED_KEY = 'rentiva-approved-listings';
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -174,6 +195,55 @@ function loadBookingListingIds(): string[] {
   }
 }
 
+function loadNotifications(): AppNotification[] {
+  try {
+    const raw = localStorage.getItem(NOTIFICATIONS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as AppNotification[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadPayments(): PaymentRecord[] {
+  try {
+    const raw = localStorage.getItem(PAYMENTS_KEY_VAL);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as PaymentRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadPlan(): PlanKey {
+  try {
+    const raw = localStorage.getItem(PLAN_KEY);
+    return raw === 'premium' || raw === 'pro' ? raw : 'free';
+  } catch {
+    return 'free';
+  }
+}
+
+function loadFeatured(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(FEATURED_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadApproved(): MyListing[] {
+  try {
+    const raw = localStorage.getItem(APPROVED_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as MyListing[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 function loadAlerts(): SavedAlert[] {
   try {
     const raw = localStorage.getItem(ALERTS_KEY);
@@ -224,6 +294,22 @@ export default function App() {
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [verification, setVerification] = useState<Verification | null>(loadVerification);
   const bookingListingIds = useMemo(loadBookingListingIds, []);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [paymentsOpen, setPaymentsOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>(loadNotifications);
+  const [payments, setPayments] = useState<PaymentRecord[]>(loadPayments);
+  const [planKey, setPlanKey] = useState<PlanKey>(loadPlan);
+  const [featuredMap, setFeaturedMap] = useState<Record<string, string>>(loadFeatured);
+  const [approvedListings, setApprovedListings] = useState<MyListing[]>(loadApproved);
+  const [paymentIntent, setPaymentIntent] = useState<{
+    intent: PaymentIntent;
+    purpose: PaymentRecord['purpose'];
+    listingId?: string;
+    offerId?: string;
+    plan?: PlanKey;
+  } | null>(null);
   const pendingLoginAction = useRef<(() => void) | null>(null);
   const [booting, setBooting] = useState(true);
   const [infoTopic, setInfoTopic] = useState<InfoTopic | null>(null);
@@ -275,6 +361,104 @@ export default function App() {
     }
   }, [verification]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notifications));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [notifications]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PAYMENTS_KEY_VAL, JSON.stringify(payments));
+      localStorage.setItem(PLAN_KEY, planKey);
+      localStorage.setItem(FEATURED_KEY, JSON.stringify(featuredMap));
+      localStorage.setItem(APPROVED_KEY, JSON.stringify(approvedListings));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [payments, planKey, featuredMap, approvedListings]);
+
+  const pushNotification = (
+    kind: NotificationKind,
+    title: string,
+    body: string,
+    target: NotificationTarget,
+    threadId?: string,
+  ) => {
+    const notification: AppNotification = {
+      id: `notif-${Date.now()}-${kind}`,
+      kind,
+      title,
+      body,
+      ts: Date.now(),
+      read: false,
+      target,
+      threadId,
+    };
+    setNotifications((prev) => [notification, ...prev].slice(0, 60));
+  };
+
+  // Payment due reminder (demo): once per load when the next due date is within 7 days.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('rentiva-reminders') === 'off') return;
+    } catch {
+      return;
+    }
+    const now = new Date();
+    const due = new Date(now.getFullYear(), now.getMonth(), 5);
+    if (now.getTime() > due.getTime()) due.setMonth(due.getMonth() + 1);
+    const days = Math.ceil((due.getTime() - now.getTime()) / 86400000);
+    if (days > 7) return;
+    const dateId = `due-${due.getFullYear()}-${due.getMonth()}`;
+    setNotifications((prev) => {
+      if (prev.some((n) => n.id.startsWith(dateId))) return prev;
+      return [
+        {
+          id: dateId,
+          kind: 'payment-due' as const,
+          title: 'تذكير بموعد الدفع',
+          body: `موعد استحقاق الإيجار القادم بعد ${days} يوم — تابع المدفوعات من لوحة المالك.`,
+          ts: Date.now(),
+          read: false,
+          target: 'dashboard' as const,
+        },
+        ...prev,
+      ];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const applyConfirmedPayment = (payment: PaymentRecord) => {
+    if (payment.purpose === 'subscription' && payment.plan) {
+      setPlanKey(payment.plan);
+    }
+    if (payment.purpose === 'featured' && payment.listingId) {
+      const expiry = new Date(Date.now() + FEATURED_DAYS * 86400000).toISOString();
+      setFeaturedMap((prev) => ({ ...prev, [payment.listingId as string]: expiry }));
+    }
+    pushNotification('payment', 'تم تأكيد دفعك', `تم تأكيد «${payment.label}» بنجاح.`, 'payments');
+  };
+
+  // Simulated payment confirmation ~6s after submit (remaining-time based).
+  useEffect(() => {
+    const timers = payments
+      .filter((p) => p.status === 'pending')
+      .map((payment) =>
+        window.setTimeout(() => {
+          setPayments((prev) =>
+            prev.map((p) => (p.id === payment.id && p.status === 'pending' ? { ...p, status: 'confirmed' as const } : p)),
+          );
+          applyConfirmedPayment(payment);
+          setAppToast('تم الدفع');
+        }, Math.max(0, 6000 - (Date.now() - payment.ts))),
+      );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payments]);
+
   // Simulated chat reply ~3s after my last message, based on remaining time so it
   // also fires after navigating away or reloading.
   useEffect(() => {
@@ -296,6 +480,7 @@ export default function App() {
                 : t,
             ),
           );
+          pushNotification('chat', `رسالة جديدة من ${thread.counterpartName}`, replyText, 'messages', thread.id);
         }, delay),
       ];
     });
@@ -310,6 +495,7 @@ export default function App() {
     const t = window.setTimeout(() => {
       setVerification((prev) => (prev && prev.status === 'pending' ? { ...prev, status: 'verified' } : prev));
       setAppToast('تم توثيق حسابك');
+      pushNotification('verification', 'تم توثيق حسابك', 'حسابك بقى موثّق وشارة التوثيق ظاهرة على حسابك وإعلاناتك.', 'verification');
     }, delay);
     return () => window.clearTimeout(t);
   }, [verification?.status, verification?.submittedAt]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -323,10 +509,21 @@ export default function App() {
         const created = Date.parse(offer.createdAt);
         const delay = Number.isFinite(created) ? Math.max(0, 4000 - (Date.now() - created)) : 4000;
         return window.setTimeout(() => {
+          const reply = replyForOffer(offer);
           setSavedOffers((prev) =>
-            prev.map((o) => (o.id === offer.id && o.status === 'pending' ? { ...o, ...replyForOffer(o) } : o)),
+            prev.map((o) => (o.id === offer.id && o.status === 'pending' ? { ...o, ...reply } : o)),
           );
           setAppToast(replyMessage(offer));
+          pushNotification(
+            'offer',
+            reply.status === 'preliminary'
+              ? 'المالك وافق مبدئياً على عرضك'
+              : reply.status === 'counter'
+                ? 'المالك رد بعرض مضاد'
+                : 'اترفض عرضك',
+            replyMessage(offer),
+            'offers',
+          );
         }, delay);
       });
     return () => timers.forEach((t) => window.clearTimeout(t));
@@ -379,7 +576,7 @@ export default function App() {
   const handleLogout = () => {
     setUser(null);
     setSelectedId(null);
-    setFavoritesOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setFavoritesOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
     setOffersOpen(false);
@@ -417,14 +614,28 @@ export default function App() {
   }, [myListings]);
 
   const allListings = useMemo<Listing[]>(
-    () => [...LISTINGS, ...myListings.filter((l) => l.status === 'published')],
-    [myListings],
+    () => [
+      ...LISTINGS,
+      ...myListings.filter((l) => l.status === 'published'),
+      ...approvedListings.filter((l) => l.status === 'published'),
+    ],
+    [myListings, approvedListings],
   );
+
+  const featuredFirst = (arr: Listing[]): Listing[] => {
+    const now = Date.now();
+    const isFeatured = (l: Listing) => {
+      const expiry = featuredMap[l.id];
+      return expiry ? Date.parse(expiry) > now : false;
+    };
+    return [...arr.filter(isFeatured), ...arr.filter((l) => !isFeatured(l))];
+  };
+
 
   const closeAllViews = () => {
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -446,11 +657,19 @@ export default function App() {
   };
 
   const openAddListing = () => {
-    if (user) {
-      goAddListing();
-    } else {
+    if (!user) {
       requireLogin(goAddListing);
+      return;
     }
+    if (planKey === 'free' && myListings.length >= 1) {
+      setAppToast('خطتك المجانية بتغطي إعلان واحد — رقّي خطتك عشان تنشر أكتر');
+      closeAllViews();
+      setSelectedId(null);
+      setPlansOpen(true);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    goAddListing();
   };
 
   const openDashboard = () => {
@@ -511,7 +730,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -551,6 +770,92 @@ export default function App() {
     setAppToast('وصل طلب التوثيق، قيد المراجعة');
   };
 
+  const startPayment = (next: {
+    purpose: PaymentRecord['purpose'];
+    title: string;
+    amount: number;
+    listingId?: string;
+    offerId?: string;
+    plan?: PlanKey;
+  }) => {
+    setPaymentIntent({
+      intent: { title: next.title, amount: next.amount, purposeLabel: next.title },
+      purpose: next.purpose,
+      listingId: next.listingId,
+      offerId: next.offerId,
+      plan: next.plan,
+    });
+  };
+
+  const submitPayment = (method: PaymentMethod, receiptName: string) => {
+    if (!paymentIntent) return;
+    const record: PaymentRecord = {
+      id: `pay-${Date.now()}`,
+      purpose: paymentIntent.purpose,
+      label: paymentIntent.intent.title,
+      amount: paymentIntent.intent.amount,
+      method,
+      receiptName,
+      status: 'pending',
+      ts: Date.now(),
+      listingId: paymentIntent.listingId,
+      offerId: paymentIntent.offerId,
+      plan: paymentIntent.plan,
+    };
+    setPayments((prev) => [record, ...prev]);
+    setPaymentIntent(null);
+    setAppToast('وصلنا إيصالك، قيد التأكيد');
+  };
+
+  const confirmPaymentById = (id: string) => {
+    const payment = payments.find((p) => p.id === id);
+    if (!payment || payment.status !== 'pending') return;
+    setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'confirmed' as const } : p)));
+    applyConfirmedPayment(payment);
+  };
+
+  const rejectPaymentById = (id: string) => {
+    setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'rejected' as const } : p)));
+  };
+
+  const openNotification = (notification: AppNotification) => {
+    setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, read: true } : n)));
+    closeAllViews();
+    setSelectedId(null);
+    if (notification.target === 'offers') setOffersOpen(true);
+    else if (notification.target === 'messages') {
+      if (notification.threadId) setActiveThreadId(notification.threadId);
+      setMessagesOpen(true);
+    } else if (notification.target === 'dashboard') setDashboardOpen(true);
+    else if (notification.target === 'verification') setVerificationOpen(true);
+    else if (notification.target === 'payments') setPaymentsOpen(true);
+    else if (notification.target === 'admin') setAdminOpen(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const approvePendingListing = (item: PendingListing) => {
+    const listing: MyListing = {
+      id: `approved-${item.id}`,
+      type: item.type,
+      activity: item.type === 'shop' ? 'ملابس ومعرض' : 'جراج عربية',
+      title: item.title,
+      area: item.area,
+      city: item.city,
+      sizeM2: item.sizeM2,
+      features: ['تشطيب كامل'],
+      monthlyRent: item.rent,
+      depositMonths: 2,
+      commission: Math.round(item.rent * 0.5),
+      score: 8.0,
+      badge: 'جديد',
+      verifiedAt: null,
+      coords: { x: 20 + (item.rent % 60), y: 20 + (item.sizeM2 % 60) },
+      status: 'published',
+    };
+    setApprovedListings((prev) => [...prev, listing]);
+    setAppToast('اتنشر الإعلان بعد الموافقة');
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim();
     return allListings.filter((l) => {
@@ -561,8 +866,8 @@ export default function App() {
     });
   }, [allListings, tab, activity, query]);
 
-  const shops = filtered.filter((l) => l.type === 'shop');
-  const garages = filtered.filter((l) => l.type === 'garage');
+  const shops = featuredFirst(filtered.filter((l) => l.type === 'shop'));
+  const garages = featuredFirst(filtered.filter((l) => l.type === 'garage'));
   const empty = filtered.length === 0;
 
   const selected = selectedId ? allListings.find((l) => l.id === selectedId) ?? null : null;
@@ -571,8 +876,16 @@ export default function App() {
   const favouriteListings = allListings.filter((l) => favourites.includes(l.id));
 
   const resultListings = useMemo(
-    () => sortListings(allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })), sort),
-    [allListings, tab, query, extraChips, appliedFilters, sort],
+    () =>
+      featuredFirst(
+        sortListings(
+          allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })),
+          sort,
+        ),
+      ),
+    // featuredFirst reads featuredMap; include it via allListings-adjacent dep below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allListings, tab, query, extraChips, appliedFilters, sort, featuredMap],
   );
 
   const countFor = (draft: FilterState) =>
@@ -582,7 +895,7 @@ export default function App() {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -639,7 +952,7 @@ export default function App() {
     setFavoritesOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -650,7 +963,7 @@ export default function App() {
     setSelectedId(null);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -662,7 +975,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setResultsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -703,7 +1016,7 @@ export default function App() {
         onTabChange={(t) => {
           setTab(t);
           setFavoritesOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -716,7 +1029,7 @@ export default function App() {
           setSelectedId(null);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -730,7 +1043,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -742,7 +1055,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -750,11 +1063,36 @@ export default function App() {
           window.scrollTo({ top: 0 });
         }}
         verified={verification?.status === 'verified'}
+        notificationCount={notifications.filter((n) => !n.read).length}
+        onOpenNotifications={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setNotificationsOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenPayments={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setPaymentsOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenPlans={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setPlansOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenAdmin={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setAdminOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setAlertsOpen(true);
         }}
         onOpenOffers={() => {
@@ -773,7 +1111,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -799,6 +1137,12 @@ export default function App() {
             bookingListingIds.includes(selected.id) ||
             savedOffers.some((o) => o.listingId === selected.id)
           }
+          onViewingBooked={(listing) =>
+            pushNotification('viewing', 'تم تأكيد معاينة', `تم حجز معاينة لـ«${listing.title}».`, 'dashboard')
+          }
+          onReportReceived={(listing) =>
+            pushNotification('report', 'وصل بلاغ جديد', `تم استلام بلاغ عن «${listing.title}» وقيد المراجعة.`, 'admin')
+          }
         />
       ) : offersOpen ? (
         <MyOffersPage
@@ -812,10 +1156,23 @@ export default function App() {
           }}
           onLoginClick={() => setLoginOpen(true)}
           onExplore={() => {
-            setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
             window.scrollTo({ top: 0 });
           }}
           onChat={(offer) => openChat(offer.listingId, offer.listingTitle, 'المالك')}
+          onPayCommission={(offer) => {
+            const agreed = offer.counterAmount ?? offer.amount;
+            startPayment({
+              purpose: 'commission',
+              title: `عمولة عن «${offer.listingTitle}»`,
+              amount: commissionFor(agreed),
+              listingId: offer.listingId,
+              offerId: offer.id,
+            });
+          }}
+          paidOfferIds={payments
+            .filter((p) => p.purpose === 'commission' && p.status !== 'rejected' && p.offerId)
+            .map((p) => p.offerId as string)}
         />
       ) : alertsOpen ? (
         <AlertsPage
@@ -859,6 +1216,23 @@ export default function App() {
           rentalListing={myListings.find((l) => l.status === 'published') ?? LISTINGS[0]}
           verified={verification?.status === 'verified'}
           onChat={(listingId, listingTitle, counterpartName) => openChat(listingId, listingTitle, counterpartName)}
+          featuredMap={featuredMap}
+          onBoost={(listing) =>
+            startPayment({
+              purpose: 'featured',
+              title: `تمييز «${listing.title}» لمدة أسبوع`,
+              amount: FEATURED_PRICE,
+              listingId: listing.id,
+            })
+          }
+          onNotifyViewing={(request) =>
+            pushNotification(
+              'viewing',
+              'تم تأكيد معاينة',
+              `أكدت معاينة ${request.visitorName} لـ«${request.listingTitle}» يوم ${request.date} الساعة ${request.time}.`,
+              'dashboard',
+            )
+          }
           onToggleMyListing={toggleMyListing}
           onAddListing={openAddListing}
           onLoginClick={() => setLoginOpen(true)}
@@ -889,6 +1263,49 @@ export default function App() {
           verification={verification}
           onSubmitVerification={submitVerification}
           onLoginClick={() => setLoginOpen(true)}
+        />
+      ) : notificationsOpen ? (
+        <NotificationsPage
+          user={user}
+          notifications={notifications}
+          onOpenNotification={openNotification}
+          onMarkAllRead={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
+          onLoginClick={() => setLoginOpen(true)}
+        />
+      ) : paymentsOpen ? (
+        <PaymentsPage
+          user={user}
+          payments={payments}
+          onLoginClick={() => setLoginOpen(true)}
+          onExplore={goHome}
+        />
+      ) : plansOpen ? (
+        <PlansPage
+          user={user}
+          currentPlan={planKey}
+          onUpgrade={(plan) => {
+            const info = { premium: 299, pro: 599, free: 0 }[plan];
+            startPayment({
+              purpose: 'subscription',
+              title: plan === 'free' ? 'الرجوع للخطة المجانية' : `الاشتراك في خطة ${plan === 'premium' ? 'مميز' : 'احترافي'}`,
+              amount: info,
+              plan,
+            });
+          }}
+          onLoginClick={() => setLoginOpen(true)}
+        />
+      ) : adminOpen ? (
+        <AdminPage
+          payments={payments}
+          stats={{
+            listings: allListings.length,
+            users: 1240 + myListings.length * 3 + approvedListings.length * 2 + (user ? 1 : 0),
+            offers: savedOffers.length,
+            revenue: payments.filter((p) => p.status === 'confirmed').reduce((sum, p) => sum + p.amount, 0),
+          }}
+          onApproveListing={approvePendingListing}
+          onConfirmPayment={confirmPaymentById}
+          onRejectPayment={rejectPaymentById}
         />
       ) : favoritesOpen ? (
         <FavoritesPage
@@ -993,7 +1410,7 @@ export default function App() {
             setFavoritesOpen(false);
             setResultsOpen(false);
             setAlertsOpen(false);
-            setOffersOpen(false); setMessagesOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
             setHostOpen(false);
             setAddOpen(false);
             setDashboardOpen(false);
@@ -1007,6 +1424,12 @@ export default function App() {
       )}
 
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
+
+      <PaymentModal
+        intent={paymentIntent?.intent ?? null}
+        onClose={() => setPaymentIntent(null)}
+        onSubmit={submitPayment}
+      />
 
       <ContractModal
         listing={contractFor?.listing ?? null}

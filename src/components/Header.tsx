@@ -54,6 +54,11 @@ interface Props {
   onOpenMessages: () => void;
   onOpenVerification: () => void;
   verified: boolean;
+  notificationCount: number;
+  onOpenNotifications: () => void;
+  onOpenPayments: () => void;
+  onOpenPlans: () => void;
+  onOpenAdmin: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -76,6 +81,11 @@ export default function Header({
   onOpenMessages,
   onOpenVerification,
   verified,
+  notificationCount,
+  onOpenNotifications,
+  onOpenPayments,
+  onOpenPlans,
+  onOpenAdmin,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -133,6 +143,17 @@ export default function Header({
         <div className="header-actions">
           <button type="button" className="list-place-btn" onClick={onOpenHost}>
             اعرض مكانك
+          </button>
+          <button
+            type="button"
+            className="icon-btn bell-btn"
+            onClick={onOpenNotifications}
+            aria-label="الإشعارات"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16ZM10 21a2.2 2.2 0 0 0 4 0" />
+            </svg>
+            {notificationCount > 0 && <span className="bell-badge">{notificationCount}</span>}
           </button>
           <button
             type="button"
@@ -318,6 +339,56 @@ export default function Header({
                   }}
                 >
                   <span>لوحة المالك</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenNotifications();
+                  }}
+                >
+                  <span>الإشعارات</span>
+                  {notificationCount > 0 && <span className="menu-verified-chip">{notificationCount}</span>}
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenPayments();
+                  }}
+                >
+                  <span>المدفوعات</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenPlans();
+                  }}
+                >
+                  <span>خطط الملاك</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenAdmin();
+                  }}
+                >
+                  <span>لوحة الأدمن</span>
+                  <span className="menu-demo-chip">تجريبي</span>
                 </button>
 
                 <div className="menu-divider" aria-hidden="true" />

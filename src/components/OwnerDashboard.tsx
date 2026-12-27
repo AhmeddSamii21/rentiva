@@ -83,6 +83,9 @@ interface Props {
   rentalListing: Listing;
   verified: boolean;
   onChat: (listingId: string, listingTitle: string, counterpartName: string) => void;
+  featuredMap: Record<string, string>;
+  onBoost: (listing: MyListing) => void;
+  onNotifyViewing: (request: ViewingRequest) => void;
   onToggleMyListing: (id: string) => void;
   onAddListing: () => void;
   onLoginClick: () => void;
@@ -94,6 +97,9 @@ export default function OwnerDashboard({
   rentalListing,
   verified,
   onChat,
+  featuredMap,
+  onBoost,
+  onNotifyViewing,
   onToggleMyListing,
   onAddListing,
   onLoginClick,
@@ -319,6 +325,19 @@ export default function OwnerDashboard({
                     <span className={`offer-status-chip ${listing.status === 'published' ? 'is-preliminary' : 'is-pending'}`}>
                       {listing.status === 'published' ? 'منشور' : 'موقوف'}
                     </span>
+                    {(() => {
+                      const expiry = featuredMap[listing.id];
+                      const isFeatured = expiry ? Date.parse(expiry) > Date.now() : false;
+                      return isFeatured ? (
+                        <span className="offer-status-chip is-counter">
+                          مميز حتى {new Date(expiry).getDate()}/{new Date(expiry).getMonth() + 1}
+                        </span>
+                      ) : (
+                        <button type="button" className="dash-toggle-btn" onClick={() => onBoost(listing)}>
+                          ميّز إعلانك (99 ج)
+                        </button>
+                      );
+                    })()}
                     <button
                       type="button"
                       className="dash-toggle-btn"
@@ -431,11 +450,12 @@ export default function OwnerDashboard({
                       <button
                         type="button"
                         className="offer-accept-btn"
-                        onClick={() =>
+                        onClick={() => {
                           setViewingRequests((prev) =>
                             prev.map((r) => (r.id === request.id ? { ...r, status: 'confirmed' as const } : r)),
-                          )
-                        }
+                          );
+                          onNotifyViewing(request);
+                        }}
                       >
                         تأكيد
                       </button>
