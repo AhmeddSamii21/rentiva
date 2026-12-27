@@ -59,6 +59,9 @@ interface Props {
   onOpenPayments: () => void;
   onOpenPlans: () => void;
   onOpenAdmin: () => void;
+  onOpenCompare: () => void;
+  onOpenInvoices: () => void;
+  onOpenProfile: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -86,6 +89,9 @@ export default function Header({
   onOpenPayments,
   onOpenPlans,
   onOpenAdmin,
+  onOpenCompare,
+  onOpenInvoices,
+  onOpenProfile,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -389,6 +395,42 @@ export default function Header({
                 >
                   <span>لوحة الأدمن</span>
                   <span className="menu-demo-chip">تجريبي</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenCompare();
+                  }}
+                >
+                  <span>قارن</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenInvoices();
+                  }}
+                >
+                  <span>فواتيري</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenProfile();
+                  }}
+                >
+                  <span>ملفي</span>
                 </button>
 
                 <div className="menu-divider" aria-hidden="true" />

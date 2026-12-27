@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { DemoUser, Listing } from '../data/listings';
 import ListingCard from './ListingCard';
 import EmptyState from './EmptyState';
+import { shareOrCopy } from '../data/share';
 
 interface Props {
   user: DemoUser | null;
@@ -21,6 +23,13 @@ export default function FavoritesPage({
   onLoginClick,
   onBackHome,
 }: Props) {
+  const [shareMsg, setShareMsg] = useState('');
+
+  const shareFavorites = async () => {
+    const text = `مفضلتي على رينتيفا:\n${favouriteListings.map((l) => `• ${l.title}`).join('\n')}`;
+    const result = await shareOrCopy('المفضلة — رينتيفا', text);
+    setShareMsg(result === 'copied' ? 'اتنسخ رابط المفضلة' : result === 'shared' ? 'اتشاركت المفضلة' : 'تعذرت المشاركة');
+  };
   return (
     <div className="favorites-page">
       <div className="favorites-container">
@@ -49,7 +58,14 @@ export default function FavoritesPage({
             </button>
           </div>
         ) : (
-          <div className="favorites-grid">
+          <>
+            <div className="favorites-share-row">
+              <button type="button" className="results-save-alert-btn" onClick={shareFavorites}>
+                شارك المفضلة
+              </button>
+              {shareMsg && <span className="favorites-share-msg">{shareMsg}</span>}
+            </div>
+            <div className="favorites-grid">
             {favouriteListings.map((listing) => (
               <ListingCard
                 key={listing.id}
@@ -59,7 +75,8 @@ export default function FavoritesPage({
                 onOpen={onOpen}
               />
             ))}
-          </div>
+            </div>
+          </>
         )}
       </div>
     </div>

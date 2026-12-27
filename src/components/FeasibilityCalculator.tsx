@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
 
 function parseAmount(raw: string): number | null {
@@ -8,9 +8,28 @@ function parseAmount(raw: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+function loadFeasibility(): { capital: string; income: string } {
+  try {
+    const raw = localStorage.getItem('rentiva-feasibility');
+    const parsed = raw ? (JSON.parse(raw) as { capital?: string; income?: string }) : null;
+    return { capital: parsed?.capital ?? '', income: parsed?.income ?? '' };
+  } catch {
+    return { capital: '', income: '' };
+  }
+}
+
 export default function FeasibilityCalculator({ listing }: { listing: Listing }) {
-  const [capitalRaw, setCapitalRaw] = useState('');
-  const [incomeRaw, setIncomeRaw] = useState('');
+  const initial = useMemo(loadFeasibility, []);
+  const [capitalRaw, setCapitalRaw] = useState(initial.capital);
+  const [incomeRaw, setIncomeRaw] = useState(initial.income);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('rentiva-feasibility', JSON.stringify({ capital: capitalRaw, income: incomeRaw }));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [capitalRaw, incomeRaw]);
 
   const capital = parseAmount(capitalRaw);
   const income = parseAmount(incomeRaw);

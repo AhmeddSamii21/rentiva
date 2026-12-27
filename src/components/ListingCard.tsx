@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
 import SceneArt from './SceneArt';
+import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
 
 interface Props {
   listing: Listing;
@@ -24,6 +26,13 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
   const quality = Math.round(listing.score * 10);
   const featured = isFeaturedListing(listing.id);
   const showOriginalBadge = listing.badge && !(featured && listing.badge === 'مميز');
+  const [inCompare, setInCompare] = useState(() => loadCompareIds().includes(listing.id));
+
+  useEffect(() => {
+    const sync = () => setInCompare(loadCompareIds().includes(listing.id));
+    window.addEventListener(COMPARE_EVENT, sync);
+    return () => window.removeEventListener(COMPARE_EVENT, sync);
+  }, [listing.id]);
   return (
     <article
       className={`listing-card ${onOpen ? 'is-clickable' : ''}`}
@@ -57,6 +66,19 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
               strokeWidth="1.6"
             />
           </svg>
+        </button>
+        <button
+          type="button"
+          className={`compare-toggle-btn ${inCompare ? 'is-active' : ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            const result = toggleCompareId(listing.id);
+            if (result.result === 'full') window.dispatchEvent(new Event('rentiva-compare-full'));
+          }}
+          aria-pressed={inCompare}
+          aria-label={inCompare ? 'إزالة من المقارنة' : 'إضافة للمقارنة'}
+        >
+          {inCompare ? 'في المقارنة' : 'قارن'}
         </button>
         <div className="carousel-dots" aria-hidden="true">
           <span className="dot" />

@@ -20,6 +20,7 @@ interface IncomingOffer {
   fromName: string;
   amount: number;
   currentRent: number;
+  completeness?: number;
   status: 'pending' | 'accepted' | 'rejected';
 }
 
@@ -138,6 +139,7 @@ export default function OwnerDashboard({
         fromName: 'كريم وليد',
         amount: Math.round((seedListing.monthlyRent * 0.85) / 10) * 10,
         currentRent: seedListing.monthlyRent,
+        completeness: 85,
         status: 'pending',
       },
       {
@@ -147,6 +149,7 @@ export default function OwnerDashboard({
         fromName: 'ياسمين طارق',
         amount: Math.round((seedListing.monthlyRent * 0.95) / 10) * 10,
         currentRent: seedListing.monthlyRent,
+        completeness: 60,
         status: 'pending',
       },
     ]),
@@ -363,6 +366,9 @@ export default function OwnerDashboard({
                   <p className="dash-row-meta">
                     من {offer.fromName} · عرض <strong>{formatNumber(offer.amount)} ج</strong> من إيجار{' '}
                     {formatNumber(offer.currentRent)} ج
+                    {typeof offer.completeness === 'number' && (
+                      <span className="profile-completeness-chip">ملف مكتمل {offer.completeness}%</span>
+                    )}
                   </p>
                 </div>
                 <div className="dash-row-side">

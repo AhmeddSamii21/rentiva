@@ -23,6 +23,10 @@ import PaymentsPage from './components/PaymentsPage';
 import PlansPage from './components/PlansPage';
 import PaymentModal, { type PaymentIntent } from './components/PaymentModal';
 import AdminPage, { type PendingListing } from './components/AdminPage';
+import ComparePage, { CompareBar } from './components/ComparePage';
+import InvoicesPage from './components/InvoicesPage';
+import TenantProfilePage from './components/TenantProfilePage';
+import { COMPARE_EVENT, loadCompareIds, saveCompareIds } from './data/compare';
 import {
   FEATURED_DAYS,
   FEATURED_PRICE,
@@ -298,6 +302,10 @@ export default function App() {
   const [paymentsOpen, setPaymentsOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [invoicesOpen, setInvoicesOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>(loadCompareIds);
   const [notifications, setNotifications] = useState<AppNotification[]>(loadNotifications);
   const [payments, setPayments] = useState<PaymentRecord[]>(loadPayments);
   const [planKey, setPlanKey] = useState<PlanKey>(loadPlan);
@@ -317,6 +325,17 @@ export default function App() {
   useEffect(() => {
     const t = window.setTimeout(() => setBooting(false), 400);
     return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setCompareIds(loadCompareIds());
+    const full = () => setAppToast('تقدر تقارن 3 أماكن بس');
+    window.addEventListener(COMPARE_EVENT, sync);
+    window.addEventListener('rentiva-compare-full', full);
+    return () => {
+      window.removeEventListener(COMPARE_EVENT, sync);
+      window.removeEventListener('rentiva-compare-full', full);
+    };
   }, []);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
@@ -576,7 +595,7 @@ export default function App() {
   const handleLogout = () => {
     setUser(null);
     setSelectedId(null);
-    setFavoritesOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setFavoritesOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
     setOffersOpen(false);
@@ -635,7 +654,7 @@ export default function App() {
   const closeAllViews = () => {
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -730,7 +749,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -895,7 +914,7 @@ export default function App() {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -952,7 +971,7 @@ export default function App() {
     setFavoritesOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -963,7 +982,7 @@ export default function App() {
     setSelectedId(null);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -975,7 +994,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setResultsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -1016,7 +1035,7 @@ export default function App() {
         onTabChange={(t) => {
           setTab(t);
           setFavoritesOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1029,7 +1048,7 @@ export default function App() {
           setSelectedId(null);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1043,7 +1062,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1055,7 +1074,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1088,11 +1107,29 @@ export default function App() {
           setAdminOpen(true);
           window.scrollTo({ top: 0 });
         }}
+        onOpenCompare={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setCompareOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenInvoices={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setInvoicesOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenProfile={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setProfileOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setAlertsOpen(true);
         }}
         onOpenOffers={() => {
@@ -1111,7 +1148,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1156,7 +1193,7 @@ export default function App() {
           }}
           onLoginClick={() => setLoginOpen(true)}
           onExplore={() => {
-            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
             window.scrollTo({ top: 0 });
           }}
           onChat={(offer) => openChat(offer.listingId, offer.listingTitle, 'المالك')}
@@ -1307,6 +1344,34 @@ export default function App() {
           onConfirmPayment={confirmPaymentById}
           onRejectPayment={rejectPaymentById}
         />
+      ) : compareOpen ? (
+        <ComparePage
+          listings={compareIds
+            .map((id) => allListings.find((l) => l.id === id))
+            .filter((l): l is Listing => Boolean(l))}
+          featuredIds={Object.keys(featuredMap).filter((id) => {
+            const expiry = featuredMap[id];
+            return expiry ? Date.parse(expiry) > Date.now() : false;
+          })}
+          onRemove={(id) => saveCompareIds(compareIds.filter((x) => x !== id))}
+          onClear={() => saveCompareIds([])}
+          onOpen={openListing}
+          onBack={goHome}
+          notify={setAppToast}
+        />
+      ) : invoicesOpen ? (
+        <InvoicesPage
+          user={user}
+          payments={payments}
+          onLoginClick={() => setLoginOpen(true)}
+          onExplore={goHome}
+        />
+      ) : profileOpen ? (
+        <TenantProfilePage
+          user={user}
+          onLoginClick={() => setLoginOpen(true)}
+          onSaved={() => setAppToast('اتحفظ ملفك')}
+        />
       ) : favoritesOpen ? (
         <FavoritesPage
           user={user}
@@ -1410,7 +1475,7 @@ export default function App() {
             setFavoritesOpen(false);
             setResultsOpen(false);
             setAlertsOpen(false);
-            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
             setHostOpen(false);
             setAddOpen(false);
             setDashboardOpen(false);
@@ -1419,7 +1484,28 @@ export default function App() {
           }}
           onAlerts={openAlertsView}
           onOffers={openOffersView}
-          onAccount={() => (user ? setAppToast(`أهلاً بيك، ${user.name}`) : setLoginOpen(true))}
+          onAccount={() => {
+            if (user) {
+              closeAllViews();
+              setSelectedId(null);
+              setProfileOpen(true);
+              window.scrollTo({ top: 0 });
+            } else {
+              setLoginOpen(true);
+            }
+          }}
+        />
+      )}
+
+      {!selected && !compareOpen && compareIds.length > 0 && (
+        <CompareBar
+          count={compareIds.length}
+          onOpen={() => {
+            closeAllViews();
+            setCompareOpen(true);
+            window.scrollTo({ top: 0 });
+          }}
+          onClear={() => saveCompareIds([])}
         />
       )}
 

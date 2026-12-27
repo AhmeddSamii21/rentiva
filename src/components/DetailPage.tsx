@@ -9,6 +9,9 @@ import OfferModal from './OfferModal';
 import HandoverChecklist from './HandoverChecklist';
 import ReportModal from './ReportModal';
 import ReviewsSection from './ReviewsSection';
+import PriceHistory from './PriceHistory';
+import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
+import { shareOrCopy } from '../data/share';
 import type { DemoUser } from '../data/listings';
 
 interface Props {
@@ -210,13 +213,25 @@ export default function DetailPage({
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const share = () => {
-    try {
-      void navigator.clipboard?.writeText(window.location.href);
-    } catch {
-      /* النسخ اختياري في العرض التجريبي */
-    }
-    setToast('اتنسخ رابط المكان');
+  const [inCompare, setInCompare] = useState(() => loadCompareIds().includes(listing.id));
+
+  useEffect(() => {
+    const sync = () => setInCompare(loadCompareIds().includes(listing.id));
+    window.addEventListener(COMPARE_EVENT, sync);
+    sync();
+    return () => window.removeEventListener(COMPARE_EVENT, sync);
+  }, [listing.id]);
+
+  const share = async () => {
+    const result = await shareOrCopy(listing.title, `شوف المكان ده على رينتيفا: ${listing.title} — ${formatNumber(listing.monthlyRent)} ج/شهر`);
+    setToast(result === 'shared' ? 'اتشارك المكان' : result === 'copied' ? 'اتنسخ رابط المكان' : 'تعذرت المشاركة');
+  };
+
+  const toggleCompare = () => {
+    const result = toggleCompareId(listing.id);
+    if (result.result === 'full') setToast('تقدر تقارن 3 أماكن بس');
+    else if (result.result === 'added') setToast('اتضاف للمقارنة');
+    else setToast('اتشال من المقارنة');
   };
 
   const scrollToBooking = () => {
@@ -270,6 +285,17 @@ export default function DetailPage({
             >
               {heartIcon(favourite)}
               <span>حفظ</span>
+            </button>
+            <button
+              type="button"
+              className="detail-text-action"
+              onClick={toggleCompare}
+              aria-pressed={inCompare}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <path d="M8 3v18M16 3v18M3 8h5M16 8h5M3 16h5M16 16h5" />
+              </svg>
+              <span>{inCompare ? 'في المقارنة' : 'قارن'}</span>
             </button>
             <button type="button" className="detail-text-action" onClick={() => setReportOpen(true)}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -425,6 +451,8 @@ export default function DetailPage({
               </div>
               <p className="location-note">درجات تقديرية تجريبية محسوبة من تقييم المكان ومواصفاته.</p>
             </section>
+
+            <PriceHistory listing={listing} />
 
             <FeasibilityCalculator listing={listing} />
 
