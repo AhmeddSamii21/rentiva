@@ -73,10 +73,10 @@ export function simulatedReply(text: string, turn: number): string {
 
 /** Detects phone-number-like sequences and masks them. Returns the cleaned text + whether a number was found. */
 export function maskPhoneNumbers(text: string): { text: string; found: boolean } {
-  const pattern = /\+?\d[\d\s-]{7,}\d/g;
+  const pattern = /\+?[\d٠-٩۰-۹][\d٠-٩۰-۹\s-]{7,}[\d٠-٩۰-۹]/g;
   let found = false;
   const cleaned = text.replace(pattern, (match) => {
-    const digits = match.replace(/\D/g, '');
+    const digits = match.replace(/[^\d٠-٩۰-۹]/g, '');
     if (digits.length >= 9) {
       found = true;
       return '•••';

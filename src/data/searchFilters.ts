@@ -79,7 +79,43 @@ function parseNum(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+const ALIASES: Record<string, string> = {
+  '6 أكتوبر': 'october 6th of october اكتوبر السادس من',
+  'الشيخ زايد': 'zayed sheikh zayed',
+  'التجمع الخامس': 'tagamoa fifth settlement new cairo القاهرة الجديدة',
+  'مدينة نصر': 'nasr city',
+};
+
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/é/g, 'e')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+export function matchesQuery(listing: Listing, query: string): boolean {
+  const words = normalizeText(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = normalizeText(
+    [
+      listing.title,
+      listing.titleEn ?? '',
+      listing.area,
+      listing.city,
+      listing.activity,
+      ALIASES[listing.city] ?? '',
+      listing.type === 'shop' ? 'محل محلات shop' : 'جراج جراجات garage',
+    ].join(' '),
+  );
+  return words.every((word) => haystack.includes(word));
+}
+
 export interface FilterContext {
+  activity?: string | null;
   tab: ResultsTab;
   query: string;
   chips: string[];
@@ -89,8 +125,8 @@ export interface FilterContext {
 export function matchesFilters(listing: Listing, ctx: FilterContext): boolean {
   if (ctx.tab !== 'all' && listing.type !== ctx.tab) return false;
 
-  const q = ctx.query.trim();
-  if (q && !`${listing.area} ${listing.city}`.includes(q)) return false;
+  if (ctx.activity && listing.activity !== ctx.activity) return false;
+  if (!matchesQuery(listing, ctx.query)) return false;
 
   for (const chip of ctx.chips) {
     if (chip === 'verified' && !listing.verifiedAt) return false;

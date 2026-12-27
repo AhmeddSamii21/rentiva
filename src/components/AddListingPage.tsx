@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import type { ListingType } from '../data/listings';
+import { ACTIVITIES, type ListingType } from '../data/listings';
+import { resizePhoto } from '../data/photos';
 import { HOST_ZONE_NAMES } from '../data/hosting';
 
 export interface NewListingInput {
   type: ListingType;
+  activity: string;
+  photos: string[];
   title: string;
   areaText: string;
   city: string;
@@ -24,6 +27,8 @@ interface Props {
 
 export default function AddListingPage({ onSubmitListing, onCancel }: Props) {
   const [type, setType] = useState<ListingType>('shop');
+  const [activity, setActivity] = useState<string>(ACTIVITIES[0]);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [city, setCity] = useState(HOST_ZONE_NAMES[0]);
   const [areaText, setAreaText] = useState('');
@@ -37,6 +42,18 @@ export default function AddListingPage({ onSubmitListing, onCancel }: Props) {
 
   const toggleSpec = (spec: string) => {
     setSpecs((prev) => (prev.includes(spec) ? prev.filter((s) => s !== spec) : [...prev, spec]));
+  };
+
+  const addPhotos = async (files: FileList | null) => {
+    if (!files) return;
+    try {
+      const picked = Array.from(files).slice(0, 3 - photos.length);
+      const resized = await Promise.all(picked.map((file) => resizePhoto(file)));
+      setPhotos((prev) => [...prev, ...resized].slice(0, 3));
+      setError('');
+    } catch {
+      setError('الصورة دي مش راضية تتقرا، جرّب صورة JPG أو PNG');
+    }
   };
 
   const submit = (e: FormEvent) => {
@@ -62,6 +79,8 @@ export default function AddListingPage({ onSubmitListing, onCancel }: Props) {
 
     onSubmitListing({
       type,
+      activity: type === 'garage' ? 'جراج عربية' : activity,
+      photos,
       title: title.trim(),
       areaText: areaText.trim() || city,
       city,
@@ -99,6 +118,43 @@ export default function AddListingPage({ onSubmitListing, onCancel }: Props) {
               جراج
             </button>
           </div>
+
+          {type === 'shop' && (
+            <label className="filters-field">
+              <span className="filters-field-label">النشاط المناسب للمحل</span>
+              <select className="filters-input" value={activity} onChange={(e) => setActivity(e.target.value)}>
+                {ACTIVITIES.filter((a) => a !== 'جراج عربية').map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className="filters-field">
+            <span className="filters-field-label">صور المكان (لحد 3)</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={photos.length >= 3}
+              onChange={(e) => {
+                void addPhotos(e.target.files);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          {photos.length > 0 && (
+            <div className="add-photos-row">
+              {photos.map((src, i) => (
+                <button key={i} type="button" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} aria-label="احذف الصورة">
+                  <img src={src} alt="" />
+                  <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <label className="filters-field">
             <span className="filters-field-label">عنوان الإعلان</span>

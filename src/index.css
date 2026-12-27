@@ -6417,3 +6417,37 @@ html.dark .landing-search-btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile header: keep every control inside the screen */
+@media (max-width: 639px) {
+  .header-inner { gap: 8px; }
+  .header-actions .list-place-btn { display: none; }
+}
+@media (max-width: 380px) {
+  .header-actions .bell-btn,
+  .header-actions .profile-btn:not(.is-logged) { display: none; }
+}
+
+.search-select {
+  border: 0; background: transparent; color: var(--ink-muted, inherit); font: inherit; font-size: 14px;
+  width: 100%; min-width: 0; cursor: pointer; padding: 0;
+}
+.search-select option { background: var(--surface); color: var(--ink); }
+.listing-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.add-photos-row { display: flex; gap: 8px; }
+.add-photos-row button { position: relative; width: 90px; height: 90px; border-radius: 12px; overflow: hidden; }
+.add-photos-row img { width: 100%; height: 100%; object-fit: cover; }
+.add-photos-row span { position: absolute; top: 4px; inset-inline-end: 4px; background: rgba(0,0,0,.6); color: #fff; width: 20px; height: 20px; border-radius: 50%; }
+.listing-title {
+  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.listing-score { white-space: nowrap; }
+.menu-group { margin: 0; padding: 10px 16px 4px; font-size: 12px; font-weight: 700; opacity: .6; border-top: 1px solid var(--hairline); }
+@media (min-width: 768px) {
+  .activity-tile { flex: 0 0 132px; width: 132px; }
+  .activity-photo { width: 132px; }
+}
+.map-canvas { position: absolute; inset: 0; z-index: 0; }
+.map-note { position: absolute; bottom: 4px; left: 6px; z-index: 1; margin: 0; padding: 2px 8px; border-radius: 8px; font-size: 11px; background: var(--surface); color: var(--ink); }
+.map-pin span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 10px; font-weight: 700; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.map-pin.is-highlighted span { background: var(--ink); color: var(--surface); }

@@ -22,7 +22,7 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
   const range = Math.max(1, max - min);
   const W = 560;
   const H = 170;
-  const PAD = 18;
+  const PAD = 34;
   const coords = points.map((value, i) => {
     const x = PAD + (i * (W - PAD * 2)) / (points.length - 1);
     const y = H - 34 - ((value - min) / range) * (H - 70);

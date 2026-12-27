@@ -297,8 +297,18 @@ export default function Header({
                   </span>
                 </button>
 
-                <button type="button" className="menu-row" role="menuitem" onClick={act('اتنسخ رابط دعوة مالك مكان')}>
-                  <span>{t('inviteOwner')}</span>
+                <p className="menu-group">{lang === 'en' ? 'Renting' : 'للمستأجر'}</p>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenFavorites();
+                  }}
+                >
+                  <span>{t('favorites')}</span>
                 </button>
 
                 <button
@@ -311,18 +321,6 @@ export default function Header({
                   }}
                 >
                   <span>{t('myAlerts')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="menu-row"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    onOpenFavorites();
-                  }}
-                >
-                  <span>{t('favorites')}</span>
                 </button>
 
                 <button
@@ -355,12 +353,13 @@ export default function Header({
                   role="menuitem"
                   onClick={() => {
                     close();
-                    onOpenVerification();
+                    onOpenCompare();
                   }}
                 >
-                  <span>{t('verifyAccount')}</span>
-                  {verified && <span className="menu-verified-chip">{t('verified')}</span>}
+                  <span>{t('compare')}</span>
                 </button>
+
+                <p className="menu-group">{lang === 'en' ? 'For owners' : 'للمالك'}</p>
 
                 <button
                   type="button"
@@ -372,31 +371,6 @@ export default function Header({
                   }}
                 >
                   <span>{t('ownerDashboard')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="menu-row"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    onOpenNotifications();
-                  }}
-                >
-                  <span>{t('notifications')}</span>
-                  {notificationCount > 0 && <span className="menu-verified-chip">{notificationCount}</span>}
-                </button>
-
-                <button
-                  type="button"
-                  className="menu-row"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    onOpenPayments();
-                  }}
-                >
-                  <span>{t('payments')}</span>
                 </button>
 
                 <button
@@ -417,23 +391,10 @@ export default function Header({
                   role="menuitem"
                   onClick={() => {
                     close();
-                    onOpenAdmin();
+                    onOpenPayments();
                   }}
                 >
-                  <span>{t('adminPanel')}</span>
-                  <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="menu-row"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    onOpenCompare();
-                  }}
-                >
-                  <span>{t('compare')}</span>
+                  <span>{t('payments')}</span>
                 </button>
 
                 <button
@@ -448,6 +409,25 @@ export default function Header({
                   <span>{t('myInvoices')}</span>
                 </button>
 
+                <button type="button" className="menu-row" role="menuitem" onClick={act('اتنسخ رابط دعوة مالك مكان')}>
+                  <span>{t('inviteOwner')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenAdmin();
+                  }}
+                >
+                  <span>{t('adminPanel')}</span>
+                  <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
+                </button>
+
+                <p className="menu-group">{lang === 'en' ? 'Account' : 'الحساب'}</p>
+
                 <button
                   type="button"
                   className="menu-row"
@@ -458,6 +438,32 @@ export default function Header({
                   }}
                 >
                   <span>{t('myProfile')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenVerification();
+                  }}
+                >
+                  <span>{t('verifyAccount')}</span>
+                  {verified && <span className="menu-verified-chip">{t('verified')}</span>}
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenNotifications();
+                  }}
+                >
+                  <span>{t('notifications')}</span>
+                  {notificationCount > 0 && <span className="menu-verified-chip">{notificationCount}</span>}
                 </button>
 
                 <button

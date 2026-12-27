@@ -42,12 +42,14 @@ import {
   type PaymentRecord,
   type PlanKey,
 } from './data/money';
+import { hashFor, parseHash } from './data/route';
 import SiteFooter from './components/SiteFooter';
 import SceneArt from './components/SceneArt';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
 import {
   EMPTY_FILTERS,
   matchesFilters,
+  matchesQuery,
   sortListings,
   type FilterState,
   type SavedAlert,
@@ -687,7 +689,7 @@ export default function App() {
     try {
       localStorage.setItem(MY_LISTINGS_KEY, JSON.stringify(myListings));
     } catch {
-      /* التخزين المحلي غير متاح */
+      setAppToast('الإعلان مش هيفضل محفوظ: مساحة المتصفح اتملت، جرّب صور أقل');
     }
   }, [myListings]);
 
@@ -762,7 +764,9 @@ export default function App() {
     const listing: MyListing = {
       id: `mine-${Date.now()}`,
       type: input.type,
-      activity: input.type === 'shop' ? 'ملابس ومعرض' : 'جراج عربية',
+      activity: input.activity,
+      description: input.description,
+      photos: input.photos,
       title: input.title,
       area: input.areaText,
       city: input.city,
@@ -939,7 +943,7 @@ export default function App() {
     return allListings.filter((l) => {
       if (tab !== 'all' && l.type !== tab) return false;
       if (activity && l.activity !== activity) return false;
-      if (q && !`${l.area} ${l.city}`.includes(q)) return false;
+      if (!matchesQuery(l, q)) return false;
       return true;
     });
   }, [allListings, tab, activity, query]);
@@ -951,23 +955,85 @@ export default function App() {
   const selected = selectedId ? allListings.find((l) => l.id === selectedId) ?? null : null;
   const openListing = (listing: Listing) => setSelectedId(listing.id);
 
+  // Keep the URL and the visible page in sync, so Back, Forward and refresh work.
+  const currentHash = hashFor(
+    offersOpen ? 'offers' :
+    alertsOpen ? 'alerts' :
+    resultsOpen ? 'results' :
+    dashboardOpen ? 'dashboard' :
+    hostOpen ? 'host' :
+    addOpen ? 'add' :
+    messagesOpen ? 'messages' :
+    verificationOpen ? 'verification' :
+    notificationsOpen ? 'notifications' :
+    paymentsOpen ? 'payments' :
+    plansOpen ? 'plans' :
+    adminOpen ? 'admin' :
+    compareOpen ? 'compare' :
+    invoicesOpen ? 'invoices' :
+    profileOpen ? 'profile' :
+    landingOpen ? 'landing' :
+    helpOpen ? 'help' :
+    policiesOpen ? 'policies' :
+    favoritesOpen ? 'favorites' :
+     null,
+    selected ? selected.id : null,
+  );
+  const lastHash = useRef(currentHash);
+
+  useEffect(() => {
+    const apply = () => {
+      const { page, listingId } = parseHash(window.location.hash);
+      setSelectedId(listingId);
+      setOffersOpen(page === 'offers');
+      setAlertsOpen(page === 'alerts');
+      setResultsOpen(page === 'results');
+      setDashboardOpen(page === 'dashboard');
+      setHostOpen(page === 'host');
+      setAddOpen(page === 'add');
+      setMessagesOpen(page === 'messages');
+      setVerificationOpen(page === 'verification');
+      setNotificationsOpen(page === 'notifications');
+      setPaymentsOpen(page === 'payments');
+      setPlansOpen(page === 'plans');
+      setAdminOpen(page === 'admin');
+      setCompareOpen(page === 'compare');
+      setInvoicesOpen(page === 'invoices');
+      setProfileOpen(page === 'profile');
+      setLandingOpen(page === 'landing');
+      setHelpOpen(page === 'help');
+      setPoliciesOpen(page === 'policies');
+      setFavoritesOpen(page === 'favorites');
+    };
+    apply();
+    window.addEventListener('popstate', apply);
+    return () => window.removeEventListener('popstate', apply);
+  }, []);
+
+  useEffect(() => {
+    if (lastHash.current === currentHash) return;
+    lastHash.current = currentHash;
+    if ((window.location.hash || '#/') !== currentHash) window.history.pushState(null, '', currentHash);
+  }, [currentHash]);
+
+
   const favouriteListings = allListings.filter((l) => favourites.includes(l.id));
 
   const resultListings = useMemo(
     () =>
       featuredFirst(
         sortListings(
-          allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: appliedFilters })),
+          allListings.filter((l) => matchesFilters(l, { tab, activity, query, chips: extraChips, filters: appliedFilters })),
           sort,
         ),
       ),
     // featuredFirst reads featuredMap; include it via allListings-adjacent dep below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allListings, tab, query, extraChips, appliedFilters, sort, featuredMap],
+    [allListings, tab, activity, query, extraChips, appliedFilters, sort, featuredMap],
   );
 
   const countFor = (draft: FilterState) =>
-    allListings.filter((l) => matchesFilters(l, { tab, query, chips: extraChips, filters: draft })).length;
+    allListings.filter((l) => matchesFilters(l, { tab, activity, query, chips: extraChips, filters: draft })).length;
 
   const openResults = () => {
     setResultsOpen(true);
@@ -983,6 +1049,7 @@ export default function App() {
   const clearAllSearch = () => {
     setAppliedFilters(EMPTY_FILTERS);
     setExtraChips([]);
+    setActivity(null);
     setTab('all');
   };
 
@@ -1305,6 +1372,13 @@ export default function App() {
           query={query}
           onQueryChange={setQuery}
           tab={tab}
+          activity={activity}
+          maxPrice={appliedFilters.maxPrice}
+          onTypeChange={(nextTab, nextActivity) => {
+            setTab(nextTab);
+            setActivity(nextActivity);
+          }}
+          onMaxPriceChange={(maxPrice) => setAppliedFilters((f) => ({ ...f, maxPrice }))}
           chips={extraChips}
           onChipClick={handleChipClick}
           filters={appliedFilters}
@@ -1497,7 +1571,19 @@ export default function App() {
         <>
 
       <main className="page-body">
-        <SearchBar query={query} onQueryChange={setQuery} onSubmitSearch={openResults} />
+        <SearchBar
+          query={query}
+          onQueryChange={setQuery}
+          onSubmitSearch={openResults}
+          tab={tab}
+          activity={activity}
+          maxPrice={appliedFilters.maxPrice}
+          onTypeChange={(nextTab, nextActivity) => {
+            setTab(nextTab);
+            setActivity(nextActivity);
+          }}
+          onMaxPriceChange={(maxPrice) => setAppliedFilters((f) => ({ ...f, maxPrice }))}
+        />
 
         {!heroDismissed && (
           <section className="home-hero-band">

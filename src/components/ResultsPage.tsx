@@ -4,18 +4,17 @@ import {
   CHIP_DEFS,
   isChipActive,
   type FilterState,
-  type ResultsTab,
   type SortKey,
 } from '../data/searchFilters';
+import SearchSelects, { type SelectProps } from './SearchSelects';
 import ListingCard from './ListingCard';
 import FiltersPanel from './FiltersPanel';
 import MapPanel from './MapPanel';
 import EmptyState from './EmptyState';
 
-interface Props {
+interface Props extends SelectProps {
   query: string;
   onQueryChange: (value: string) => void;
-  tab: ResultsTab;
   chips: string[];
   onChipClick: (key: string) => void;
   filters: FilterState;
@@ -36,7 +35,6 @@ interface Props {
 export default function ResultsPage({
   query,
   onQueryChange,
-  tab,
   chips,
   onChipClick,
   filters,
@@ -52,6 +50,7 @@ export default function ResultsPage({
   onToggleFavourite,
   onOpen,
   onSaveAlert,
+  ...selects
 }: Props) {
   const [panelOpen, setPanelOpen] = useState(false);
   useEffect(() => {
@@ -65,12 +64,6 @@ export default function ResultsPage({
 
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [lastClickedId, setLastClickedId] = useState<string | null>(null);
-
-  const typeText = tab === 'shop' ? 'محلات' : tab === 'garage' ? 'جراجات' : 'محل أو جراج';
-  const budgetText =
-    filters.minPrice || filters.maxPrice
-      ? `${filters.minPrice || '…'} – ${filters.maxPrice || '…'} ج`
-      : 'أي ميزانية';
 
   const handleMarkerClick = (listing: Listing) => {
     if (lastClickedId === listing.id) {
@@ -122,16 +115,7 @@ export default function ResultsPage({
                 aria-label="منطقة البحث"
               />
             </label>
-            <div className="search-divider" aria-hidden="true" />
-            <div className="search-segment">
-              <span className="search-segment-label">النوع والنشاط</span>
-              <span className="search-segment-text">{typeText}</span>
-            </div>
-            <div className="search-divider" aria-hidden="true" />
-            <div className="search-segment">
-              <span className="search-segment-label">الميزانية</span>
-              <span className="search-segment-text">{budgetText}</span>
-            </div>
+            <SearchSelects {...selects} />
           </div>
 
           <button
@@ -156,9 +140,9 @@ export default function ResultsPage({
             <button
               key={chip.key}
               type="button"
-              className={`filter-chip ${isChipActive(chip.key, tab, chips) ? 'is-active' : ''}`}
+              className={`filter-chip ${isChipActive(chip.key, selects.tab, chips) ? 'is-active' : ''}`}
               onClick={() => onChipClick(chip.key)}
-              aria-pressed={isChipActive(chip.key, tab, chips)}
+              aria-pressed={isChipActive(chip.key, selects.tab, chips)}
             >
               {chip.label}
             </button>

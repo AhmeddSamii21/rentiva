@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
-import SceneArt from './SceneArt';
+import ListingArt from './ListingArt';
 import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
 import { translateFeature, useLang } from '../data/i18n';
 
@@ -41,7 +41,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
       onClick={onOpen ? () => onOpen(listing) : undefined}
     >
       <div className="listing-photo">
-        <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
+        <ListingArt listing={listing} index={0} seed={listing.id} />
         {(featured || showOriginalBadge) && (
           <span className="photo-badges">
             {featured && <span className="photo-badge is-amber">{t('featured')}</span>}

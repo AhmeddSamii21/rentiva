@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LISTINGS, firstPayment, formatNumber, type Listing } from '../data/listings';
-import SceneArt from './SceneArt';
+import ListingArt from './ListingArt';
+import { placeName } from '../data/i18n';
 import Rail from './Rail';
 import ListingCard from './ListingCard';
 import BookingCard from './BookingCard';
@@ -138,7 +139,7 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
         ];
     const highlightsEn = isShop
       ? [
-          { icon: 'pin', title: `Prime location in ${listing.city}`, sub: `High street traffic, suitable for ${activityEn}` },
+          { icon: 'pin', title: `Prime location in ${placeName(listing.city)}`, sub: `High street traffic, suitable for ${activityEn}` },
           { icon: 'key', title: 'Ready for immediate handover', sub: `${translateFeature(listing.features[0], 'en')} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Finishing ready to operate'}` },
           {
             icon: 'shield',
@@ -147,7 +148,7 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
           },
         ]
       : [
-          { icon: 'pin', title: `Easy access in ${listing.city}`, sub: `${listing.area} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` },
+          { icon: 'pin', title: `Easy access in ${placeName(listing.city)}`, sub: `${placeName(listing.area)} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` },
           { icon: 'door', title: 'Secure protected door', sub: `${translateFeature(listing.features[0], 'en')} · Suitable for a car or storage` },
           {
             icon: 'shield',
@@ -270,6 +271,8 @@ export default function DetailPage({
   const quality = Math.round(listing.score * 10);
   const kind = listing.type === 'shop' ? 'shop' : 'garage';
   const typeLabel = listing.type === 'shop' ? 'محل' : 'جراج';
+  const area = en ? placeName(listing.area) : listing.area;
+  const city = en ? placeName(listing.city) : listing.city;
   const similar = (allListings ?? LISTINGS).filter((l) => l.type === listing.type && l.id !== listing.id);
 
   useEffect(() => {
@@ -310,10 +313,10 @@ export default function DetailPage({
   };
 
   const descriptionShort = en
-    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${listing.area}, ${listing.city} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
+    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${area}, ${city} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
     : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.area} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
   const descriptionLong = en
-    ? `Located in ${listing.area}, ${listing.city}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
+    ? `Located in ${area}, ${city}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
     : `يقع المكان في قلب ${listing.city} بمنطقة ${listing.area}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
 
   const shareIcon = (
@@ -370,7 +373,7 @@ export default function DetailPage({
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                 <path d="M8 3v18M16 3v18M3 8h5M16 8h5M3 16h5M16 16h5" />
               </svg>
-              <span>{inCompare ? 'في المقارنة' : 'قارن'}</span>
+              <span>{inCompare ? (en ? 'In compare' : 'في المقارنة') : t('compare')}</span>
             </button>
             <button type="button" className="detail-text-action" onClick={() => setReportOpen(true)}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -384,11 +387,11 @@ export default function DetailPage({
         {/* Desktop gallery mosaic */}
         <div className="gallery-mosaic">
           <div className="gallery-tile gallery-tile-main">
-            <SceneArt kind={kind} seed={`${listing.id}-1`} />
+            <ListingArt listing={listing} index={0} seed={`${listing.id}-1`} />
           </div>
           {[2, 3, 4, 5].map((n) => (
             <div key={n} className={`gallery-tile gallery-tile-${n}`}>
-              <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+              <ListingArt listing={listing} index={n - 1} seed={`${listing.id}-${n}`} />
               {n === 5 && (
                 <button type="button" className="gallery-show-all" onClick={() => setShowAll((s) => !s)}>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -408,7 +411,7 @@ export default function DetailPage({
           <div className="gallery-all-strip">
             {[1, 2, 3, 4, 5].map((n) => (
               <div key={n} className="gallery-all-tile">
-                <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+                <ListingArt listing={listing} index={n - 1} seed={`${listing.id}-${n}`} />
               </div>
             ))}
           </div>
@@ -419,7 +422,7 @@ export default function DetailPage({
           <div className="gallery-mobile-track">
             {[1, 2, 3, 4, 5].map((n) => (
               <div key={n} className="gallery-mobile-slide">
-                <SceneArt kind={kind} seed={`${listing.id}-${n}`} />
+                <ListingArt listing={listing} index={n - 1} seed={`${listing.id}-${n}`} />
               </div>
             ))}
           </div>
@@ -447,10 +450,10 @@ export default function DetailPage({
           <div className="detail-content">
             <section className="detail-section detail-first-section">
               <h2 className="detail-h2">
-                {typeLabel} في {listing.area}، {listing.city}
+                {en ? `${kind === 'shop' ? 'Shop' : 'Garage'} in ${area}, ${city}` : `${typeLabel} في ${listing.area}، ${listing.city}`}
               </h2>
               <p className="detail-meta">
-                {formatNumber(listing.sizeM2)} م² · {d.frontageOrDoor} · {d.finishing}
+                {formatNumber(listing.sizeM2)} {en ? 'm²' : 'م²'} · {d.frontageOrDoor} · {d.finishing}
               </p>
               <p className="detail-rating">
                 <span className="rating-star">★ {listing.score.toFixed(1)}/10</span>
@@ -461,7 +464,7 @@ export default function DetailPage({
                     <span aria-hidden="true">·</span>
                     <span>{t('verifiedVisit')}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{en ? 'Last visit' : 'آخر زيارة'}: {listing.verifiedAt}</span>
+                    <span>{en ? 'Last visit' : 'آخر زيارة'}: {en ? listing.verifiedAt.replace('يناير', 'January').replace('فبراير', 'February').replace('مارس', 'March').replace('أبريل', 'April') : listing.verifiedAt}</span>
                   </>
                 )}
               </p>
@@ -482,8 +485,8 @@ export default function DetailPage({
             </section>
 
             <section className="detail-section">
-              <p className="detail-description">{descriptionShort}</p>
-              {expanded && <p className="detail-description">{descriptionLong}</p>}
+              <p className="detail-description">{listing.description || descriptionShort}</p>
+              {expanded && !listing.description && <p className="detail-description">{descriptionLong}</p>}
               <button type="button" className="detail-more-btn" onClick={() => setExpanded((e) => !e)}>
                 {expanded ? t('showLess') : t('showMore')}
               </button>
@@ -596,7 +599,7 @@ export default function DetailPage({
         </div>
 
         <div className="similar-wrap">
-          <Rail title="أماكن مشابهة">
+          <Rail title={en ? 'Similar places' : 'أماكن مشابهة'}>
             {similar.map((l) => (
               <ListingCard
                 key={l.id}

@@ -1,4 +1,8 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { formatNumber, type Listing } from '../data/listings';
+import { hashOf } from '../data/searchFilters';
 
 interface Props {
   listings: Listing[];
@@ -7,60 +11,81 @@ interface Props {
   onMarkerHover: (id: string | null) => void;
 }
 
+/** Approximate area centres: listings have no real address yet. */
+const CENTRES: Record<string, [number, number]> = {
+  '6 أكتوبر': [29.9726, 30.9443],
+  'الشيخ زايد': [30.0392, 30.9855],
+  'التجمع الخامس': [30.0074, 31.4913],
+  'مدينة نصر': [30.0561, 31.33],
+};
+
+function positionOf(listing: Listing): [number, number] {
+  const [lat, lng] = CENTRES[listing.city] ?? CENTRES['6 أكتوبر'];
+  const seed = hashOf(listing.id);
+  return [lat + ((seed % 17) - 8) * 0.0018, lng + (((seed * 7) % 19) - 9) * 0.0018];
+}
+
 export default function MapPanel({ listings, highlightedId, onMarkerClick, onMarkerHover }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef(new Map<string, L.Marker>());
+  const handlers = useRef({ onMarkerClick, onMarkerHover });
+  useEffect(() => {
+    handlers.current = { onMarkerClick, onMarkerHover };
+  });
+
+  useEffect(() => {
+    if (!boxRef.current) return;
+    const map = L.map(boxRef.current).setView(CENTRES['6 أكتوبر'], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    // The panel can be hidden or resized (mobile sheet vs. desktop split).
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(boxRef.current);
+    mapRef.current = map;
+    return () => {
+      observer.disconnect();
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  const ids = listings.map((l) => l.id).join(',');
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const markers = markersRef.current;
+    for (const listing of listings) {
+      const marker = L.marker(positionOf(listing), {
+        icon: L.divIcon({ className: 'map-pin', html: `<span>${formatNumber(listing.monthlyRent)} ج</span>`, iconSize: [0, 0] }),
+        title: listing.title,
+      }).addTo(map);
+      marker.on('click', () => handlers.current.onMarkerClick(listing));
+      marker.on('mouseover', () => handlers.current.onMarkerHover(listing.id));
+      marker.on('mouseout', () => handlers.current.onMarkerHover(null));
+      markers.set(listing.id, marker);
+    }
+    if (listings.length > 0) map.fitBounds(L.latLngBounds(listings.map(positionOf)), { padding: [40, 40], maxZoom: 14 });
+    return () => {
+      markers.forEach((marker) => marker.remove());
+      markers.clear();
+    };
+    // Rebuild only when the set of results changes.
+  }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    markersRef.current.forEach((marker, id) => {
+      marker.getElement()?.classList.toggle('is-highlighted', id === highlightedId);
+      marker.setZIndexOffset(id === highlightedId ? 1000 : 0);
+    });
+  }, [highlightedId, ids]);
+
   return (
     <div className="map-panel">
-      <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" className="map-svg" aria-hidden="true" focusable="false">
-        <rect width="800" height="600" className="map-bg" />
-        {/* blocks */}
-        <rect x="40" y="36" width="150" height="110" rx="10" className="map-block" />
-        <rect x="230" y="30" width="170" height="120" rx="10" className="map-block-alt" />
-        <rect x="440" y="40" width="150" height="100" rx="10" className="map-block" />
-        <rect x="630" y="30" width="140" height="120" rx="10" className="map-block-alt" />
-        <rect x="50" y="190" width="160" height="120" rx="10" className="map-block-alt" />
-        <rect x="255" y="195" width="150" height="105" rx="10" className="map-block" />
-        <rect x="610" y="195" width="160" height="115" rx="10" className="map-block" />
-        <rect x="45" y="355" width="155" height="110" rx="10" className="map-block" />
-        <rect x="245" y="345" width="165" height="120" rx="10" className="map-block-alt" />
-        <rect x="455" y="350" width="150" height="110" rx="10" className="map-block" />
-        <rect x="650" y="355" width="130" height="105" rx="10" className="map-block-alt" />
-        <rect x="60" y="505" width="180" height="70" rx="10" className="map-block-alt" />
-        <rect x="330" y="500" width="170" height="75" rx="10" className="map-block" />
-        <rect x="590" y="505" width="170" height="70" rx="10" className="map-block" />
-        {/* park */}
-        <ellipse cx="520" cy="170" rx="62" ry="34" className="map-park" />
-        <ellipse cx="150" cy="485" rx="54" ry="26" className="map-park" />
-        {/* streets */}
-        <path d="M0 168 H800" className="map-street" />
-        <path d="M0 330 H800" className="map-street" />
-        <path d="M0 488 H800" className="map-street" />
-        <path d="M212 0 V600" className="map-street" />
-        <path d="M420 0 V600" className="map-street-main" />
-        <path d="M610 0 V600" className="map-street" />
-        <path d="M0 250 C 220 290, 420 210, 800 255" className="map-street-thin" />
-        <path d="M120 0 C 180 220, 90 420, 170 600" className="map-street-thin" />
-      </svg>
-
-      <div className="map-label map-label-a">6 أكتوبر</div>
-      <div className="map-label map-label-b">الشيخ زايد</div>
-      <div className="map-label map-label-c">التجمع الخامس</div>
-
-      <div className="map-markers">
-        {listings.map((listing) => (
-          <button
-            key={listing.id}
-            type="button"
-            className={`map-marker ${highlightedId === listing.id ? 'is-highlighted' : ''}`}
-            style={{ insetInlineStart: `${listing.coords.x}%`, top: `${listing.coords.y}%` }}
-            onClick={() => onMarkerClick(listing)}
-            onMouseEnter={() => onMarkerHover(listing.id)}
-            onMouseLeave={() => onMarkerHover(null)}
-            aria-label={`${listing.title} — ${formatNumber(listing.monthlyRent)} ج`}
-          >
-            {formatNumber(listing.monthlyRent)} ج
-          </button>
-        ))}
-      </div>
+      <div ref={boxRef} className="map-canvas" dir="ltr" />
+      <p className="map-note">المواقع تقريبية على مستوى المنطقة</p>
     </div>
   );
 }

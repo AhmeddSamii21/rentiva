@@ -194,3 +194,22 @@ export function formatMoney(value: number, lang: Lang): string {
   const formatted = value.toLocaleString('en-US');
   return lang === 'en' ? `EGP ${formatted}` : `${formatted} ج`;
 }
+
+const PLACE_EN: Record<string, string> = {
+  '6 أكتوبر': '6th of October',
+  'الشيخ زايد': 'Sheikh Zayed',
+  'التجمع الخامس': 'Fifth Settlement',
+  'مدينة نصر': 'Nasr City',
+  'الحي الأول': 'First District',
+  'الحي الثاني': 'Second District',
+  'الحي الثالث': 'Third District',
+  'الحي السادس': 'Sixth District',
+  'الحي الثامن': 'Eighth District',
+  'الحي التاسع': 'Ninth District',
+  'المنطقة الصناعية': 'Industrial Zone',
+  'البستان': 'Al-Bustan',
+};
+
+export function placeName(name: string): string {
+  return PLACE_EN[name] ?? name;
+}

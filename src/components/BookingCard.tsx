@@ -205,19 +205,19 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
       <div className="booking-breakdown">
         <div className="booking-line">
           <span>{t('monthlyRent')}</span>
-          <span>{formatNumber(listing.monthlyRent)} ج</span>
+          <span>{en ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</span>
         </div>
         <div className="booking-line">
           <span>{t('deposit')} ({listing.depositMonths} × {en ? 'months' : 'شهر'})</span>
-          <span>{formatNumber(deposit)} ج</span>
+          <span>{en ? `EGP ${formatNumber(deposit)}` : `${formatNumber(deposit)} ج`}</span>
         </div>
         <div className="booking-line">
           <span>{t('commission')}</span>
-          <span>{formatNumber(listing.commission)} ج</span>
+          <span>{en ? `EGP ${formatNumber(listing.commission)}` : `${formatNumber(listing.commission)} ج`}</span>
         </div>
         <div className="booking-total">
           <span>{t('firstPayment')}</span>
-          <span>{formatNumber(total)} ج</span>
+          <span>{en ? `EGP ${formatNumber(total)}` : `${formatNumber(total)} ج`}</span>
         </div>
       </div>
     </aside>

@@ -16,6 +16,8 @@ export interface Listing {
   activity: string;
   title: string;
   titleEn?: string;
+  description?: string;
+  photos?: string[];
   area: string;
   city: string;
   sizeM2: number;
