@@ -1,3 +1,5 @@
+import { useLang } from '../data/i18n';
+
 export type MobileNavKey = 'explore' | 'favorites' | 'messages' | 'alerts' | 'offers' | 'account';
 
 interface Props {
@@ -11,10 +13,11 @@ interface Props {
 }
 
 export default function MobileNav({ active, onExplore, onFavorites, onMessages, onAlerts, onOffers, onAccount }: Props) {
+  const { t } = useLang();
   const items: { key: MobileNavKey; label: string; onClick: () => void; icon: React.ReactNode }[] = [
     {
       key: 'explore',
-      label: 'استكشف',
+      label: t('navExplore'),
       onClick: onExplore,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -25,7 +28,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
     },
     {
       key: 'favorites',
-      label: 'المفضلة',
+      label: t('favorites'),
       onClick: onFavorites,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -35,7 +38,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
     },
     {
       key: 'messages',
-      label: 'رسايلي',
+      label: t('myMessages'),
       onClick: onMessages,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -45,7 +48,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
     },
     {
       key: 'alerts',
-      label: 'تنبيهاتي',
+      label: t('myAlerts'),
       onClick: onAlerts,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -55,7 +58,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
     },
     {
       key: 'offers',
-      label: 'عروضي',
+      label: t('myOffers'),
       onClick: onOffers,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -65,7 +68,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
     },
     {
       key: 'account',
-      label: 'الحساب',
+      label: t('navAccount'),
       onClick: onAccount,
       icon: (
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

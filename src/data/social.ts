@@ -95,7 +95,29 @@ const REVIEW_TEXTS = [
   'المساحة مريحة والسعر مناسب للمنطقة.',
 ];
 
-export function seedReviews(listingId: string): Review[] {
+export function seedReviews(listingId: string, lang: 'ar' | 'en' = 'ar'): Review[] {
+  if (lang === 'en') {
+    const namesEn = ['Ahmed M.', 'Sarah A.', 'Mahmoud K.', 'Nourhan S.', 'Karim T.', 'Heba R.'];
+    const textsEn = [
+      'Exactly as in the photos, and very professional dealing.',
+      'Excellent location with strong street traffic — perfect for my business.',
+      'Ready finishing and everything works. Recommended.',
+      'The viewing was quick and the owner very cooperative.',
+      'Comfortable space and a fair price for the area.',
+    ];
+    const monthsEn = ['November 2026', 'October 2026', 'December 2026'];
+    let nEn = 0;
+    for (let i = 0; i < listingId.length; i += 1) nEn += listingId.charCodeAt(i) * (i + 2);
+    const countEn = 2 + (nEn % 2);
+    return Array.from({ length: countEn }, (_, i) => ({
+      id: `seed-${listingId}-${i}`,
+      listingId,
+      name: namesEn[(nEn + i * 2) % namesEn.length],
+      stars: 4 + ((nEn + i) % 2),
+      text: textsEn[(nEn + i * 3) % textsEn.length],
+      dateLabel: monthsEn[(nEn + i) % 3],
+    }));
+  }
   let n = 0;
   for (let i = 0; i < listingId.length; i += 1) n += listingId.charCodeAt(i) * (i + 2);
   const count = 2 + (n % 2);

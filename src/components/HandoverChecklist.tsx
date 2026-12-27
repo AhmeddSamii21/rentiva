@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLang } from '../data/i18n';
 
 const ITEMS = [
   'قراءة عداد الكهرباء',
@@ -11,6 +12,9 @@ const ITEMS = [
 ];
 
 export default function HandoverChecklist({ listingId }: { listingId: string }) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
+  const labels = en ? ['Read the electricity meter', 'Read the water meter', 'Condition of walls and floors', 'Keys (count)', 'Photos of the place condition', 'Shutters/door working', 'Bathroom and plumbing'] : ITEMS;
   const storageKey = `rentiva-checklist-${listingId}`;
   const [checked, setChecked] = useState<string[]>(() => {
     try {
@@ -45,9 +49,9 @@ export default function HandoverChecklist({ listingId }: { listingId: string }) 
   return (
     <section className="detail-section">
       <div className="checklist-head">
-        <h2 className="detail-h2 checklist-heading">قائمة الاستلام</h2>
+        <h2 className="detail-h2 checklist-heading">{t('handoverList')}</h2>
         <button type="button" className="checklist-reset" onClick={reset}>
-          إعادة تعيين
+          {en ? 'Reset' : 'إعادة تعيين'}
         </button>
       </div>
 
@@ -56,12 +60,12 @@ export default function HandoverChecklist({ listingId }: { listingId: string }) 
           <div className="checklist-progress-fill" style={{ width: `${pct}%` }} />
         </div>
         <span className="checklist-progress-label">
-          {done} من {ITEMS.length}
+          {en ? `${done} of ${ITEMS.length}` : `${done} من ${ITEMS.length}`}
         </span>
       </div>
 
       <div className="checklist-items">
-        {ITEMS.map((item) => {
+        {ITEMS.map((item, itemIndex) => {
           const isChecked = checked.includes(item);
           return (
             <label key={item} className={`checklist-item ${isChecked ? 'is-checked' : ''}`}>
@@ -71,7 +75,7 @@ export default function HandoverChecklist({ listingId }: { listingId: string }) 
                 checked={isChecked}
                 onChange={() => toggle(item)}
               />
-              <span>{item}</span>
+              <span>{labels[itemIndex]}</span>
             </label>
           );
         })}

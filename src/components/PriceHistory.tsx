@@ -1,9 +1,14 @@
 import { formatNumber, type Listing } from '../data/listings';
+import { useLang } from '../data/i18n';
 
 const MONTHS = ['يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const MONTHS_EN = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FACTORS = [0.86, 0.9, 0.93, 0.96, 0.98, 1];
 
 export default function PriceHistory({ listing }: { listing: Listing }) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
+  const months = en ? MONTHS_EN : MONTHS;
   let n = 0;
   for (let i = 0; i < listing.id.length; i += 1) n += listing.id.charCodeAt(i) * (i + 2);
   const points = FACTORS.map((factor, i) => {
@@ -33,12 +38,12 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
   return (
     <section className="detail-section">
       <div className="price-history-head">
-        <h2 className="detail-h2 price-history-heading">تاريخ السعر</h2>
+        <h2 className="detail-h2 price-history-heading">{t('priceHistory')}</h2>
         <span className={`price-history-change ${changeClass}`}>
-          آخر تغيير: {changeText}
+          {en ? 'Latest change' : 'آخر تغيير'}: {changeText}
         </span>
       </div>
-      <p className="price-history-note">سجل تجريبي لحركة السعر في آخر 6 شهور — للتوضيح فقط.</p>
+      <p className="price-history-note">{en ? 'Demo record of rent movement over the last 6 months — for illustration only.' : 'سجل تجريبي لحركة السعر في آخر 6 شهور — للتوضيح فقط.'}</p>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="price-history-chart" role="img" aria-label="رسم بياني لتاريخ الإيجار التجريبي">
         <polyline points={`${PAD},${H - 34} ${W - PAD},${H - 34}`} className="price-history-axis" />
@@ -50,7 +55,7 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
               {formatNumber(c.value)}
             </text>
             <text x={c.x} y={H - 12} textAnchor="middle" className="price-history-month">
-              {MONTHS[i]}
+              {months[i]}
             </text>
           </g>
         ))}

@@ -1,0 +1,26 @@
+{
+  "name": "Rentiva رينتيفا",
+  "short_name": "رينتيفا",
+  "description": "Rentiva — محلات وجراجات للإيجار في مصر | Shops and garages for rent in Egypt",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#075E63",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

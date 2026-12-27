@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { formatNumber, LISTINGS, type DemoUser, type Listing, type MyListing } from '../data/listings';
 import SceneArt from './SceneArt';
 import EmptyState from './EmptyState';
+import OwnerAnalytics from './OwnerAnalytics';
+import type { PaymentRecord } from '../data/money';
 
 interface ViewingRequest {
   id: string;
@@ -84,6 +86,7 @@ interface Props {
   rentalListing: Listing;
   verified: boolean;
   onChat: (listingId: string, listingTitle: string, counterpartName: string) => void;
+  platformPayments: PaymentRecord[];
   featuredMap: Record<string, string>;
   onBoost: (listing: MyListing) => void;
   onNotifyViewing: (request: ViewingRequest) => void;
@@ -98,6 +101,7 @@ export default function OwnerDashboard({
   rentalListing,
   verified,
   onChat,
+  platformPayments,
   featuredMap,
   onBoost,
   onNotifyViewing,
@@ -293,6 +297,13 @@ export default function OwnerDashboard({
             <span className="dashboard-stat-sub">عروض سعر من مستأجرين</span>
           </div>
         </div>
+
+        <OwnerAnalytics
+          myListings={myListings}
+          payments={platformPayments}
+          incomingCount={incomingOffers.length}
+          incomingAccepted={incomingOffers.filter((o) => o.status === 'accepted').length}
+        />
 
         <section className="dashboard-section">
           <div className="dashboard-section-head">

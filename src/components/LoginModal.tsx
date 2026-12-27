@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { DemoUser } from '../data/listings';
+import { useLang } from '../data/i18n';
 
 interface Props {
   open: boolean;
@@ -27,6 +28,7 @@ function AppleIcon() {
 }
 
 export default function LoginModal({ open, onClose, onLogin }: Props) {
+  const { t } = useLang();
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
 
@@ -78,11 +80,11 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
         </button>
 
         <div className="login-logo">Rentiva</div>
-        <h2 className="login-title">تسجيل الدخول أو إنشاء حساب</h2>
+        <h2 className="login-title">{t('loginTitle')}</h2>
 
         <form onSubmit={submitContinue} noValidate>
           <label className="login-field">
-            <span className="login-field-label">رقم الموبايل أو الإيميل</span>
+            <span className="login-field-label">{t('loginField')}</span>
             <input
               type="text"
               className="login-input"
@@ -94,7 +96,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
           </label>
           {error && <p className="login-error">{error}</p>}
           <button type="submit" className="login-continue-btn">
-            متابعة
+            {t('continueBtn')}
           </button>
         </form>
 

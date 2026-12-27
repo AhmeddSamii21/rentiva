@@ -1,10 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
+import { useLang } from '../data/i18n';
 
 const TIME_SLOTS = ['10:00', '12:00', '14:00', '16:00', '18:00'];
 const BOOKINGS_KEY = 'rentiva-bookings';
 const SLOTS_KEY = 'rentiva-booked-slots';
 const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface BookingRecord {
   listingId: string;
@@ -49,6 +51,8 @@ function loadBookedSlots(): BookedSlot[] {
 }
 
 export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [error, setError] = useState('');
@@ -67,7 +71,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
       d.setDate(today.getDate() + i);
       const iso = toIso(d);
       const unavailable = (seed + i * 3 + d.getDate()) % 4 === 0;
-      return { iso, dayNum: d.getDate(), weekday: WEEKDAYS[d.getDay()], unavailable };
+      return { iso, dayNum: d.getDate(), weekday: (lang === 'en' ? WEEKDAYS_EN : WEEKDAYS)[d.getDay()], unavailable };
     });
   }, [seed]);
 
@@ -80,11 +84,11 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!date) {
-      setError('اختر يوم المعاينة من التقويم الأول');
+      setError(t('pickDayFirst'));
       return;
     }
     if (!time) {
-      setError('اختر ميعاد المعاينة الأول');
+      setError(t('pickTimeFirst'));
       return;
     }
     setError('');
@@ -107,7 +111,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
       /* التخزين المحلي غير متاح */
     }
     setBooking(record);
-    onBooked('اتحجزت معاينتك');
+    onBooked(t('bookedMsg'));
   };
 
   const cancel = () => {
@@ -120,8 +124,8 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
   return (
     <aside className="booking-card" id="booking-card">
       <p className="booking-price">
-        <strong>{formatNumber(listing.monthlyRent)} ج</strong>
-        <span className="booking-price-period"> / شهر</span>
+        <strong>{en ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</strong>
+        <span className="booking-price-period"> {t('perMonth')}</span>
       </p>
 
       {booking ? (
@@ -131,17 +135,17 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
               <path d="M4 12.5l5 5L20 6.5" />
             </svg>
           </span>
-          <p className="booking-success-title">اتحجزت معاينتك</p>
+          <p className="booking-success-title">{t('bookedMsg')}</p>
           <p className="booking-success-sub">
-            يوم المعاينة: {booking.date} · الميعاد: {booking.time}
+            {en ? `Viewing day: ${booking.date}` : `يوم المعاينة: ${booking.date}`} · الميعاد: {booking.time}
           </p>
           <button type="button" className="booking-cancel" onClick={cancel}>
-            إلغاء الحجز
+            {t('cancelBooking')}
           </button>
         </div>
       ) : (
         <form onSubmit={submit} noValidate>
-          <p className="booking-cell-label booking-calendar-label">يوم المعاينة — الأيام المتاحة في أسبوعين</p>
+          <p className="booking-cell-label booking-calendar-label">{en ? 'Viewing day — available days in the next two weeks' : 'يوم المعاينة — الأيام المتاحة في أسبوعين'}</p>
           <div className="booking-calendar" role="group" aria-label="أيام المعاينة المتاحة">
             {days.map((day) => (
               <button
@@ -164,7 +168,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
 
           {date && (
             <>
-              <p className="booking-cell-label booking-calendar-label">ميعاد المعاينة</p>
+              <p className="booking-cell-label booking-calendar-label">{t('viewingTime')}</p>
               <div className="booking-slots" role="group" aria-label="مواعيد المعاينة">
                 {TIME_SLOTS.map((slot, index) => {
                   const unavailable = slotUnavailable(date, slot, index);
@@ -187,32 +191,32 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
 
           {error && <p className="booking-error">{error}</p>}
           <button type="submit" className="booking-btn">
-            احجز معاينة
+            {t('bookViewing')}
           </button>
         </form>
       )}
 
       {onMakeOffer && (
         <button type="button" className="offer-btn" onClick={onMakeOffer}>
-          قدّم عرض سعر
+          {t('makeOffer')}
         </button>
       )}
 
       <div className="booking-breakdown">
         <div className="booking-line">
-          <span>الإيجار الشهري</span>
+          <span>{t('monthlyRent')}</span>
           <span>{formatNumber(listing.monthlyRent)} ج</span>
         </div>
         <div className="booking-line">
-          <span>التأمين ({listing.depositMonths} × شهر)</span>
+          <span>{t('deposit')} ({listing.depositMonths} × {en ? 'months' : 'شهر'})</span>
           <span>{formatNumber(deposit)} ج</span>
         </div>
         <div className="booking-line">
-          <span>العمولة</span>
+          <span>{t('commission')}</span>
           <span>{formatNumber(listing.commission)} ج</span>
         </div>
         <div className="booking-total">
-          <span>أول دفعة</span>
+          <span>{t('firstPayment')}</span>
           <span>{formatNumber(total)} ج</span>
         </div>
       </div>

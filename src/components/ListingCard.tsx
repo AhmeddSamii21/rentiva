@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
 import SceneArt from './SceneArt';
 import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
+import { translateFeature, useLang } from '../data/i18n';
 
 interface Props {
   listing: Listing;
@@ -23,6 +24,7 @@ function isFeaturedListing(id: string): boolean {
 }
 
 export default function ListingCard({ listing, favourite, onToggleFavourite, onOpen }: Props) {
+  const { t, lang } = useLang();
   const quality = Math.round(listing.score * 10);
   const featured = isFeaturedListing(listing.id);
   const showOriginalBadge = listing.badge && !(featured && listing.badge === 'مميز');
@@ -42,9 +44,9 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
         <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
         {(featured || showOriginalBadge) && (
           <span className="photo-badges">
-            {featured && <span className="photo-badge is-amber">مميز</span>}
+            {featured && <span className="photo-badge is-amber">{t('featured')}</span>}
             {showOriginalBadge && (
-              <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{listing.badge}</span>
+              <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{lang === 'en' ? (listing.badge === 'مميز' ? t('featured') : listing.badge === 'جديد' ? t('newBadge') : listing.badge === 'موثّق بزيارة' ? t('verifiedVisit') : listing.badge) : listing.badge}</span>
             )}
           </span>
         )}
@@ -78,7 +80,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
           aria-pressed={inCompare}
           aria-label={inCompare ? 'إزالة من المقارنة' : 'إضافة للمقارنة'}
         >
-          {inCompare ? 'في المقارنة' : 'قارن'}
+          {inCompare ? (lang === 'en' ? 'In compare' : 'في المقارنة') : t('compare')}
         </button>
         <div className="carousel-dots" aria-hidden="true">
           <span className="dot" />
@@ -88,16 +90,16 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
       </div>
       <div className="listing-meta">
         <div className="listing-title-row">
-          <h3 className="listing-title">{listing.title}</h3>
+          <h3 className="listing-title">{lang === 'en' && listing.titleEn ? listing.titleEn : listing.title}</h3>
           <span className="listing-score">★ {listing.score.toFixed(1)}/10</span>
         </div>
         <p className="listing-sub">
-          {formatNumber(listing.sizeM2)} م² · {listing.features[0]} · درجة المكان {quality}
+          {formatNumber(listing.sizeM2)} {lang === 'en' ? 'm²' : 'م²'} · {translateFeature(listing.features[0], lang)} · {t('qualityScore')} {quality}
         </p>
         <p className="listing-price">
-          <strong>{formatNumber(listing.monthlyRent)} ج</strong>
-          <span className="price-period"> / شهر</span>
-          <span className="first-payment"> · أول دفعة {formatNumber(firstPayment(listing))} ج</span>
+          <strong>{lang === 'en' ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</strong>
+          <span className="price-period"> {t('perMonth')}</span>
+          <span className="first-payment"> · {t('firstPayment')} {lang === 'en' ? `EGP ${formatNumber(firstPayment(listing))}` : `${formatNumber(firstPayment(listing))} ج`}</span>
         </p>
       </div>
     </article>

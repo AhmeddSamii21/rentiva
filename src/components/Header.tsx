@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import SceneArt from './SceneArt';
 import type { DemoUser } from '../data/listings';
+import { useLang, type Lang } from '../data/i18n';
 
 export type TabKey = 'all' | 'shop' | 'garage';
 
@@ -62,6 +63,11 @@ interface Props {
   onOpenCompare: () => void;
   onOpenInvoices: () => void;
   onOpenProfile: () => void;
+  lang: Lang;
+  onSetLang: (lang: Lang) => void;
+  canInstall: boolean;
+  onInstallApp: () => void;
+  onOpenLanding: () => void;
   onLoginClick: () => void;
   onLogout: () => void;
   onDemoAction: (message: string) => void;
@@ -92,6 +98,11 @@ export default function Header({
   onOpenCompare,
   onOpenInvoices,
   onOpenProfile,
+  lang,
+  onSetLang,
+  canInstall,
+  onInstallApp,
+  onOpenLanding,
   onLoginClick,
   onLogout,
   onDemoAction,
@@ -99,6 +110,8 @@ export default function Header({
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLDivElement>(null);
+  const { t } = useLang();
+  const tabLabel = (key: TabKey) => (key === 'all' ? t('tabAll') : key === 'shop' ? t('tabShops') : t('tabGarages'));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -141,20 +154,20 @@ export default function Header({
               aria-pressed={tab === t.key}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span>{tabLabel(t.key)}</span>
             </button>
           ))}
         </nav>
 
         <div className="header-actions">
           <button type="button" className="list-place-btn" onClick={onOpenHost}>
-            اعرض مكانك
+            {t('listYourPlace')}
           </button>
           <button
             type="button"
             className="icon-btn bell-btn"
             onClick={onOpenNotifications}
-            aria-label="الإشعارات"
+            aria-label={t('notifications')}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16ZM10 21a2.2 2.2 0 0 0 4 0" />
@@ -165,8 +178,8 @@ export default function Header({
             type="button"
             className="icon-btn"
             onClick={onToggleDark}
-            aria-label={dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الليلي'}
-            title={dark ? 'الوضع الفاتح' : 'الوضع الليلي'}
+            aria-label={dark ? t('darkOff') : t('darkOn')}
+            title={dark ? t('darkOff') : t('darkOn')}
           >
             {dark ? (
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -183,14 +196,14 @@ export default function Header({
             type="button"
             className={`icon-btn profile-btn ${user ? 'is-logged' : ''}`}
             onClick={() => (user ? setMenuOpen((o) => !o) : onProfileClick())}
-            aria-label="الحساب الشخصي"
+            aria-label={t('profile')}
             aria-expanded={user ? menuOpen : undefined}
           >
             {user ? (
               <span className="profile-initial">
                 {user.name.charAt(0)}
                 {verified && (
-                  <span className="verified-badge" aria-label="حساب موثّق">
+                  <span className="verified-badge" aria-label={lang === 'en' ? 'Verified account' : 'حساب موثّق'}>
                     <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                       <path d="M4 12.5l5 5L20 6.5" />
                     </svg>
@@ -209,7 +222,7 @@ export default function Header({
             <button
               type="button"
               className="icon-btn menu-btn"
-              aria-label="القائمة"
+              aria-label={t('menu')}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               onClick={() => setMenuOpen((o) => !o)}
@@ -224,14 +237,28 @@ export default function Header({
                 <button
                   type="button"
                   className="menu-row"
-                  role="menuitem"
-                  onClick={act('اللغة: العربية (مصر) · العملة: الجنيه المصري')}
+                  role="menuitemradio"
+                  aria-checked={lang === 'ar'}
+                  onClick={() => onSetLang('ar')}
                 >
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />
                     <path d="M3 12h18M12 3c2.7 2.5 4 5.6 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.6-4-9s1.3-6.5 4-9Z" />
                   </svg>
-                  <span>اللغة والعملة</span>
+                  <span>العربية (مصر)</span>
+                  {lang === 'ar' && <span className="menu-lang-check" aria-hidden="true">✓</span>}
+                </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitemradio"
+                  aria-checked={lang === 'en'}
+                  onClick={() => onSetLang('en')}
+                >
+                  <span className="menu-lang-globe-spacer" aria-hidden="true" />
+                  <span>English</span>
+                  {lang === 'en' && <span className="menu-lang-check" aria-hidden="true">✓</span>}
                 </button>
 
                 <button
@@ -247,7 +274,7 @@ export default function Header({
                     <circle cx="12" cy="12" r="9" />
                     <path d="M9.5 9.3c.3-1.4 1.3-2.3 2.6-2.3 1.4 0 2.5 1 2.5 2.3 0 1.7-2.4 2-2.4 3.5M12 17.2h.01" />
                   </svg>
-                  <span>مركز المساعدة</span>
+                  <span>{t('helpCenter')}</span>
                 </button>
 
                 <div className="menu-divider" aria-hidden="true" />
@@ -262,8 +289,8 @@ export default function Header({
                   }}
                 >
                   <span className="menu-row-text">
-                    <span className="menu-row-title">اعرض مكانك</span>
-                    <small>سهل تبدأ وتكسب من مكانك</small>
+                    <span className="menu-row-title">{t('listYourPlace')}</span>
+                    <small>{lang === 'en' ? 'Easy to start and earn from your place' : 'سهل تبدأ وتكسب من مكانك'}</small>
                   </span>
                   <span className="menu-store-art" aria-hidden="true">
                     <SceneArt kind="shop" seed="menu-store" />
@@ -271,7 +298,7 @@ export default function Header({
                 </button>
 
                 <button type="button" className="menu-row" role="menuitem" onClick={act('اتنسخ رابط دعوة مالك مكان')}>
-                  <span>ادعُ مالك</span>
+                  <span>{t('inviteOwner')}</span>
                 </button>
 
                 <button
@@ -283,7 +310,7 @@ export default function Header({
                     onOpenAlerts();
                   }}
                 >
-                  <span>تنبيهاتي</span>
+                  <span>{t('myAlerts')}</span>
                 </button>
 
                 <button
@@ -295,7 +322,7 @@ export default function Header({
                     onOpenFavorites();
                   }}
                 >
-                  <span>المفضلة</span>
+                  <span>{t('favorites')}</span>
                 </button>
 
                 <button
@@ -307,7 +334,7 @@ export default function Header({
                     onOpenOffers();
                   }}
                 >
-                  <span>عروضي</span>
+                  <span>{t('myOffers')}</span>
                 </button>
 
                 <button
@@ -319,7 +346,7 @@ export default function Header({
                     onOpenMessages();
                   }}
                 >
-                  <span>رسايلي</span>
+                  <span>{t('myMessages')}</span>
                 </button>
 
                 <button
@@ -331,8 +358,8 @@ export default function Header({
                     onOpenVerification();
                   }}
                 >
-                  <span>توثيق الحساب</span>
-                  {verified && <span className="menu-verified-chip">موثّق</span>}
+                  <span>{t('verifyAccount')}</span>
+                  {verified && <span className="menu-verified-chip">{t('verified')}</span>}
                 </button>
 
                 <button
@@ -344,7 +371,7 @@ export default function Header({
                     onOpenDashboard();
                   }}
                 >
-                  <span>لوحة المالك</span>
+                  <span>{t('ownerDashboard')}</span>
                 </button>
 
                 <button
@@ -356,7 +383,7 @@ export default function Header({
                     onOpenNotifications();
                   }}
                 >
-                  <span>الإشعارات</span>
+                  <span>{t('notifications')}</span>
                   {notificationCount > 0 && <span className="menu-verified-chip">{notificationCount}</span>}
                 </button>
 
@@ -369,7 +396,7 @@ export default function Header({
                     onOpenPayments();
                   }}
                 >
-                  <span>المدفوعات</span>
+                  <span>{t('payments')}</span>
                 </button>
 
                 <button
@@ -381,7 +408,7 @@ export default function Header({
                     onOpenPlans();
                   }}
                 >
-                  <span>خطط الملاك</span>
+                  <span>{t('ownerPlans')}</span>
                 </button>
 
                 <button
@@ -393,8 +420,8 @@ export default function Header({
                     onOpenAdmin();
                   }}
                 >
-                  <span>لوحة الأدمن</span>
-                  <span className="menu-demo-chip">تجريبي</span>
+                  <span>{t('adminPanel')}</span>
+                  <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
                 </button>
 
                 <button
@@ -406,7 +433,7 @@ export default function Header({
                     onOpenCompare();
                   }}
                 >
-                  <span>قارن</span>
+                  <span>{t('compare')}</span>
                 </button>
 
                 <button
@@ -418,7 +445,7 @@ export default function Header({
                     onOpenInvoices();
                   }}
                 >
-                  <span>فواتيري</span>
+                  <span>{t('myInvoices')}</span>
                 </button>
 
                 <button
@@ -430,8 +457,34 @@ export default function Header({
                     onOpenProfile();
                   }}
                 >
-                  <span>ملفي</span>
+                  <span>{t('myProfile')}</span>
                 </button>
+
+                <button
+                  type="button"
+                  className="menu-row"
+                  role="menuitem"
+                  onClick={() => {
+                    close();
+                    onOpenLanding();
+                  }}
+                >
+                  <span>{t('aboutRentiva')}</span>
+                </button>
+
+                {canInstall && (
+                  <button
+                    type="button"
+                    className="menu-row"
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      onInstallApp();
+                    }}
+                  >
+                    <span>{t('installApp')}</span>
+                  </button>
+                )}
 
                 <div className="menu-divider" aria-hidden="true" />
 
@@ -450,7 +503,7 @@ export default function Header({
                     </span>
                     <span className="menu-row-text">
                       <span className="menu-row-title">{user.name}</span>
-                      <small>تسجيل الخروج</small>
+                      <small>{t('logout')}</small>
                     </span>
                   </button>
                 ) : (

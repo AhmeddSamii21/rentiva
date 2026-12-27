@@ -10,6 +10,7 @@ import HandoverChecklist from './HandoverChecklist';
 import ReportModal from './ReportModal';
 import ReviewsSection from './ReviewsSection';
 import PriceHistory from './PriceHistory';
+import { translateFeature, useLang } from '../data/i18n';
 import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
 import { shareOrCopy } from '../data/share';
 import type { DemoUser } from '../data/listings';
@@ -98,7 +99,7 @@ interface Derived {
   ownerRatingCount: number;
 }
 
-function derive(listing: Listing): Derived {
+function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
   const h = hashOf(listing.id);
   const isShop = listing.type === 'shop';
   const frontage = `${4 + (h % 5)},${h % 10 === 0 ? '5' : '0'}`.replace(',', '.') === '4.0' ? '4' : (4 + (h % 5)).toString();
@@ -107,6 +108,74 @@ function derive(listing: Listing): Derived {
   const outdoor = listing.features.some((f) => f.includes('أوت') || f.includes('تراس') || f.includes('خارجي'));
   const loading = listing.features.some((f) => f.includes('تحميل'));
   const quality = Math.round(listing.score * 10);
+
+  if (lang === 'en') {
+    const activityEn =
+      listing.activity === 'كافيه ومطعم'
+        ? 'a café/restaurant'
+        : listing.activity === 'ملابس ومعرض'
+          ? 'clothing'
+          : listing.activity === 'ورشة ومخزن'
+            ? 'a workshop/storage'
+            : 'cars';
+    const specsEn = isShop
+      ? [
+          { icon: 'check', label: 'Finishing', value: listing.features.some((f) => f.includes('تشطيب جاهز')) ? 'Ready commercial finishing' : 'Ready to operate immediately' },
+          { icon: 'shield', label: 'License', value: h % 3 === 0 ? 'Valid license' : 'Eligible for a commercial license' },
+          { icon: 'ruler', label: 'Area', value: `${formatNumber(listing.sizeM2)} m²` },
+          { icon: 'door', label: 'Frontage width', value: `${frontage} m` },
+          { icon: 'up', label: 'Ceiling height', value: `${ceiling} m` },
+          { icon: 'sun', label: 'Outdoor area', value: outdoor ? 'Available' : 'Not available' },
+          { icon: 'truck', label: 'Loading door', value: loading ? 'Loading door included' : 'Not available' },
+        ]
+      : [
+          { icon: 'door', label: 'Door width', value: `${doorWidth} m` },
+          { icon: 'up', label: 'Internal height', value: `${ceiling} m` },
+          { icon: 'camera', label: 'CCTV cameras', value: h % 2 === 0 ? 'Cameras installed' : 'Not available' },
+          { icon: 'shield', label: 'Security', value: h % 2 === 0 ? 'Card access + cameras' : 'Card access' },
+          { icon: 'clock', label: 'Access', value: 'Available around the clock' },
+          { icon: 'bolt', label: 'Water & electricity', value: 'Both available inside' },
+        ];
+    const highlightsEn = isShop
+      ? [
+          { icon: 'pin', title: `Prime location in ${listing.city}`, sub: `High street traffic, suitable for ${activityEn}` },
+          { icon: 'key', title: 'Ready for immediate handover', sub: `${translateFeature(listing.features[0], 'en')} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Finishing ready to operate'}` },
+          {
+            icon: 'shield',
+            title: listing.verifiedAt ? 'Verified by a site visit' : 'Full details shown',
+            sub: listing.verifiedAt ? 'Visited on site — see the specs and feasibility calculator before booking' : 'Review the specs and feasibility calculator before booking',
+          },
+        ]
+      : [
+          { icon: 'pin', title: `Easy access in ${listing.city}`, sub: `${listing.area} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` },
+          { icon: 'door', title: 'Secure protected door', sub: `${translateFeature(listing.features[0], 'en')} · Suitable for a car or storage` },
+          {
+            icon: 'shield',
+            title: listing.verifiedAt ? 'Verified by a site visit' : 'Full details shown',
+            sub: listing.verifiedAt ? 'Visited on site — see the specs and feasibility calculator before booking' : 'Review the specs and feasibility calculator before booking',
+          },
+        ];
+    return {
+      frontageOrDoor: isShop ? `Frontage ${frontage} m` : `Door ${doorWidth} m wide`,
+      finishing: isShop
+        ? listing.features.some((f) => f.includes('تشطيب جاهز'))
+          ? 'Ready finishing'
+          : 'Commercial finishing'
+        : (listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Concrete floor'),
+      ceilingHeight: ceiling,
+      specs: specsEn,
+      highlights: highlightsEn,
+      locationScores: [
+        { label: 'Street traffic', value: clampPercent(listing.score * 9 + (listing.sizeM2 > 100 ? 6 : 2)) },
+        { label: 'Nearby competitors', value: clampPercent(100 - listing.score * 7 + (h % 9)) },
+        { label: 'Accessibility', value: clampPercent(quality - (h % 8)) },
+      ],
+      ownerName: OWNER_NAMES[h % OWNER_NAMES.length],
+      ownerStats: `Usually replies within ${h % 2 === 0 ? 'an hour' : 'two hours'} · ${2 + (h % 5)} other places`,
+      ownerRating: Math.round((4.2 + (h % 8) / 10) * 10) / 10,
+      ownerRatingCount: 12 + (h % 60),
+    };
+  }
 
   const specs = isShop
     ? [
@@ -190,12 +259,14 @@ export default function DetailPage({
 }: Props) {
   const [offerOpen, setOfferOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [toast, setToast] = useState('');
   const bookingRef = useRef<HTMLDivElement>(null);
 
-  const d = derive(listing);
+  const d = derive(listing, lang);
   const quality = Math.round(listing.score * 10);
   const kind = listing.type === 'shop' ? 'shop' : 'garage';
   const typeLabel = listing.type === 'shop' ? 'محل' : 'جراج';
@@ -238,8 +309,12 @@ export default function DetailPage({
     bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const descriptionShort = `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.area} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
-  const descriptionLong = `يقع المكان في قلب ${listing.city} بمنطقة ${listing.area}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
+  const descriptionShort = en
+    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${listing.area}, ${listing.city} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
+    : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.area} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
+  const descriptionLong = en
+    ? `Located in ${listing.area}, ${listing.city}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
+    : `يقع المكان في قلب ${listing.city} بمنطقة ${listing.area}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
 
   const shareIcon = (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -267,15 +342,15 @@ export default function DetailPage({
       <div className="detail-container">
         <button type="button" className="detail-back" onClick={onBack}>
           {backIcon}
-          <span>رجوع</span>
+          <span>{t('back')}</span>
         </button>
 
         <div className="detail-title-row">
-          <h1 className="detail-title">{listing.title}</h1>
+          <h1 className="detail-title">{en && listing.titleEn ? listing.titleEn : listing.title}</h1>
           <div className="detail-title-actions">
             <button type="button" className="detail-text-action" onClick={share}>
               {shareIcon}
-              <span>مشاركة</span>
+              <span>{t('share')}</span>
             </button>
             <button
               type="button"
@@ -284,7 +359,7 @@ export default function DetailPage({
               aria-pressed={favourite}
             >
               {heartIcon(favourite)}
-              <span>حفظ</span>
+              <span>{t('save')}</span>
             </button>
             <button
               type="button"
@@ -301,7 +376,7 @@ export default function DetailPage({
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                 <path d="M5 21V4m0 1h12l-2.5 3.5L17 12H5" />
               </svg>
-              <span>بلّغ</span>
+              <span>{t('report')}</span>
             </button>
           </div>
         </div>
@@ -322,7 +397,7 @@ export default function DetailPage({
                     <rect x="3" y="13" width="8" height="8" rx="1.5" />
                     <rect x="13" y="13" width="8" height="8" rx="1.5" />
                   </svg>
-                  عرض كل الصور
+                  {en ? 'Show all photos' : 'عرض كل الصور'}
                 </button>
               )}
             </div>
@@ -349,18 +424,18 @@ export default function DetailPage({
             ))}
           </div>
           <div className="gallery-mobile-actions">
-            <button type="button" className="gallery-circle-btn" onClick={onBack} aria-label="رجوع">
+            <button type="button" className="gallery-circle-btn" onClick={onBack} aria-label={en ? 'Back' : 'رجوع'}>
               {backIcon}
             </button>
             <span className="gallery-mobile-spacer" />
-            <button type="button" className="gallery-circle-btn" onClick={share} aria-label="مشاركة">
+            <button type="button" className="gallery-circle-btn" onClick={share} aria-label={en ? 'Share' : 'مشاركة'}>
               {shareIcon}
             </button>
             <button
               type="button"
               className="gallery-circle-btn"
               onClick={() => onToggleFavourite(listing.id)}
-              aria-label="حفظ"
+              aria-label={en ? 'Save' : 'حفظ'}
               aria-pressed={favourite}
             >
               {heartIcon(favourite)}
@@ -380,13 +455,13 @@ export default function DetailPage({
               <p className="detail-rating">
                 <span className="rating-star">★ {listing.score.toFixed(1)}/10</span>
                 <span aria-hidden="true">·</span>
-                <span>درجة المكان {quality}</span>
+                <span>{t('qualityScore')} {quality}</span>
                 {listing.verifiedAt && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span>موثّق بزيارة</span>
+                    <span>{t('verifiedVisit')}</span>
                     <span aria-hidden="true">·</span>
-                    <span>آخر زيارة: {listing.verifiedAt}</span>
+                    <span>{en ? 'Last visit' : 'آخر زيارة'}: {listing.verifiedAt}</span>
                   </>
                 )}
               </p>
@@ -410,12 +485,12 @@ export default function DetailPage({
               <p className="detail-description">{descriptionShort}</p>
               {expanded && <p className="detail-description">{descriptionLong}</p>}
               <button type="button" className="detail-more-btn" onClick={() => setExpanded((e) => !e)}>
-                {expanded ? 'عرض أقل' : 'عرض المزيد'}
+                {expanded ? t('showLess') : t('showMore')}
               </button>
             </section>
 
             <section className="detail-section">
-              <h2 className="detail-h2">المواصفات</h2>
+              <h2 className="detail-h2">{t('specs')}</h2>
               <div className="specs-grid">
                 {d.specs.map((s) => (
                   <div key={s.label} className="spec-row">
@@ -432,7 +507,7 @@ export default function DetailPage({
             </section>
 
             <section className="detail-section">
-              <h2 className="detail-h2">درجة الموقع</h2>
+              <h2 className="detail-h2">{t('locationScore')}</h2>
               <div className="location-bars">
                 {d.locationScores.map((bar, i) => (
                   <div key={bar.label} className="location-bar-row">
@@ -449,7 +524,7 @@ export default function DetailPage({
                   </div>
                 ))}
               </div>
-              <p className="location-note">درجات تقديرية تجريبية محسوبة من تقييم المكان ومواصفاته.</p>
+              <p className="location-note">{en ? 'Indicative demo scores computed from the place rating and specs.' : 'درجات تقديرية تجريبية محسوبة من تقييم المكان ومواصفاته.'}</p>
             </section>
 
             <PriceHistory listing={listing} />
@@ -463,9 +538,9 @@ export default function DetailPage({
                 </span>
                 <div className="owner-info">
                   <p className="owner-name">{d.ownerName}</p>
-                  <p className="owner-verified">مالك موثّق</p>
+                  <p className="owner-verified">{t('verifiedHost')}</p>
                   <p className="owner-stats">
-                    ★ {d.ownerRating.toFixed(1)} ({d.ownerRatingCount} تقييم) · {d.ownerStats}
+                    ★ {d.ownerRating.toFixed(1)} ({d.ownerRatingCount} {en ? 'reviews' : 'تقييم'}) · {d.ownerStats}
                   </p>
                 </div>
                 <button
@@ -479,21 +554,21 @@ export default function DetailPage({
                     }
                   }}
                 >
-                  تواصل مع المالك
+                  {t('contactOwner')}
                 </button>
               </div>
               <button type="button" className="report-link-btn" onClick={() => setReportOpen(true)}>
-                بلّغ عن الإعلان
+                {t('reportListing')}
               </button>
             </section>
 
             <section className="detail-section">
-              <h2 className="detail-h2">عقد نموذجي</h2>
+              <h2 className="detail-h2">{t('sampleContract')}</h2>
               <p className="detail-description">
-                شوف شكل العقد وبنوده الأساسية قبل أي التزام — ده نموذج استرشادي تجريبي، مش عقد قانوني.
+                {en ? 'See the contract layout and key clauses before committing — this is a demo guidance sample, not a legal contract.' : 'شوف شكل العقد وبنوده الأساسية قبل أي التزام — ده نموذج استرشادي تجريبي، مش عقد قانوني.'}
               </p>
               <button type="button" className="contract-open-btn" onClick={() => onOpenContract(listing)}>
-                شوف العقد النموذجي
+                {en ? 'View the sample contract' : 'شوف العقد النموذجي'}
               </button>
             </section>
 
@@ -537,11 +612,19 @@ export default function DetailPage({
 
       <div className="mobile-booking-bar">
         <div className="mobile-booking-prices">
-          <strong>{formatNumber(listing.monthlyRent)} ج / شهر</strong>
-          <small>أول دفعة {formatNumber(firstPayment(listing))} ج</small>
+          <strong>
+            {en
+              ? `EGP ${formatNumber(listing.monthlyRent)} / month`
+              : `${formatNumber(listing.monthlyRent)} ج / شهر`}
+          </strong>
+          <small>
+            {en
+              ? `First payment EGP ${formatNumber(firstPayment(listing))}`
+              : `أول دفعة ${formatNumber(firstPayment(listing))} ج`}
+          </small>
         </div>
         <button type="button" className="mobile-booking-btn" onClick={scrollToBooking}>
-          احجز معاينة
+          {t('bookViewing')}
         </button>
       </div>
 

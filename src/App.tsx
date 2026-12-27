@@ -26,6 +26,10 @@ import AdminPage, { type PendingListing } from './components/AdminPage';
 import ComparePage, { CompareBar } from './components/ComparePage';
 import InvoicesPage from './components/InvoicesPage';
 import TenantProfilePage from './components/TenantProfilePage';
+import LandingPage from './components/LandingPage';
+import HelpCenterPage from './components/HelpCenterPage';
+import PoliciesPage, { type PolicyKey } from './components/PoliciesPage';
+import { DICT, LANG_KEY, LangContext, loadLang, type Lang } from './data/i18n';
 import { COMPARE_EVENT, loadCompareIds, saveCompareIds } from './data/compare';
 import {
   FEATURED_DAYS,
@@ -70,6 +74,14 @@ const PAYMENTS_KEY_VAL = 'rentiva-payments';
 const PLAN_KEY = 'rentiva-plan';
 const FEATURED_KEY = 'rentiva-featured';
 const APPROVED_KEY = 'rentiva-approved-listings';
+
+const ACTIVITY_EN: Record<string, string> = {
+  'كافيه ومطعم': 'Café & restaurant',
+  'ملابس ومعرض': 'Clothing & showroom',
+  'صالون وبوتيك': 'Salon & boutique',
+  'ورشة ومخزن': 'Workshop & storage',
+  'جراج عربية': 'Car garage',
+};
 
 const TILE_KIND: Record<string, 'shop' | 'garage'> = {
   'كافيه ومطعم': 'shop',
@@ -306,6 +318,19 @@ export default function App() {
   const [invoicesOpen, setInvoicesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>(loadCompareIds);
+  const [landingOpen, setLandingOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [policiesOpen, setPoliciesOpen] = useState(false);
+  const [policyTopic, setPolicyTopic] = useState<PolicyKey>('cancellation');
+  const [lang, setLang] = useState<Lang>(loadLang);
+  const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
+  const [heroDismissed, setHeroDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('rentiva-hero-dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [notifications, setNotifications] = useState<AppNotification[]>(loadNotifications);
   const [payments, setPayments] = useState<PaymentRecord[]>(loadPayments);
   const [planKey, setPlanKey] = useState<PlanKey>(loadPlan);
@@ -326,6 +351,40 @@ export default function App() {
     const t = window.setTimeout(() => setBooting(false), 400);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'ar';
+    document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+    document.title =
+      lang === 'en' ? 'Rentiva — Shops & garages for rent in Egypt' : 'رينتيفا — محلات وجراجات للإيجار';
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const installApp = async () => {
+    const promptEvent = installPrompt as (Event & { prompt: () => Promise<void> }) | null;
+    if (!promptEvent) return;
+    try {
+      await promptEvent.prompt();
+    } catch {
+      /* التثبيت اختياري في العرض التجريبي */
+    }
+    setInstallPrompt(null);
+  };
+
+  const t = (key: string) => DICT[key]?.[lang] ?? key;
 
   useEffect(() => {
     const sync = () => setCompareIds(loadCompareIds());
@@ -595,7 +654,7 @@ export default function App() {
   const handleLogout = () => {
     setUser(null);
     setSelectedId(null);
-    setFavoritesOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setFavoritesOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
     setOffersOpen(false);
@@ -654,7 +713,7 @@ export default function App() {
   const closeAllViews = () => {
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -749,7 +808,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setResultsOpen(false);
     setHostOpen(false);
     setAddOpen(false);
@@ -914,7 +973,7 @@ export default function App() {
     setResultsOpen(true);
     setFavoritesOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -971,7 +1030,7 @@ export default function App() {
     setFavoritesOpen(false);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -982,7 +1041,7 @@ export default function App() {
     setSelectedId(null);
     setResultsOpen(false);
     setAlertsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -994,7 +1053,7 @@ export default function App() {
     setSelectedId(null);
     setFavoritesOpen(false);
     setResultsOpen(false);
-    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+    setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
     setHostOpen(false);
     setAddOpen(false);
     setDashboardOpen(false);
@@ -1030,12 +1089,13 @@ export default function App() {
 
   return (
     <div className="page">
+      <LangContext.Provider value={{ lang, t, setLang }}>
       <Header
         tab={tab}
         onTabChange={(t) => {
           setTab(t);
           setFavoritesOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1048,7 +1108,7 @@ export default function App() {
           setSelectedId(null);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1056,13 +1116,18 @@ export default function App() {
         }}
         onOpenHost={openHost}
         onOpenDashboard={openDashboard}
-        onOpenHelp={() => setInfoTopic(INFO_TOPICS['مركز المساعدة'])}
+        onOpenHelp={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setHelpOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
         onOpenMessages={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1074,7 +1139,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1125,11 +1190,21 @@ export default function App() {
           setProfileOpen(true);
           window.scrollTo({ top: 0 });
         }}
+        lang={lang}
+        onSetLang={setLang}
+        canInstall={!!installPrompt}
+        onInstallApp={installApp}
+        onOpenLanding={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setLandingOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
         onOpenAlerts={() => {
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setAlertsOpen(true);
         }}
         onOpenOffers={() => {
@@ -1148,7 +1223,7 @@ export default function App() {
           setFavoritesOpen(false);
           setResultsOpen(false);
           setAlertsOpen(false);
-          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+          setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
@@ -1193,7 +1268,7 @@ export default function App() {
           }}
           onLoginClick={() => setLoginOpen(true)}
           onExplore={() => {
-            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
             window.scrollTo({ top: 0 });
           }}
           onChat={(offer) => openChat(offer.listingId, offer.listingTitle, 'المالك')}
@@ -1253,6 +1328,7 @@ export default function App() {
           rentalListing={myListings.find((l) => l.status === 'published') ?? LISTINGS[0]}
           verified={verification?.status === 'verified'}
           onChat={(listingId, listingTitle, counterpartName) => openChat(listingId, listingTitle, counterpartName)}
+          platformPayments={payments}
           featuredMap={featuredMap}
           onBoost={(listing) =>
             startPayment({
@@ -1372,6 +1448,24 @@ export default function App() {
           onLoginClick={() => setLoginOpen(true)}
           onSaved={() => setAppToast('اتحفظ ملفك')}
         />
+      ) : landingOpen ? (
+        <LandingPage
+          listings={allListings}
+          favourites={favourites}
+          onToggleFavourite={toggleFavourite}
+          onOpen={openListing}
+          onSearch={(q) => {
+            setQuery(q);
+            closeAllViews();
+            setResultsOpen(true);
+            window.scrollTo({ top: 0 });
+          }}
+          onListPlace={openHost}
+        />
+      ) : helpOpen ? (
+        <HelpCenterPage user={user} onLoginClick={() => setLoginOpen(true)} />
+      ) : policiesOpen ? (
+        <PoliciesPage initialPolicy={policyTopic} />
       ) : favoritesOpen ? (
         <FavoritesPage
           user={user}
@@ -1405,7 +1499,56 @@ export default function App() {
       <main className="page-body">
         <SearchBar query={query} onQueryChange={setQuery} onSubmitSearch={openResults} />
 
-        <Rail title="ابدأ بنشاطك">
+        {!heroDismissed && (
+          <section className="home-hero-band">
+            <div className="home-hero-text">
+              <h1 className="home-hero-title">
+                {lang === 'en' ? 'Find your next shop or garage in Egypt' : 'لاقي محلك أو جراجك الجاي في مصر'}
+              </h1>
+              <p className="home-hero-sub">
+                {lang === 'en'
+                  ? 'Verified demo listings, honest prices and offers — all inside Rentiva.'
+                  : 'إعلانات موثقة تجريبياً وأسعار واضحة وعروض — كل ده جوه رينتيفا.'}
+              </p>
+              <button
+                type="button"
+                className="home-hero-cta"
+                onClick={() => {
+                  try {
+                    localStorage.setItem('rentiva-hero-dismissed', '1');
+                  } catch {
+                    /* التخزين المحلي غير متاح */
+                  }
+                  setHeroDismissed(true);
+                  closeAllViews();
+                  setLandingOpen(true);
+                  window.scrollTo({ top: 0 });
+                }}
+              >
+                {lang === 'en' ? 'About Rentiva' : 'عن رينتيفا'}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="home-hero-dismiss"
+              onClick={() => {
+                try {
+                  localStorage.setItem('rentiva-hero-dismissed', '1');
+                } catch {
+                  /* التخزين المحلي غير متاح */
+                }
+                setHeroDismissed(true);
+              }}
+              aria-label={lang === 'en' ? 'Dismiss' : 'إغلاق'}
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M5 5l14 14M19 5L5 19" />
+              </svg>
+            </button>
+          </section>
+        )}
+
+        <Rail title={t('railActivities')}>
           {ACTIVITIES.map((a) => (
             <button
               key={a}
@@ -1418,7 +1561,7 @@ export default function App() {
                 <SceneArt kind={TILE_KIND[a]} seed={a} />
               </span>
               <span className="activity-label">
-                {a}
+                {lang === 'en' ? ACTIVITY_EN[a] ?? a : a}
                 {activity === a && <span className="activity-dot" aria-hidden="true" />}
               </span>
             </button>
@@ -1426,7 +1569,7 @@ export default function App() {
         </Rail>
 
         {shops.length > 0 && (
-          <Rail title="محلات قريبة منك في 6 أكتوبر">
+          <Rail title={t('railShopsOct')}>
             {shops.map((l) => (
               <ListingCard
                 key={l.id}
@@ -1440,7 +1583,7 @@ export default function App() {
         )}
 
         {garages.length > 0 && (
-          <Rail title="جراجات في الشيخ زايد">
+          <Rail title={t('railGaragesZayed')}>
             {garages.map((l) => (
               <ListingCard
                 key={l.id}
@@ -1453,16 +1596,36 @@ export default function App() {
           </Rail>
         )}
 
-        {empty && <p className="empty-state">مفيش أماكن مطابقة دلوقتي</p>}
+        {empty && <p className="empty-state">{t('noPlaces')}</p>}
       </main>
       </>
       )}
 
       <SiteFooter
-        onDemoAction={setAppToast}
         onOpenDashboard={openDashboard}
         onOpenHost={openHost}
         onOpenInfoLink={openInfoLink}
+        onOpenLanding={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setLandingOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenHelp={() => {
+          closeAllViews();
+          setSelectedId(null);
+          setHelpOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        onOpenPolicies={(topic) => {
+          setPolicyTopic((topic as PolicyKey) ?? 'cancellation');
+          closeAllViews();
+          setSelectedId(null);
+          setPoliciesOpen(true);
+          window.scrollTo({ top: 0 });
+        }}
+        canInstall={!!installPrompt}
+        onInstallApp={installApp}
       />
 
       {!selected && (
@@ -1475,7 +1638,7 @@ export default function App() {
             setFavoritesOpen(false);
             setResultsOpen(false);
             setAlertsOpen(false);
-            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setVerificationOpen(false);
+            setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
             setHostOpen(false);
             setAddOpen(false);
             setDashboardOpen(false);
@@ -1530,6 +1693,7 @@ export default function App() {
           {appToast}
         </div>
       )}
+      </LangContext.Provider>
     </div>
   );
 }

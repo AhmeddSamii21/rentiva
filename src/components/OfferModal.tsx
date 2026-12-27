@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { formatNumber, type Listing } from '../data/listings';
+import { useLang } from '../data/i18n';
 
 interface Props {
   open: boolean;
@@ -13,6 +14,8 @@ function discounted(rent: number, pct: number): number {
 }
 
 export default function OfferModal({ open, listing, onClose, onSend }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const [amountRaw, setAmountRaw] = useState(String(listing.monthlyRent));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -44,7 +47,7 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
     e.preventDefault();
     const amount = Number(amountRaw.replace(/,/g, '').trim());
     if (!Number.isFinite(amount) || amount <= 0) {
-      setError('اكتب قيمة عرض صحيحة الأول');
+      setError(en ? 'Enter a valid offer amount first' : 'اكتب قيمة عرض صحيحة الأول');
       return;
     }
     setError('');
@@ -66,15 +69,15 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
           </svg>
         </button>
 
-        <h2 className="login-title offer-title">قدّم عرضك</h2>
-        <p className="offer-listing-title">{listing.title}</p>
+        <h2 className="login-title offer-title">{en ? 'Make your offer' : 'قدّم عرضك'}</h2>
+        <p className="offer-listing-title">{en && listing.titleEn ? listing.titleEn : listing.title}</p>
         <p className="offer-current-rent">
-          الإيجار الحالي: <strong>{formatNumber(listing.monthlyRent)} ج / شهر</strong>
+          {en ? <>Current rent: <strong>EGP {formatNumber(listing.monthlyRent)} / month</strong></> : <>الإيجار الحالي: <strong>{formatNumber(listing.monthlyRent)} ج / شهر</strong></>}
         </p>
 
         <form onSubmit={submit} noValidate>
           <label className="login-field">
-            <span className="login-field-label">عرضك الشهري (جنيه)</span>
+            <span className="login-field-label">{en ? 'Your monthly offer (EGP)' : 'عرضك الشهري (جنيه)'}</span>
             <input
               type="text"
               inputMode="numeric"
@@ -93,29 +96,29 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
                 className="offer-quick-chip"
                 onClick={() => setAmountRaw(String(discounted(listing.monthlyRent, pct)))}
               >
-                -{pct}% · {formatNumber(discounted(listing.monthlyRent, pct))} ج
+                -{pct}% · {en ? `EGP ${formatNumber(discounted(listing.monthlyRent, pct))}` : `${formatNumber(discounted(listing.monthlyRent, pct))} ج`}
               </button>
             ))}
           </div>
 
           <label className="offer-message-field">
-            <span className="login-field-label">رسالة للمالك (اختياري)</span>
+            <span className="login-field-label">{en ? 'Message to the owner (optional)' : 'رسالة للمالك (اختياري)'}</span>
             <textarea
               className="offer-textarea"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
-              placeholder="اكتب أي تفاصيل إضافية عن عرضك…"
+              placeholder={en ? 'Add any details about your offer…' : 'اكتب أي تفاصيل إضافية عن عرضك…'}
               aria-label="رسالة للمالك"
             />
           </label>
 
           {error && <p className="login-error">{error}</p>}
 
-          <p className="offer-note">رقمك مش هيظهر للمالك، التفاوض كله جوه رينتيفا</p>
+          <p className="offer-note">{en ? 'Your number will not be shown to the owner — all negotiation stays inside Rentiva' : 'رقمك مش هيظهر للمالك، التفاوض كله جوه رينتيفا'}</p>
 
           <button type="submit" className="login-continue-btn">
-            ابعت العرض
+            {en ? 'Send offer' : 'ابعت العرض'}
           </button>
         </form>
       </div>

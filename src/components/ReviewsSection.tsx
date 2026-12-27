@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { averageStars, seedReviews, type Review } from '../data/social';
+import { useLang } from '../data/i18n';
 
 interface Props {
   listingId: string;
@@ -32,26 +33,28 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
 }
 
 export default function ReviewsSection({ listingId, canReview }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [userStars, setUserStars] = useState(0);
   const [hoverStars, setHoverStars] = useState(0);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [userReviews, setUserReviews] = useState<Review[]>(() => loadUserReviews(listingId));
 
-  const reviews = useMemo(() => [...userReviews, ...seedReviews(listingId)], [userReviews, listingId]);
+  const reviews = useMemo(() => [...userReviews, ...seedReviews(listingId, en ? 'en' : 'ar')], [userReviews, listingId, en]);
   const average = averageStars(reviews);
 
   const submit = () => {
     if (userStars === 0) {
-      setError('اختر عدد النجوم الأول');
+      setError(en ? 'Pick a star rating first' : 'اختر عدد النجوم الأول');
       return;
     }
     const review: Review = {
       id: `user-${Date.now()}`,
       listingId,
-      name: 'أنت',
+      name: en ? 'You' : 'أنت',
       stars: userStars,
-      text: text.trim() || 'تجربة جيدة مع المكان والمالك.',
+      text: text.trim() || (en ? 'Good experience with the place and the owner.' : 'تجربة جيدة مع المكان والمالك.'),
       dateLabel: 'الآن',
     };
     try {
@@ -72,11 +75,11 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
   return (
     <section className="detail-section">
       <div className="reviews-head">
-        <h2 className="detail-h2 reviews-heading">التقييمات</h2>
+        <h2 className="detail-h2 reviews-heading">{t('reviews')}</h2>
         <span className="reviews-average">
           <span className="review-star-glyph" aria-hidden="true">★</span>
           <strong>{average.toFixed(1)}</strong>
-          <span className="reviews-average-count">({reviews.length} تقييم)</span>
+          <span className="reviews-average-count">({reviews.length} {en ? 'reviews' : 'تقييم'})</span>
         </span>
       </div>
 
@@ -100,7 +103,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
 
       {canReview ? (
         <div className="review-form">
-          <p className="review-form-title">اكتب تقييمك عن المكان</p>
+          <p className="review-form-title">{en ? 'Write your review' : 'اكتب تقييمك عن المكان'}</p>
           <div className="star-picker" role="radiogroup" aria-label="عدد النجوم">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
@@ -120,18 +123,18 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
           <textarea
             className="offer-textarea"
             rows={3}
-            placeholder="شاركنا تجربتك مع المكان والمالك…"
+            placeholder={en ? 'Share your experience with the place and owner…' : 'شاركنا تجربتك مع المكان والمالك…'}
             value={text}
             onChange={(e) => setText(e.target.value)}
             aria-label="نص التقييم"
           />
           {error && <p className="login-error">{error}</p>}
           <button type="button" className="review-submit-btn" onClick={submit}>
-            انشر التقييم
+            {en ? 'Publish review' : 'انشر التقييم'}
           </button>
         </div>
       ) : (
-        <p className="reviews-hint">احجز معاينة أو قدّم عرض الأول عشان تكتب تقييم عن المكان.</p>
+        <p className="reviews-hint">{en ? 'Book a viewing or make an offer first to write a review.' : 'احجز معاينة أو قدّم عرض الأول عشان تكتب تقييم عن المكان.'}</p>
       )}
     </section>
   );

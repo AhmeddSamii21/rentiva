@@ -15,6 +15,7 @@ export interface Listing {
   type: ListingType;
   activity: string;
   title: string;
+  titleEn?: string;
   area: string;
   city: string;
   sizeM2: number;
@@ -39,6 +40,7 @@ export const ACTIVITIES = [
 export const LISTINGS: Listing[] = [
   {
     id: 's1',
+    titleEn: 'Glass-front café with outdoor seating in the First District',
     coords: { x: 38, y: 30 },
     type: 'shop',
     activity: 'كافيه ومطعم',
@@ -56,6 +58,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's2',
+    titleEn: 'Clothing shop on a busy commercial street',
     coords: { x: 30, y: 46 },
     type: 'shop',
     activity: 'ملابس ومعرض',
@@ -73,6 +76,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's3',
+    titleEn: 'Women’s boutique in a small mall in the Sixth District',
     coords: { x: 47, y: 38 },
     type: 'shop',
     activity: 'صالون وبوتيك',
@@ -90,6 +94,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's4',
+    titleEn: 'Restaurant with an outdoor terrace on a main square',
     coords: { x: 56, y: 25 },
     type: 'shop',
     activity: 'كافيه ومطعم',
@@ -107,6 +112,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's5',
+    titleEn: 'Craft workshop with a loading door on a side street',
     coords: { x: 22, y: 60 },
     type: 'shop',
     activity: 'ورشة ومخزن',
@@ -124,6 +130,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's6',
+    titleEn: 'Clothing showroom with a wide frontage in a mall',
     coords: { x: 63, y: 47 },
     type: 'shop',
     activity: 'ملابس ومعرض',
@@ -141,6 +148,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g1',
+    titleEn: 'Private single-car garage near the gate',
     coords: { x: 72, y: 29 },
     type: 'garage',
     activity: 'جراج عربية',
@@ -158,6 +166,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g2',
+    titleEn: 'Double garage with a roller shutter in Al-Bustan',
     coords: { x: 81, y: 41 },
     type: 'garage',
     activity: 'جراج عربية',
@@ -175,6 +184,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g3',
+    titleEn: 'Workshop garage with double height in the Ninth District',
     coords: { x: 68, y: 56 },
     type: 'garage',
     activity: 'ورشة ومخزن',
@@ -192,6 +202,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g4',
+    titleEn: 'Covered parking on Teseen Street',
     coords: { x: 87, y: 65 },
     type: 'garage',
     activity: 'جراج عربية',
@@ -209,6 +220,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g5',
+    titleEn: 'Garage under a residential building in Nasr City',
     coords: { x: 77, y: 76 },
     type: 'garage',
     activity: 'جراج عربية',
@@ -226,6 +238,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g6',
+    titleEn: 'Large store-garage in Maadi near the highway',
     coords: { x: 15, y: 79 },
     type: 'garage',
     activity: 'ورشة ومخزن',
