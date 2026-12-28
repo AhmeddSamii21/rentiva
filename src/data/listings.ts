@@ -29,6 +29,7 @@ export interface Listing {
   badge: Badge;
   verifiedAt: string | null;
   coords: { x: number; y: number };
+  ownerName?: string;
 }
 
 export const ACTIVITIES = [

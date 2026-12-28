@@ -9,6 +9,24 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
   const { t, lang } = useLang();
   const en = lang === 'en';
   const months = en ? MONTHS_EN : MONTHS;
+
+  if (listing.id.startsWith('mine-')) {
+    return (
+      <section className="detail-section">
+        <div className="price-history-head">
+          <h2 className="detail-h2 price-history-heading">{t('priceHistory')}</h2>
+          <span className="photo-badge is-amber price-history-new-badge">{en ? 'New' : 'جديد'}</span>
+        </div>
+        <p className="price-history-note">
+          {en ? 'New listing — only the current rent is known so far.' : 'إعلان جديد — المعروف حالياً هو الإيجار الحالي فقط.'}
+        </p>
+        <p className="price-history-single">
+          {en ? 'Current rent' : 'الإيجار الحالي'}:{' '}
+          <strong>{en ? 'EGP ' + formatNumber(listing.monthlyRent) : formatNumber(listing.monthlyRent) + ' ج'}</strong>
+        </p>
+      </section>
+    );
+  }
   let n = 0;
   for (let i = 0; i < listing.id.length; i += 1) n += listing.id.charCodeAt(i) * (i + 2);
   const points = FACTORS.map((factor, i) => {

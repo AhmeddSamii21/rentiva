@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DemoUser } from '../data/listings';
 import { formatChatDate, formatChatTime, type ChatThread } from '../data/social';
 import EmptyState from './EmptyState';
+import { useLang } from '../data/i18n';
 
 interface Props {
   user: DemoUser | null;
@@ -22,6 +23,8 @@ export default function MessagesPage({
   onLoginClick,
   onExplore,
 }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -36,13 +39,13 @@ export default function MessagesPage({
     return (
       <div className="favorites-page">
         <div className="favorites-container">
-          <h1 className="favorites-h1">رسايلي</h1>
+          <h1 className="favorites-h1">{t('myMessages')}</h1>
           <div className="favorites-empty">
             <EmptyState kind="bell" />
-            <h2 className="favorites-h2">سجّل دخولك عشان تشوف رسايلك</h2>
-            <p className="favorites-muted">كل محادثاتك مع ملاك الأماكن هتلاقيها هنا في مكان واحد.</p>
+            <h2 className="favorites-h2">{en ? 'Log in to see your messages' : 'سجّل دخولك عشان تشوف رسايلك'}</h2>
+            <p className="favorites-muted">{en ? 'All your conversations with landlords will be here in one place.' : 'كل محادثاتك مع ملاك الأماكن هتلاقيها هنا في مكان واحد.'}</p>
             <button type="button" className="favorites-primary-btn" onClick={onLoginClick}>
-              تسجيل الدخول
+              {t('login')}
             </button>
           </div>
         </div>
@@ -54,16 +57,16 @@ export default function MessagesPage({
     return (
       <div className="favorites-page">
         <div className="chats-container">
-          <h1 className="favorites-h1">رسايلي</h1>
+          <h1 className="favorites-h1">{t('myMessages')}</h1>
           {chats.length === 0 ? (
             <div className="favorites-empty">
               <EmptyState kind="bell" />
-              <h2 className="favorites-h2">لسه ما بدأتش محادثات</h2>
+              <h2 className="favorites-h2">{en ? 'No conversations yet' : 'لسه ما بدأتش محادثات'}</h2>
               <p className="favorites-muted">
-                افتح أي مكان وبعتلنا رسالة للمالك، أو راسل المالك من عروضك بعد ما يوافق عليها.
+                {en ? 'Open any place and message the owner, or message from your offers once accepted.' : 'افتح أي مكان وبعتلنا رسالة للمالك، أو راسل المالك من عروضك بعد ما يوافق عليها.'}
               </p>
               <button type="button" className="favorites-primary-btn" onClick={onExplore}>
-                استكشف الأماكن
+                {en ? 'Explore places' : 'استكشف الأماكن'}
               </button>
             </div>
           ) : (
@@ -84,7 +87,7 @@ export default function MessagesPage({
                     <span className="chat-row-main">
                       <span className="chat-row-title">{thread.listingTitle}</span>
                       <span className={`chat-row-last ${thread.unread ? 'is-unread' : ''}`}>
-                        {last ? `${last.from === 'me' ? 'أنت: ' : ''}${last.text}` : 'ابدأ المحادثة'}
+                        {last ? `${last.from === 'me' ? (en ? 'You: ' : 'أنت: ') : ''}${last.text}` : (en ? 'Start the conversation' : 'ابدأ المحادثة')}
                       </span>
                     </span>
                     {last && <span className="chat-row-time">{formatChatTime(last.ts)}</span>}
@@ -109,7 +112,7 @@ export default function MessagesPage({
     <div className="favorites-page">
       <div className="chat-thread-wrap">
         <div className="chat-thread-head">
-          <button type="button" className="chat-back-btn" onClick={() => onSelectThread(null)} aria-label="رجوع لرسايلي">
+          <button type="button" className="chat-back-btn" onClick={() => onSelectThread(null)} aria-label={en ? 'Back to messages' : 'رجوع لرسايلي'}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M14 5l7 7-7 7" />
             </svg>
@@ -127,7 +130,7 @@ export default function MessagesPage({
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M12 3l7 2.5V11c0 4.8-3 7.8-7 10-4-2.2-7-5.2-7-10V5.5L12 3Z" />
           </svg>
-          خليك جوه رينتيفا، ما تحولش فلوس بره المنصة
+          {en ? 'Stay inside Rentiva — never transfer money outside the platform' : 'خليك جوه رينتيفا، ما تحولش فلوس بره المنصة'}
         </p>
 
         <div className="chat-messages" ref={scrollRef}>
@@ -147,7 +150,7 @@ export default function MessagesPage({
           <input
             type="text"
             className="chat-input"
-            placeholder="اكتب رسالتك…"
+            placeholder={en ? 'Write your message…' : 'اكتب رسالتك…'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -156,9 +159,9 @@ export default function MessagesPage({
                 send();
               }
             }}
-            aria-label="اكتب رسالتك"
+            aria-label={en ? 'Write your message' : 'اكتب رسالتك'}
           />
-          <button type="button" className="chat-send-btn" onClick={send} aria-label="ابعت الرسالة">
+          <button type="button" className="chat-send-btn" onClick={send} aria-label={en ? 'Send message' : 'ابعت الرسالة'}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
               <path d="M4 12L20 4l-4.5 16-3.8-6.2L4 12Z" />
               <path d="M11.7 13.8L20 4" />

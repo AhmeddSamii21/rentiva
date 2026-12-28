@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { EMPTY_FILTERS, type FilterState } from '../data/searchFilters';
+import { useLang } from '../data/i18n';
 
 interface Props {
   open: boolean;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export default function FiltersPanel({ open, applied, onClose, onApply, onClearAll, countFor }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [draft, setDraft] = useState<FilterState>(applied);
 
   useEffect(() => {
@@ -46,12 +49,12 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
         className="filters-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="الفلاتر"
+        aria-label={t('filters')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="filters-head">
-          <h2 className="filters-title">الفلاتر</h2>
-          <button type="button" className="filters-close" onClick={onClose} aria-label="إغلاق">
+          <h2 className="filters-title">{t('filters')}</h2>
+          <button type="button" className="filters-close" onClick={onClose} aria-label={t('close')}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path d="M5 5l14 14M19 5L5 19" />
             </svg>
@@ -60,54 +63,54 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
 
         <div className="filters-body">
           <section className="filters-section">
-            <h3 className="filters-section-title">نطاق السعر (الإيجار الشهري بالجنيه)</h3>
+            <h3 className="filters-section-title">{en ? 'Price range (monthly rent in EGP)' : 'نطاق السعر (الإيجار الشهري بالجنيه)'}</h3>
             <div className="filters-price-row">
               <label className="filters-field">
-                <span className="filters-field-label">الحد الأدنى</span>
+                <span className="filters-field-label">{en ? 'Minimum' : 'الحد الأدنى'}</span>
                 <input
                   type="text"
                   inputMode="numeric"
                   className="filters-input"
-                  placeholder="أي سعر"
+                  placeholder={en ? 'Any price' : 'أي سعر'}
                   value={draft.minPrice}
                   onChange={(e) => set({ minPrice: e.target.value })}
-                  aria-label="الحد الأدنى للسعر"
+                  aria-label={en ? 'Minimum price' : 'الحد الأدنى للسعر'}
                 />
               </label>
               <label className="filters-field">
-                <span className="filters-field-label">الحد الأقصى</span>
+                <span className="filters-field-label">{en ? 'Maximum' : 'الحد الأقصى'}</span>
                 <input
                   type="text"
                   inputMode="numeric"
                   className="filters-input"
-                  placeholder="أي سعر"
+                  placeholder={en ? 'Any price' : 'أي سعر'}
                   value={draft.maxPrice}
                   onChange={(e) => set({ maxPrice: e.target.value })}
-                  aria-label="الحد الأقصى للسعر"
+                  aria-label={en ? 'Maximum price' : 'الحد الأقصى للسعر'}
                 />
               </label>
             </div>
           </section>
 
           <section className="filters-section">
-            <h3 className="filters-section-title">المساحة</h3>
+            <h3 className="filters-section-title">{en ? 'Area' : 'المساحة'}</h3>
             <label className="filters-field">
-              <span className="filters-field-label">الحد الأدنى للمساحة (م²)</span>
+              <span className="filters-field-label">{en ? 'Minimum area (m²)' : 'الحد الأدنى للمساحة (م²)'}</span>
               <input
                 type="text"
                 inputMode="numeric"
                 className="filters-input"
-                placeholder="مثال: 50"
+                placeholder={en ? 'Example: 50' : 'مثال: 50'}
                 value={draft.minArea}
                 onChange={(e) => set({ minArea: e.target.value })}
-                aria-label="الحد الأدنى للمساحة بالمتر المربع"
+                aria-label={en ? 'Minimum area in square metres' : 'الحد الأدنى للمساحة بالمتر المربع'}
               />
             </label>
           </section>
 
           <section className="filters-section">
             <h3 className="filters-section-title">
-              درجة الموقع الدنيا: <span className="filters-slider-value">{draft.minLocationScore}</span>
+              {en ? 'Minimum location score' : 'درجة الموقع الدنيا'}: <span className="filters-slider-value">{draft.minLocationScore}</span>
             </h3>
             <input
               type="range"
@@ -117,7 +120,7 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
               step={5}
               value={draft.minLocationScore}
               onChange={(e) => set({ minLocationScore: Number(e.target.value) })}
-              aria-label="درجة الموقع الدنيا"
+              aria-label={en ? 'Minimum location score' : 'درجة الموقع الدنيا'}
             />
             <div className="filters-slider-scale" aria-hidden="true">
               <span>0</span>
@@ -127,17 +130,17 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
           </section>
 
           <section className="filters-section">
-            <h3 className="filters-section-title">التأمين</h3>
+            <h3 className="filters-section-title">{t('deposit')}</h3>
             <label className="filters-field">
-              <span className="filters-field-label">الحد الأقصى لشهور التأمين</span>
+              <span className="filters-field-label">{en ? 'Maximum deposit months' : 'الحد الأقصى لشهور التأمين'}</span>
               <input
                 type="text"
                 inputMode="numeric"
                 className="filters-input"
-                placeholder="مثال: 2"
+                placeholder={en ? 'Example: 2' : 'مثال: 2'}
                 value={draft.maxDepositMonths}
                 onChange={(e) => set({ maxDepositMonths: e.target.value })}
-                aria-label="الحد الأقصى لشهور التأمين"
+                aria-label={en ? 'Maximum deposit months' : 'الحد الأقصى لشهور التأمين'}
               />
             </label>
           </section>
@@ -145,7 +148,7 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
 
         <div className="filters-foot">
           <button type="button" className="filters-clear-btn" onClick={clear}>
-            مسح الكل
+            {en ? 'Clear all' : 'مسح الكل'}
           </button>
           <button
             type="button"
@@ -155,7 +158,7 @@ export default function FiltersPanel({ open, applied, onClose, onApply, onClearA
               onClose();
             }}
           >
-            عرض {count} مكان
+            {en ? `Show ${count} places` : `عرض ${count} مكان`}
           </button>
         </div>
       </div>

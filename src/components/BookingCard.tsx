@@ -158,7 +158,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
                   setTime('');
                 }}
                 aria-pressed={date === day.iso}
-                aria-label={`${day.weekday} ${day.dayNum} ${day.unavailable ? '— غير متاح' : ''}`}
+                aria-label={`${day.weekday} ${day.dayNum} ${day.unavailable ? (en ? '— Unavailable' : '— غير متاح') : ''}`}
               >
                 <span className="booking-day-weekday">{day.weekday}</span>
                 <strong>{day.dayNum}</strong>

@@ -760,6 +760,11 @@ export default function App() {
   };
 
   const addListing = (input: NewListingInput) => {
+    const normalized = input.title.trim().toLowerCase();
+    if (myListings.some((l) => l.title.trim().toLowerCase() === normalized)) {
+      setAppToast(lang === 'en' ? 'You already have a listing with this title' : 'عندك إعلان بنفس العنوان بالفعل');
+      return;
+    }
     const seed = input.sizeM2 * 7 + input.monthlyRent;
     const listing: MyListing = {
       id: `mine-${Date.now()}`,
@@ -779,6 +784,7 @@ export default function App() {
       badge: 'جديد',
       verifiedAt: null,
       coords: { x: 15 + (seed % 70), y: 15 + ((seed >> 3) % 70) },
+      ownerName: user?.name,
       status: 'published',
     };
     setMyListings((prev) => [...prev, listing]);
@@ -1428,6 +1434,7 @@ export default function App() {
         <HostLanding onStart={openAddListing} />
       ) : addOpen ? (
         <AddListingPage
+          existingTitles={myListings.map((l) => l.title)}
           onSubmitListing={addListing}
           onCancel={() => {
             setAddOpen(false);

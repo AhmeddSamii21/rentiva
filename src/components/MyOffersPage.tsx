@@ -1,7 +1,16 @@
 import type { DemoUser } from '../data/listings';
 import { formatNumber } from '../data/listings';
 import { STATUS_LABELS, type Offer } from '../data/offers';
+
+const STATUS_EN: Record<Offer['status'], string> = {
+  pending: 'Pending',
+  preliminary: 'Preliminary approval',
+  counter: 'Counter offer',
+  rejected: 'Rejected',
+  accepted: 'Accepted',
+};
 import EmptyState from './EmptyState';
+import { useLang } from '../data/i18n';
 
 interface Props {
   user: DemoUser | null;
@@ -28,31 +37,30 @@ export default function MyOffersPage({
   onLoginClick,
   onExplore,
 }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
+  const statusLabel = (s: Offer['status']) => en ? STATUS_EN[s] : STATUS_LABELS[s];
   return (
     <div className="favorites-page">
       <div className="favorites-container">
-        <h1 className="favorites-h1">عروضي</h1>
+        <h1 className="favorites-h1">{t('myOffers')}</h1>
 
         {!user ? (
           <div className="favorites-empty">
             <EmptyState kind="tag" />
-            <h2 className="favorites-h2">سجّل دخولك عشان تشوف عروضك</h2>
-            <p className="favorites-muted">
-              كل العروض اللي هتقدمها على الأماكن هتلاقيها هنا وحالتها أول بأول.
-            </p>
+            <h2 className="favorites-h2">{en ? 'Log in to see your offers' : 'سجّل دخولك عشان تشوف عروضك'}</h2>
+            <p className="favorites-muted">{en ? 'All offers you send will be here with live statuses.' : 'كل العروض اللي هتقدمها على الأماكن هتلاقيها هنا وحالتها أول بأول.'}</p>
             <button type="button" className="favorites-primary-btn" onClick={onLoginClick}>
-              تسجيل الدخول
+              {t('login')}
             </button>
           </div>
         ) : offers.length === 0 ? (
           <div className="favorites-empty">
             <EmptyState kind="tag" />
-            <h2 className="favorites-h2">لسه ما قدمتش عروض</h2>
-            <p className="favorites-muted">
-              افتح أي مكان وقدم عرض سعر، ورد المالك هيجيلك هنا على طول.
-            </p>
+            <h2 className="favorites-h2">{en ? 'No offers yet' : 'لسه ما قدمتش عروض'}</h2>
+            <p className="favorites-muted">{en ? 'Open any place and make an offer — the owner reply will land here.' : 'افتح أي مكان وقدم عرض سعر، ورد المالك هيجيلك هنا على طول.'}</p>
             <button type="button" className="favorites-primary-btn" onClick={onExplore}>
-              استكشف الأماكن
+              {en ? 'Explore places' : 'استكشف الأماكن'}
             </button>
           </div>
         ) : (
@@ -62,19 +70,19 @@ export default function MyOffersPage({
                 <div className="offer-card-main">
                   <p className="offer-card-title">{offer.listingTitle}</p>
                   <p className="offer-card-line">
-                    عرضي: <strong>{formatNumber(offer.amount)} ج / شهر</strong>
-                    <span className="offer-card-rent"> (الإيجار المعلن {formatNumber(offer.rent)} ج)</span>
+                    {en ? <>My offer: <strong>EGP {formatNumber(offer.amount)} / month</strong></> : <>عرضي: <strong>{formatNumber(offer.amount)} ج / شهر</strong></>}
+                    <span className="offer-card-rent"> {en ? `(Listed rent EGP ${formatNumber(offer.rent)})` : `(الإيجار المعلن ${formatNumber(offer.rent)} ج)`}</span>
                   </p>
                   {offer.status === 'counter' && offer.counterAmount && (
                     <p className="offer-card-counter">
-                      المالك رد بعرض مضاد <strong>{formatNumber(offer.counterAmount)} ج</strong>
+                      {en ? <>Owner countered at <strong>EGP {formatNumber(offer.counterAmount)}</strong></> : <>المالك رد بعرض مضاد <strong>{formatNumber(offer.counterAmount)} ج</strong></>}
                     </p>
                   )}
                   {offer.message && <p className="offer-card-message">«{offer.message}»</p>}
                 </div>
 
                 <div className="offer-card-side">
-                  <span className={`offer-status-chip is-${offer.status}`}>{STATUS_LABELS[offer.status]}</span>
+                  <span className={`offer-status-chip is-${offer.status}`}>{statusLabel(offer.status)}</span>
 
                   {offer.status === 'counter' && (
                     <div className="offer-counter-actions">
@@ -83,21 +91,21 @@ export default function MyOffersPage({
                         className="offer-accept-btn"
                         onClick={() => onAcceptCounter(offer.id)}
                       >
-                        قبول
+                        {en ? 'Accept' : 'قبول'}
                       </button>
                       <button
                         type="button"
                         className="offer-reject-btn"
                         onClick={() => onRejectCounter(offer.id)}
                       >
-                        رفض
+                        {en ? 'Reject' : 'رفض'}
                       </button>
                     </div>
                   )}
 
                   {(offer.status === 'preliminary' || offer.status === 'accepted') && (
                     <button type="button" className="offer-contract-btn" onClick={() => onChat(offer)}>
-                      راسل المالك
+                      {en ? 'Message owner' : 'راسل المالك'}
                     </button>
                   )}
 
@@ -109,7 +117,7 @@ export default function MyOffersPage({
                           className="offer-accept-btn"
                           onClick={() => onPayCommission(offer)}
                         >
-                          ادفع العمولة
+                          {en ? 'Pay commission' : 'ادفع العمولة'}
                         </button>
                       )}
                       <button
@@ -117,7 +125,7 @@ export default function MyOffersPage({
                         className="offer-contract-btn"
                         onClick={() => onOpenContract(offer)}
                       >
-                        عقد نموذجي
+                        {t('sampleContract')}
                       </button>
                     </>
                   )}

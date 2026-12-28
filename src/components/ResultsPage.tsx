@@ -11,6 +11,19 @@ import ListingCard from './ListingCard';
 import FiltersPanel from './FiltersPanel';
 import MapPanel from './MapPanel';
 import EmptyState from './EmptyState';
+import { useLang } from '../data/i18n';
+
+const CHIP_EN: Record<string, string> = {
+  all: 'All',
+  shop: 'Shops',
+  garage: 'Garages',
+  verified: 'Visit verified',
+  quality85: 'Place score 85+',
+  outdoor: 'Outdoor seating',
+  roller: 'Roller shutter',
+  access24: '24h access',
+  cameras: 'Cameras',
+};
 
 interface Props extends SelectProps {
   query: string;
@@ -52,6 +65,8 @@ export default function ResultsPage({
   onSaveAlert,
   ...selects
 }: Props) {
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [panelOpen, setPanelOpen] = useState(false);
   useEffect(() => {
     if (!mapOpen) return;
@@ -105,14 +120,14 @@ export default function ResultsPage({
         <div className="results-topbar">
           <div className="results-pill" role="search">
             <label className="search-segment">
-              <span className="search-segment-label">فين؟</span>
+              <span className="search-segment-label">{t('homeSearchLabel')}</span>
               <input
                 className="search-input"
                 type="text"
                 value={query}
                 onChange={(e) => onQueryChange(e.target.value)}
-                placeholder="كل المناطق"
-                aria-label="منطقة البحث"
+                placeholder={en ? 'All areas' : 'كل المناطق'}
+                aria-label={en ? 'Search area' : 'منطقة البحث'}
               />
             </label>
             <SearchSelects {...selects} />
@@ -122,7 +137,7 @@ export default function ResultsPage({
             type="button"
             className="results-filter-btn"
             onClick={() => setPanelOpen(true)}
-            aria-label="الفلاتر"
+            aria-label={t('filters')}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" />
@@ -133,9 +148,9 @@ export default function ResultsPage({
           </button>
         </div>
 
-        <h1 className="results-heading">{listings.length} مكان متاح</h1>
+        <h1 className="results-heading">{listings.length} {t('resultsAvailable')}</h1>
 
-        <div className="filter-chips-row" role="group" aria-label="فلاتر سريعة">
+        <div className="filter-chips-row" role="group" aria-label={en ? 'Quick filters' : 'فلاتر سريعة'}>
           {CHIP_DEFS.map((chip) => (
             <button
               key={chip.key}
@@ -144,24 +159,24 @@ export default function ResultsPage({
               onClick={() => onChipClick(chip.key)}
               aria-pressed={isChipActive(chip.key, selects.tab, chips)}
             >
-              {chip.label}
+              {en ? CHIP_EN[chip.key] ?? chip.label : chip.label}
             </button>
           ))}
         </div>
 
         <div className="results-toolbar">
           <label className="results-sort">
-            <span>الترتيب:</span>
+            <span>{t('sortBy')}</span>
             <select
               className="results-sort-select"
               value={sort}
               onChange={(e) => onSortChange(e.target.value as SortKey)}
-              aria-label="ترتيب النتائج"
+              aria-label={en ? 'Sort results' : 'ترتيب النتائج'}
             >
-              <option value="relevance">الأنسب</option>
-              <option value="cheapest">الأرخص</option>
-              <option value="expensive">الأغلى</option>
-              <option value="largest">الأكبر مساحة</option>
+              <option value="relevance">{t('sortRelevant')}</option>
+              <option value="cheapest">{t('sortCheapest')}</option>
+              <option value="expensive">{t('sortExpensive')}</option>
+              <option value="largest">{t('sortLargest')}</option>
             </select>
           </label>
 
@@ -170,7 +185,7 @@ export default function ResultsPage({
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15L6 16ZM10 21a2.2 2.2 0 0 0 4 0" />
               </svg>
-              حفظ البحث ده كتنبيه
+              {t('saveSearchAlert')}
             </button>
             <button
               type="button"
@@ -181,7 +196,7 @@ export default function ResultsPage({
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14" />
               </svg>
-              الخريطة
+              {t('map')}
             </button>
           </div>
         </div>
@@ -189,9 +204,9 @@ export default function ResultsPage({
         {listings.length === 0 ? (
           <div className="results-empty">
             <EmptyState kind="search" />
-            <p className="results-empty-title">مفيش أماكن مطابقة</p>
+            <p className="results-empty-title">{t('noMatching')}</p>
             <button type="button" className="favorites-primary-btn" onClick={onClearAll}>
-              امسح الفلاتر
+              {t('clearFilters')}
             </button>
           </div>
         ) : mapOpen ? (
@@ -212,15 +227,15 @@ export default function ResultsPage({
       </div>
 
       {mapOpen && (
-        <div className="map-sheet" role="dialog" aria-label="الخريطة">
+        <div className="map-sheet" role="dialog" aria-label={t('map')}>
           <div className="map-sheet-head">
-            <button type="button" className="map-sheet-close" onClick={() => onMapOpenChange(false)} aria-label="إغلاق الخريطة">
+            <button type="button" className="map-sheet-close" onClick={() => onMapOpenChange(false)} aria-label={en ? 'Close map' : 'إغلاق الخريطة'}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M5 5l14 14M19 5L5 19" />
               </svg>
             </button>
-            <span className="map-sheet-title">الخريطة</span>
-            <span className="map-sheet-count">{listings.length} مكان</span>
+            <span className="map-sheet-title">{t('map')}</span>
+            <span className="map-sheet-count">{listings.length} {t('resultsAvailable')}</span>
           </div>
           <div className="map-sheet-map">
             <MapPanel

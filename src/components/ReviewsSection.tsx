@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { averageStars, seedReviews, type Review } from '../data/social';
+import EmptyState from './EmptyState';
 import { useLang } from '../data/i18n';
 
 interface Props {
@@ -41,7 +42,10 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
   const [error, setError] = useState('');
   const [userReviews, setUserReviews] = useState<Review[]>(() => loadUserReviews(listingId));
 
-  const reviews = useMemo(() => [...userReviews, ...seedReviews(listingId, en ? 'en' : 'ar')], [userReviews, listingId, en]);
+  const reviews = useMemo(
+    () => [...userReviews, ...(listingId.startsWith('mine-') ? [] : seedReviews(listingId, en ? 'en' : 'ar'))],
+    [userReviews, listingId, en],
+  );
   const average = averageStars(reviews);
 
   const submit = () => {
@@ -83,6 +87,15 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
         </span>
       </div>
 
+      {reviews.length === 0 ? (
+        <div className="favorites-empty reviews-empty">
+          <EmptyState kind="heart" />
+          <h2 className="favorites-h2">{en ? 'No reviews yet' : 'لسه مفيش تقييمات'}</h2>
+          <p className="favorites-muted">
+            {en ? 'Be the first to review this place after a viewing or an offer.' : 'كن أول من يقيّم المكان بعد معاينة أو عرض.'}
+          </p>
+        </div>
+      ) : (
       <div className="reviews-list">
         {reviews.map((review) => (
           <article key={review.id} className="review-card">
@@ -100,6 +113,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
           </article>
         ))}
       </div>
+      )}
 
       {canReview ? (
         <div className="review-form">
