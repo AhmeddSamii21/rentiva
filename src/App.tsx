@@ -42,7 +42,8 @@ import {
   type PaymentRecord,
   type PlanKey,
 } from './data/money';
-import { hashFor, parseHash } from './data/route';
+import { hashFor, hasDemoAdminFlag, parseHash } from './data/route';
+import EmptyState from './components/EmptyState';
 import { scrollToTopSmooth } from './data/scrollTop';
 import SiteFooter from './components/SiteFooter';
 import { ACTIVITY_PHOTOS, FALLBACK_PHOTO } from './data/defaultPhotos';
@@ -366,6 +367,8 @@ export default function App() {
   const [paymentsOpen, setPaymentsOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  // Demo hiding only (not real security): admin shows solely with ?demo-admin=1 in the URL.
+  const [demoAdmin, setDemoAdmin] = useState<boolean>(hasDemoAdminFlag);
   const [compareOpen, setCompareOpen] = useState(false);
   const [invoicesOpen, setInvoicesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -973,7 +976,7 @@ export default function App() {
     } else if (notification.target === 'dashboard') setDashboardOpen(true);
     else if (notification.target === 'verification') setVerificationOpen(true);
     else if (notification.target === 'payments') setPaymentsOpen(true);
-    else if (notification.target === 'admin') setAdminOpen(true);
+    else if (notification.target === 'admin') { if (demoAdmin) setAdminOpen(true); }
     window.scrollTo({ top: 0 });
   };
 
@@ -994,6 +997,7 @@ export default function App() {
       badge: 'جديد',
       verifiedAt: null,
       coords: { x: 20 + (item.rent % 60), y: 20 + (item.sizeM2 % 60) },
+      ownerName: item.ownerName,
       status: 'published',
     };
     setApprovedListings((prev) => [...prev, listing]);
@@ -1039,13 +1043,15 @@ export default function App() {
     policiesOpen ? 'policies' :
     favoritesOpen ? 'favorites' :
      null,
-    selected ? selected.id : null,
+    // Keep the raw id (even when unmatched) so #/listing/zzz stays in the URL and can render "not found".
+    selectedId,
   );
   const lastHash = useRef(currentHash);
 
   useEffect(() => {
     const apply = () => {
       const { page, listingId } = parseHash(window.location.hash);
+      setDemoAdmin(hasDemoAdminFlag());
       setSelectedId(listingId);
       setOffersOpen(page === 'offers');
       setAlertsOpen(page === 'alerts');
@@ -1058,7 +1064,7 @@ export default function App() {
       setNotificationsOpen(page === 'notifications');
       setPaymentsOpen(page === 'payments');
       setPlansOpen(page === 'plans');
-      setAdminOpen(page === 'admin');
+      setAdminOpen(page === 'admin' && hasDemoAdminFlag());
       setCompareOpen(page === 'compare');
       setInvoicesOpen(page === 'invoices');
       setProfileOpen(page === 'profile');
@@ -1214,7 +1220,9 @@ export default function App() {
         ? 'alerts'
         : offersOpen
           ? 'offers'
-          : 'explore';
+          : profileOpen
+            ? 'account'
+            : 'explore';
 
   return (
     <div className="page">
@@ -1253,6 +1261,7 @@ export default function App() {
           window.scrollTo({ top: 0 });
         }}
         onOpenMessages={() => {
+          setActiveThreadId(null);
           setSelectedId(null);
           setFavoritesOpen(false);
           setResultsOpen(false);
@@ -1297,11 +1306,13 @@ export default function App() {
           window.scrollTo({ top: 0 });
         }}
         onOpenAdmin={() => {
+          if (!demoAdmin) return;
           closeAllViews();
           setSelectedId(null);
           setAdminOpen(true);
           window.scrollTo({ top: 0 });
         }}
+        showAdmin={demoAdmin}
         onOpenCompare={() => {
           closeAllViews();
           setSelectedId(null);
@@ -1547,7 +1558,7 @@ export default function App() {
           }}
           onLoginClick={() => setLoginOpen(true)}
         />
-      ) : adminOpen ? (
+      ) : adminOpen && demoAdmin ? (
         <AdminPage
           payments={payments}
           stats={{
@@ -1616,6 +1627,23 @@ export default function App() {
           onLoginClick={() => setLoginOpen(true)}
           onBackHome={() => setFavoritesOpen(false)}
         />
+      ) : selectedId ? (
+        <div className="favorites-page">
+          <div className="favorites-container">
+            <div className="favorites-empty">
+              <EmptyState kind="search" />
+              <h2 className="favorites-h2">{lang === 'en' ? 'This place was not found' : 'المكان ده مش موجود'}</h2>
+              <p className="favorites-muted">
+                {lang === 'en'
+                  ? 'The link may be old or the listing may have been removed. Head back home and browse the latest places.'
+                  : 'الرابط ممكن يكون قديم أو الإعلان اتشال. ارجع للرئيسية وتصفح أحدث الأماكن.'}
+              </p>
+              <button type="button" className="favorites-primary-btn" onClick={goHome}>
+                {lang === 'en' ? 'Back to home' : 'ارجع للرئيسية'}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : booting ? (
         <div className="skeleton-wrap" aria-hidden="true">
           {[0, 1].map((rail) => (
@@ -1795,6 +1823,7 @@ export default function App() {
           onExplore={goHome}
           onFavorites={openFavoritesView}
           onMessages={() => {
+            setActiveThreadId(null);
             setSelectedId(null);
             setFavoritesOpen(false);
             setResultsOpen(false);

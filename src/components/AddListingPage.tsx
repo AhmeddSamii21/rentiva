@@ -107,7 +107,8 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
       activity: type === 'garage' ? 'جراج عربية' : activity,
       photos,
       title: title.trim(),
-      areaText: areaText.trim() || city,
+      // Keep an empty district empty — do not fall back to the city, or titles repeat the city name.
+      areaText: areaText.trim(),
       city,
       sizeM2: Math.round(sizeM2),
       monthlyRent: Math.round(monthlyRent),

@@ -271,6 +271,11 @@ export const LISTINGS: Listing[] = [
   },
 ];
 
+/** True only for the built-in demo listings; user-created ones (mine-*, approved-*) are not demo. */
+export function isDemoListingId(id: string): boolean {
+  return LISTINGS.some((l) => l.id === id);
+}
+
 export function firstPayment(listing: Listing): number {
   return listing.monthlyRent + listing.depositMonths * listing.monthlyRent + listing.commission;
 }

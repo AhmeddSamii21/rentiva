@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { LISTINGS, firstPayment, formatNumber, type Listing } from '../data/listings';
+import { LISTINGS, firstPayment, formatNumber, isDemoListingId, type Listing } from '../data/listings';
 import ListingArt from './ListingArt';
-import { placeName } from '../data/i18n';
+import { placeLabelFor, placeName } from '../data/i18n';
 import Rail from './Rail';
 import ListingCard from './ListingCard';
 import BookingCard from './BookingCard';
@@ -97,12 +97,16 @@ interface Derived {
   locationScores: { label: string; value: number }[];
   ownerName: string;
   ownerStats: string;
-  ownerRating: number;
-  ownerRatingCount: number;
+  /** Null for user-created listings: new owners have no rating, review count or verified badge yet. */
+  ownerRating: number | null;
+  ownerRatingCount: number | null;
 }
 
 function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
   const h = hashOf(listing.id);
+  const isDemo = isDemoListingId(listing.id);
+  const rawArea = (listing.area ?? '').trim();
+  const hasDistinctArea = Boolean(rawArea && rawArea !== (listing.city ?? '').trim());
   const isShop = listing.type === 'shop';
   const frontage = `${4 + (h % 5)},${h % 10 === 0 ? '5' : '0'}`.replace(',', '.') === '4.0' ? '4' : (4 + (h % 5)).toString();
   const doorWidth = (2.4 + (h % 4) * 0.3).toFixed(1).replace('.', ',');
@@ -149,7 +153,7 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
           },
         ]
       : [
-          { icon: 'pin', title: `Easy access in ${placeName(listing.city)}`, sub: `${placeName(listing.area)} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` },
+          { icon: 'pin', title: `Easy access in ${placeName(listing.city)}`, sub: hasDistinctArea ? `${placeName(rawArea)} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` : (listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road') },
           { icon: 'door', title: 'Secure protected door', sub: `${translateFeature(listing.features[0], 'en')} · Suitable for a car or storage` },
           {
             icon: 'shield',
@@ -172,10 +176,10 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
         { label: 'Nearby competitors', value: clampPercent(100 - listing.score * 7 + (h % 9)) },
         { label: 'Accessibility', value: clampPercent(quality - (h % 8)) },
       ],
-      ownerName: listing.ownerName ?? OWNER_NAMES_EN[h % OWNER_NAMES_EN.length],
-      ownerStats: `Usually replies within ${h % 2 === 0 ? 'an hour' : 'two hours'} · ${2 + (h % 5)} other places`,
-      ownerRating: Math.round((4.2 + (h % 8) / 10) * 10) / 10,
-      ownerRatingCount: 12 + (h % 60),
+      ownerName: listing.ownerName ?? (isDemo ? OWNER_NAMES_EN[h % OWNER_NAMES_EN.length] : 'Owner'),
+      ownerStats: isDemo ? `Usually replies within ${h % 2 === 0 ? 'an hour' : 'two hours'} · ${2 + (h % 5)} other places` : '',
+      ownerRating: isDemo ? Math.round((4.2 + (h % 8) / 10) * 10) / 10 : null,
+      ownerRatingCount: isDemo ? 12 + (h % 60) : null,
     };
   }
 
@@ -209,7 +213,7 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
         },
       ]
     : [
-        { icon: 'pin', title: `دخول سهل في ${listing.city}`, sub: `${listing.area} · ${listing.features[1] ?? 'قريب من الطريق الرئيسي'}` },
+        { icon: 'pin', title: `دخول سهل في ${listing.city}`, sub: hasDistinctArea ? `${rawArea} · ${listing.features[1] ?? 'قريب من الطريق الرئيسي'}` : (listing.features[1] ?? 'قريب من الطريق الرئيسي') },
         { icon: 'door', title: 'باب آمن ومحمي', sub: `${listing.features[0]} · مناسب لعربية أو تخزين` },
         {
           icon: 'shield',
@@ -235,10 +239,10 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
     specs,
     highlights,
     locationScores,
-    ownerName: listing.ownerName ?? OWNER_NAMES[h % OWNER_NAMES.length],
-    ownerStats: `يرد عادة خلال ${h % 2 === 0 ? 'ساعة' : 'ساعتين'} · ${2 + (h % 5)} أماكن أخرى`,
-    ownerRating: Math.round((4.2 + (h % 8) / 10) * 10) / 10,
-    ownerRatingCount: 12 + (h % 60),
+    ownerName: listing.ownerName ?? (isDemo ? OWNER_NAMES[h % OWNER_NAMES.length] : 'المالك'),
+    ownerStats: isDemo ? `يرد عادة خلال ${h % 2 === 0 ? 'ساعة' : 'ساعتين'} · ${2 + (h % 5)} أماكن أخرى` : '',
+    ownerRating: isDemo ? Math.round((4.2 + (h % 8) / 10) * 10) / 10 : null,
+    ownerRatingCount: isDemo ? 12 + (h % 60) : null,
   };
 }
 
@@ -272,8 +276,9 @@ export default function DetailPage({
   const quality = Math.round(listing.score * 10);
   const kind = listing.type === 'shop' ? 'shop' : 'garage';
   const typeLabel = listing.type === 'shop' ? 'محل' : 'جراج';
-  const area = en ? placeName(listing.area) : listing.area;
-  const city = en ? placeName(listing.city) : listing.city;
+  const rawArea = (listing.area ?? '').trim();
+  const hasDistinctArea = Boolean(rawArea && rawArea !== (listing.city ?? '').trim());
+  const placeLabel = placeLabelFor(listing, lang);
   const similar = (allListings ?? LISTINGS).filter((l) => l.type === listing.type && l.id !== listing.id);
 
   useEffect(() => {
@@ -314,11 +319,15 @@ export default function DetailPage({
   };
 
   const descriptionShort = en
-    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${area}, ${city} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
-    : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.area} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
+    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${placeLabel} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
+    : hasDistinctArea
+      ? `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${rawArea} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`
+      : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
   const descriptionLong = en
-    ? `Located in ${area}, ${city}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
-    : `يقع المكان في قلب ${listing.city} بمنطقة ${listing.area}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
+    ? `Located in ${placeLabel}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
+    : hasDistinctArea
+      ? `يقع المكان في قلب ${listing.city} بمنطقة ${rawArea}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`
+      : `يقع المكان في قلب ${listing.city}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
 
   const shareIcon = (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -444,7 +453,7 @@ export default function DetailPage({
           <div className="detail-content">
             <section className="detail-section detail-first-section">
               <h2 className="detail-h2">
-                {en ? `${kind === 'shop' ? 'Shop' : 'Garage'} in ${area}, ${city}` : `${typeLabel} في ${listing.area}، ${listing.city}`}
+                {en ? `${kind === 'shop' ? 'Shop' : 'Garage'} in ${placeLabel}` : `${typeLabel} في ${placeLabel}`}
               </h2>
               <p className="detail-meta">
                 {formatNumber(listing.sizeM2)} {en ? 'm²' : 'م²'} · {d.frontageOrDoor} · {d.finishing}
@@ -535,10 +544,14 @@ export default function DetailPage({
                 </span>
                 <div className="owner-info">
                   <p className="owner-name">{d.ownerName}</p>
-                  <p className="owner-verified">{t('verifiedHost')}</p>
-                  <p className="owner-stats">
-                    ★ {d.ownerRating.toFixed(1)} ({d.ownerRatingCount} {en ? 'reviews' : 'تقييم'}) · {d.ownerStats}
-                  </p>
+                  {d.ownerRating !== null && d.ownerRatingCount !== null && (
+                    <>
+                      <p className="owner-verified">{t('verifiedHost')}</p>
+                      <p className="owner-stats">
+                        ★ {d.ownerRating.toFixed(1)} ({d.ownerRatingCount} {en ? 'reviews' : 'تقييم'}) · {d.ownerStats}
+                      </p>
+                    </>
+                  )}
                 </div>
                 <button
                   type="button"

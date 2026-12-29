@@ -60,6 +60,8 @@ interface Props {
   onOpenPayments: () => void;
   onOpenPlans: () => void;
   onOpenAdmin: () => void;
+  /** Admin menu entry is only shown with ?demo-admin=1 (demo hiding, not real security). */
+  showAdmin?: boolean;
   onOpenCompare: () => void;
   onOpenInvoices: () => void;
   onOpenProfile: () => void;
@@ -95,6 +97,7 @@ export default function Header({
   onOpenPayments,
   onOpenPlans,
   onOpenAdmin,
+  showAdmin = false,
   onOpenCompare,
   onOpenInvoices,
   onOpenProfile,
@@ -447,18 +450,20 @@ export default function Header({
                   <span>{t('inviteOwner')}</span>
                 </button>
 
-                <button
-                  type="button"
-                  className="menu-row"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    onOpenAdmin();
-                  }}
-                >
-                  <span>{t('adminPanel')}</span>
-                  <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
-                </button>
+                {showAdmin && (
+                  <button
+                    type="button"
+                    className="menu-row"
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      onOpenAdmin();
+                    }}
+                  >
+                    <span>{t('adminPanel')}</span>
+                    <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
+                  </button>
+                )}
 
                 <p className="menu-group">{lang === 'en' ? 'Account' : 'الحساب'}</p>
 

@@ -603,8 +603,8 @@ button {
 /* ---- Small screens ---- */
 @media (max-width: 639px) {
   .header-inner {
-    gap: 6px;
-    padding: 8px 12px;
+    gap: 4px;
+    padding: 8px 6px;
   }
 
   .logo {
@@ -612,7 +612,7 @@ button {
   }
 
   .header-tabs {
-    gap: 10px;
+    gap: 8px;
   }
 
   .header-tab svg {
@@ -1420,8 +1420,10 @@ html.dark .booking-error {
 .detail-toast {
   position: fixed;
   bottom: 24px;
-  inset-inline-start: 50%;
-  transform: translateX(50%);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
   background: var(--ink);
   color: var(--bg);
   font-size: 14.5px;
@@ -3361,11 +3363,11 @@ textarea:focus-visible {
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(50%, 14px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translate(50%, 0);
+    transform: translateY(0);
   }
 }
 
@@ -3547,6 +3549,7 @@ textarea:focus-visible {
 
   .mobile-nav-item {
     flex: 1;
+    min-width: 0;
     min-height: 44px;
     display: flex;
     flex-direction: column;
@@ -3561,6 +3564,13 @@ textarea:focus-visible {
 
   .mobile-nav-item.is-active {
     color: var(--primary);
+  }
+
+  .mobile-nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .page-body,
@@ -4958,6 +4968,7 @@ html.dark .review-submit-btn {
 
 .notifications-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;

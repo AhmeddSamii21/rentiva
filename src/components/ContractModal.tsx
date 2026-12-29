@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatNumber, type Listing } from '../data/listings';
-import { activityName, placeNameFor, useLang } from '../data/i18n';
+import { activityName, placeLabelFor, useLang } from '../data/i18n';
 
 interface Props {
   listing: Listing | null;
@@ -265,8 +265,8 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
 
           <p className="contract-line">
             {en
-              ? <>The parties agreed to lease a {typeLabel} at: {listing.title} — {placeNameFor(listing.area, lang)}, {placeNameFor(listing.city, lang)}, measuring {formatNumber(listing.sizeM2)} m², for use in activity: {activityName(listing.activity, lang)}.</>
-              : <>اتفق الطرفان على إيجار {typeLabel} بعنوان: {listing.title} — {listing.area}، {listing.city}، بمساحة {formatNumber(listing.sizeM2)} م²، وذلك للاستخدام في نشاط: {listing.activity}.</>}
+              ? <>The parties agreed to lease a {typeLabel} at: {listing.title} — {placeLabelFor(listing, lang)}, measuring {formatNumber(listing.sizeM2)} m², for use in activity: {activityName(listing.activity, lang)}.</>
+              : <>اتفق الطرفان على إيجار {typeLabel} بعنوان: {listing.title} — {placeLabelFor(listing, lang)}، بمساحة {formatNumber(listing.sizeM2)} م²، وذلك للاستخدام في نشاط: {listing.activity}.</>}
           </p>
 
           <ul className="contract-facts">

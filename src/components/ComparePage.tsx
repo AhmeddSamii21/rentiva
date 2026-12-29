@@ -3,7 +3,7 @@ import { firstPayment, formatNumber, type Listing } from '../data/listings';
 import { locationScore } from '../data/searchFilters';
 import ListingArt from './ListingArt';
 import { photosFor } from '../data/defaultPhotos';
-import { activityName, formatMoney, placeNameFor, translateFeature, translateVerifiedAt, useLang } from '../data/i18n';
+import { activityName, formatMoney, placeLabelFor, translateFeature, translateVerifiedAt, useLang } from '../data/i18n';
 import { shareOrCopy } from '../data/share';
 
 interface BarProps {
@@ -80,8 +80,8 @@ export default function ComparePage({ listings, featuredIds, onRemove, onClear, 
 
   const shareComparison = async () => {
     const text = en
-      ? `Rentiva place comparison:\n${listings.map((l) => `• ${titleOf(l)} — EGP ${formatNumber(l.monthlyRent)}/month (${placeNameFor(l.area, lang)}, ${placeNameFor(l.city, lang)})`).join('\n')}`
-      : `مقارنة أماكن على رينتيفا:\n${listings.map((l) => `• ${l.title} — ${formatNumber(l.monthlyRent)} ج/شهر (${l.area}، ${l.city})`).join('\n')}`;
+      ? `Rentiva place comparison:\n${listings.map((l) => `• ${titleOf(l)} — EGP ${formatNumber(l.monthlyRent)}/month (${placeLabelFor(l, lang)})`).join('\n')}`
+      : `مقارنة أماكن على رينتيفا:\n${listings.map((l) => `• ${l.title} — ${formatNumber(l.monthlyRent)} ج/شهر (${placeLabelFor(l, lang)})`).join('\n')}`;
     const result = await shareOrCopy(en ? 'Rentiva comparison' : 'مقارنة رينتيفا', text);
     const msg =
       result === 'copied'
@@ -137,7 +137,7 @@ export default function ComparePage({ listings, featuredIds, onRemove, onClear, 
     },
     {
       label: en ? 'Area' : 'المنطقة',
-      values: listings.map((l) => (en ? `${placeNameFor(l.area, lang)}, ${placeNameFor(l.city, lang)}` : `${l.area}، ${l.city}`)),
+      values: listings.map((l) => placeLabelFor(l, lang)),
     },
     {
       label: en ? 'Price per m²' : 'السعر لكل متر',

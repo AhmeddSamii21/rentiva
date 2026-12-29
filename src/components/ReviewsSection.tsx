@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { averageStars, seedReviews, type Review } from '../data/social';
+import { isDemoListingId } from '../data/listings';
 import EmptyState from './EmptyState';
 import { useLang } from '../data/i18n';
 
@@ -44,7 +45,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
   const [userReviews, setUserReviews] = useState<Review[]>(() => loadUserReviews(listingId));
 
   const reviews = useMemo(
-    () => [...userReviews, ...(listingId.startsWith('mine-') ? [] : seedReviews(listingId, en ? 'en' : 'ar'))],
+    () => [...userReviews, ...(isDemoListingId(listingId) ? seedReviews(listingId, en ? 'en' : 'ar') : [])],
     [userReviews, listingId, en],
   );
   const average = averageStars(reviews);

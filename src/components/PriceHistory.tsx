@@ -1,4 +1,4 @@
-import { formatNumber, type Listing } from '../data/listings';
+import { formatNumber, isDemoListingId, type Listing } from '../data/listings';
 import { useLang } from '../data/i18n';
 
 const MONTHS = ['يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -10,7 +10,7 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
   const en = lang === 'en';
   const months = en ? MONTHS_EN : MONTHS;
 
-  if (listing.id.startsWith('mine-')) {
+  if (!isDemoListingId(listing.id)) {
     return (
       <section className="detail-section">
         <div className="price-history-head">

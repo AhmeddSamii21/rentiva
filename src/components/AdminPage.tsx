@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatNumber, LISTINGS, type ListingType } from '../data/listings';
 import type { PaymentRecord } from '../data/money';
-import { placeNameFor, useLang } from '../data/i18n';
+import { placeLabelFor, useLang } from '../data/i18n';
 
 const REASON_EN: Record<string, string> = {
   'سعر وهمي': 'Fake price',
@@ -177,7 +177,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                     <p className="dash-row-title">{item.title}</p>
                     <p className="dash-row-meta">
                       {item.type === 'shop' ? (en ? 'Shop' : 'محل') : en ? 'Garage' : 'جراج'} · {en ? `EGP ${formatNumber(item.rent)} / month` : `${formatNumber(item.rent)} ج / شهر`} ·{' '}
-                      {en ? `${formatNumber(item.sizeM2)} m²` : `${formatNumber(item.sizeM2)} م²`} · {en ? `${placeNameFor(item.area, lang)}, ${placeNameFor(item.city, lang)}` : `${item.area}، ${item.city}`} · {en ? 'Owner: ' : 'المالك: '}{item.ownerName}
+                      {en ? `${formatNumber(item.sizeM2)} m²` : `${formatNumber(item.sizeM2)} م²`} · {placeLabelFor(item, lang)} · {en ? 'Owner: ' : 'المالك: '}{item.ownerName}
                     </p>
                   </div>
                   <div className="offer-counter-actions">

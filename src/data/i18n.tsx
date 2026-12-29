@@ -227,6 +227,16 @@ export function placeNameFor(name: string, lang: Lang): string {
   return lang === 'en' ? placeName(name) : name;
 }
 
+/** "area، city" but never repeats the city when the district is empty or equal to it. */
+export function placeLabelFor(place: { area: string; city: string }, lang: Lang): string {
+  const area = (place.area ?? '').trim();
+  const city = (place.city ?? '').trim();
+  const areaShown = area && area !== city ? placeNameFor(area, lang) : '';
+  const cityShown = city ? placeNameFor(city, lang) : '';
+  if (areaShown && cityShown) return lang === 'en' ? `${areaShown}, ${cityShown}` : `${areaShown}، ${cityShown}`;
+  return cityShown || areaShown;
+}
+
 const MONTH_EN: Record<string, string> = {
   'يناير': 'January',
   'فبراير': 'February',
