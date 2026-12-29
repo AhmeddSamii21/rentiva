@@ -65,6 +65,7 @@ import {
 } from './data/offers';
 
 const FAVOURITES_KEY = 'rentiva-favourites';
+const RECENT_KEY = 'rentiva-recent';
 const THEME_KEY = 'rentiva-theme';
 const USER_KEY = 'rentiva-user';
 const ALERTS_KEY = 'rentiva-alerts';
@@ -333,11 +334,24 @@ function loadFavourites(): string[] {
   }
 }
 
+function loadRecentIds(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed)
+      ? [...new Set(parsed.filter((id): id is string => typeof id === 'string'))].slice(0, 8)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const [tab, setTab] = useState<TabKey>('all');
   const [activity, setActivity] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [favourites, setFavourites] = useState<string[]>(loadFavourites);
+  const [recentIds, setRecentIds] = useState<string[]>(loadRecentIds);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [user, setUser] = useState<DemoUser | null>(loadUser);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -1019,6 +1033,24 @@ export default function App() {
   const empty = filtered.length === 0;
 
   const selected = selectedId ? allListings.find((l) => l.id === selectedId) ?? null : null;
+  const recentListings = recentIds.flatMap((id) => {
+    const listing = allListings.find((l) => l.id === id);
+    return listing && (tab === 'all' || listing.type === tab) ? [listing] : [];
+  });
+
+  useEffect(() => {
+    if (!selected || selected.id !== selectedId) return;
+    const next = [selected.id, ...recentIds.filter((id) => id !== selected.id)].slice(0, 8);
+    if (next.length !== recentIds.length || !next.every((id, index) => id === recentIds[index])) {
+      setRecentIds(next);
+    }
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch {
+      /* التخزين المحلي غير متاح */
+    }
+  }, [selectedId, selected, recentIds]);
+
   const openListing = (listing: Listing) => setSelectedId(listing.id);
 
   // Keep the URL and the visible page in sync, so Back, Forward and refresh work.
@@ -1793,6 +1825,20 @@ export default function App() {
         </Rail>
 
         <div key={tab} className="tab-content">
+          {recentListings.length > 0 && (
+            <Rail title={lang === 'en' ? 'Recently viewed' : 'شوفت مؤخراً'}>
+              {recentListings.map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  favourite={favourites.includes(l.id)}
+                  onToggleFavourite={toggleFavourite}
+                  onOpen={openListing}
+                />
+              ))}
+            </Rail>
+          )}
+
           {shops.length > 0 && (
             <Rail title={t('railShopsOct')}>
               {shops.map((l) => (
