@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import SceneArt from './SceneArt';
+import { MENU_STORE_PHOTO } from '../data/defaultPhotos';
 import type { DemoUser } from '../data/listings';
 import { useLang, type Lang } from '../data/i18n';
 
@@ -140,11 +140,11 @@ export default function Header({
   return (
     <header className="site-header">
       <div className="header-inner">
-        <button type="button" className="logo" onClick={onLogoClick} aria-label="رينتيفا — الصفحة الرئيسية">
+        <button type="button" className="logo" onClick={onLogoClick} aria-label={lang === 'en' ? 'Rentiva — home page' : 'رينتيفا — الصفحة الرئيسية'}>
           Rentiva
         </button>
 
-        <nav className="header-tabs" aria-label="تصنيفات الأماكن">
+        <nav className="header-tabs" aria-label={lang === 'en' ? 'Place categories' : 'تصنيفات الأماكن'}>
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -245,7 +245,7 @@ export default function Header({
                     <circle cx="12" cy="12" r="9" />
                     <path d="M3 12h18M12 3c2.7 2.5 4 5.6 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.6-4-9s1.3-6.5 4-9Z" />
                   </svg>
-                  <span>العربية (مصر)</span>
+                  <span>{lang === 'en' ? 'Arabic (Egypt)' : 'العربية (مصر)'}</span>
                   {lang === 'ar' && <span className="menu-lang-check" aria-hidden="true">✓</span>}
                 </button>
 
@@ -293,7 +293,7 @@ export default function Header({
                     <small>{lang === 'en' ? 'Easy to start and earn from your place' : 'سهل تبدأ وتكسب من مكانك'}</small>
                   </span>
                   <span className="menu-store-art" aria-hidden="true">
-                    <SceneArt kind="shop" seed="menu-store" />
+                    <img src={MENU_STORE_PHOTO} alt="" loading="lazy" />
                   </span>
                 </button>
 
@@ -409,7 +409,7 @@ export default function Header({
                   <span>{t('myInvoices')}</span>
                 </button>
 
-                <button type="button" className="menu-row" role="menuitem" onClick={act('اتنسخ رابط دعوة مالك مكان')}>
+                <button type="button" className="menu-row" role="menuitem" onClick={act(lang === 'en' ? 'Landlord invite link copied' : 'اتنسخ رابط دعوة مالك مكان')}>
                   <span>{t('inviteOwner')}</span>
                 </button>
 
@@ -522,7 +522,7 @@ export default function Header({
                       onLoginClick();
                     }}
                   >
-                    <span>تسجيل الدخول</span>
+                    <span>{t('login')}</span>
                   </button>
                 )}
               </div>

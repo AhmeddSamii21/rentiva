@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { firstPayment, formatNumber, type Listing } from '../data/listings';
 import ListingArt from './ListingArt';
+import { photosFor } from '../data/defaultPhotos';
 import { COMPARE_EVENT, loadCompareIds, toggleCompareId } from '../data/compare';
-import { translateFeature, useLang } from '../data/i18n';
+import { translateFeature, translateVerifiedAt, useLang } from '../data/i18n';
 
 interface Props {
   listing: Listing;
@@ -29,6 +30,12 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
   const featured = isFeaturedListing(listing.id);
   const showOriginalBadge = listing.badge && !(featured && listing.badge === 'مميز');
   const [inCompare, setInCompare] = useState(() => loadCompareIds().includes(listing.id));
+  const photoCount = photosFor(listing).length;
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const stepPhoto = (dir: 1 | -1) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPhotoIndex((i) => (photoCount > 0 ? ((i + dir) % photoCount + photoCount) % photoCount : 0));
+  };
 
   useEffect(() => {
     const sync = () => setInCompare(loadCompareIds().includes(listing.id));
@@ -41,12 +48,32 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
       onClick={onOpen ? () => onOpen(listing) : undefined}
     >
       <div className="listing-photo">
-        <ListingArt listing={listing} index={0} seed={listing.id} />
+        <ListingArt listing={listing} index={photoIndex} seed={listing.id} />
+        {photoCount > 1 && (
+          <>
+            <button
+              type="button"
+              className="carousel-arrow is-prev"
+              onClick={stepPhoto(-1)}
+              aria-label={t('previousPhoto')}
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <button
+              type="button"
+              className="carousel-arrow is-next"
+              onClick={stepPhoto(1)}
+              aria-label={t('nextPhoto')}
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </>
+        )}
         {(featured || showOriginalBadge) && (
           <span className="photo-badges">
             {featured && <span className="photo-badge is-amber">{t('featured')}</span>}
             {showOriginalBadge && (
-              <span className="photo-badge" title={listing.verifiedAt ?? undefined}>{lang === 'en' ? (listing.badge === 'مميز' ? t('featured') : listing.badge === 'جديد' ? t('newBadge') : listing.badge === 'موثّق بزيارة' ? t('verifiedVisit') : listing.badge) : listing.badge}</span>
+              <span className="photo-badge" title={listing.verifiedAt ? translateVerifiedAt(listing.verifiedAt, lang) : undefined}>{lang === 'en' ? (listing.badge === 'مميز' ? t('featured') : listing.badge === 'جديد' ? t('newBadge') : listing.badge === 'موثّق بزيارة' ? t('verifiedVisit') : listing.badge) : listing.badge}</span>
             )}
           </span>
         )}
@@ -57,17 +84,10 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
             e.stopPropagation();
             onToggleFavourite(listing.id);
           }}
-          aria-label={favourite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+          aria-label={favourite ? t('removeFavorite') : t('addFavorite')}
           aria-pressed={favourite}
         >
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path
-              d="M12 20.7C6.4 16.9 3 13.6 3 9.8 3 6.9 5.2 4.8 8 4.8c1.7 0 3.2.9 4 2.2.8-1.3 2.3-2.2 4-2.2 2.8 0 5 2.1 5 5 0 3.8-3.4 7.1-9 10.9Z"
-              fill={favourite ? '#E31C5F' : 'rgba(0,0,0,0.35)'}
-              stroke="#FFFFFF"
-              strokeWidth="1.6"
-            />
-          </svg>
+          <span className="heart-glyph" aria-hidden="true">♥</span>
         </button>
         <button
           type="button"
@@ -78,15 +98,17 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
             if (result.result === 'full') window.dispatchEvent(new Event('rentiva-compare-full'));
           }}
           aria-pressed={inCompare}
-          aria-label={inCompare ? 'إزالة من المقارنة' : 'إضافة للمقارنة'}
+          aria-label={inCompare ? t('removeCompare') : t('addCompare')}
         >
-          {inCompare ? (lang === 'en' ? 'In compare' : 'في المقارنة') : t('compare')}
+          {inCompare ? t('inCompare') : t('compare')}
         </button>
-        <div className="carousel-dots" aria-hidden="true">
-          <span className="dot" />
-          <span className="dot is-active" />
-          <span className="dot" />
-        </div>
+        {photoCount > 1 && (
+          <div className="carousel-dots" aria-hidden="true">
+            {Array.from({ length: photoCount }).map((_, i) => (
+              <span key={i} className={`dot ${i === photoIndex % photoCount ? 'is-active' : ''}`} />
+            ))}
+          </div>
+        )}
       </div>
       <div className="listing-meta">
         <div className="listing-title-row">

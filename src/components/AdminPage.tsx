@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { formatNumber, LISTINGS, type ListingType } from '../data/listings';
 import type { PaymentRecord } from '../data/money';
+import { placeNameFor, useLang } from '../data/i18n';
+
+const REASON_EN: Record<string, string> = {
+  'سعر وهمي': 'Fake price',
+  'صور مش حقيقية': 'Fake photos',
+  'مكان مش موجود': 'Place does not exist',
+  'طلب تحويل بره المنصة': 'Asked to pay outside the platform',
+  'غير ذلك': 'Other',
+};
 
 export interface PendingListing {
   id: string;
@@ -55,6 +64,8 @@ interface Props {
 }
 
 export default function AdminPage({ payments, stats, onApproveListing, onConfirmPayment, onRejectPayment }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const [tab, setTab] = useState<TabKey>('listings');
 
   const [pendingListings, setPendingListings] = useState<PendingListing[]>(() =>
@@ -122,25 +133,25 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
   }, [reports]);
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: 'listings', label: 'إعلانات' },
-    { key: 'verifications', label: 'توثيقات' },
-    { key: 'reports', label: 'بلاغات' },
-    { key: 'payments', label: 'مدفوعات' },
-    { key: 'stats', label: 'إحصائيات' },
+    { key: 'listings', label: en ? 'Listings' : 'إعلانات' },
+    { key: 'verifications', label: en ? 'Verifications' : 'توثيقات' },
+    { key: 'reports', label: en ? 'Reports' : 'بلاغات' },
+    { key: 'payments', label: en ? 'Payments' : 'مدفوعات' },
+    { key: 'stats', label: en ? 'Stats' : 'إحصائيات' },
   ];
 
   return (
     <div className="favorites-page">
       <div className="admin-container">
         <div className="admin-head">
-          <h1 className="favorites-h1 admin-h1">لوحة الأدمن</h1>
-          <span className="admin-demo-chip">وضع تجريبي</span>
+          <h1 className="favorites-h1 admin-h1">{en ? 'Admin panel' : 'لوحة الأدمن'}</h1>
+          <span className="admin-demo-chip">{en ? 'Demo mode' : 'وضع تجريبي'}</span>
         </div>
         <p className="favorites-muted admin-intro">
-          لوحة تجريبية للعرض — كل العناصر والطلبات المعروضة بيانات توضيحية.
+          {en ? 'Demo panel for display — every item and request shown is illustrative data.' : 'لوحة تجريبية للعرض — كل العناصر والطلبات المعروضة بيانات توضيحية.'}
         </p>
 
-        <div className="admin-tabs" role="tablist" aria-label="أقسام الأدمن">
+        <div className="admin-tabs" role="tablist" aria-label={en ? 'Admin sections' : 'أقسام الأدمن'}>
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -158,15 +169,15 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
         {tab === 'listings' && (
           <div className="dashboard-list">
             {pendingListings.length === 0 ? (
-              <p className="favorites-muted">ما فيش إعلانات قيد المراجعة دلوقتي.</p>
+              <p className="favorites-muted">{en ? 'No listings under review right now.' : 'ما فيش إعلانات قيد المراجعة دلوقتي.'}</p>
             ) : (
               pendingListings.map((item) => (
                 <article key={item.id} className="dash-row-card">
                   <div className="dash-row-main">
                     <p className="dash-row-title">{item.title}</p>
                     <p className="dash-row-meta">
-                      {item.type === 'shop' ? 'محل' : 'جراج'} · {formatNumber(item.rent)} ج / شهر ·{' '}
-                      {formatNumber(item.sizeM2)} م² · {item.area}، {item.city} · المالك: {item.ownerName}
+                      {item.type === 'shop' ? (en ? 'Shop' : 'محل') : en ? 'Garage' : 'جراج'} · {en ? `EGP ${formatNumber(item.rent)} / month` : `${formatNumber(item.rent)} ج / شهر`} ·{' '}
+                      {en ? `${formatNumber(item.sizeM2)} m²` : `${formatNumber(item.sizeM2)} م²`} · {en ? `${placeNameFor(item.area, lang)}, ${placeNameFor(item.city, lang)}` : `${item.area}، ${item.city}`} · {en ? 'Owner: ' : 'المالك: '}{item.ownerName}
                     </p>
                   </div>
                   <div className="offer-counter-actions">
@@ -178,14 +189,14 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                         setPendingListings((prev) => prev.filter((p) => p.id !== item.id));
                       }}
                     >
-                      موافقة ونشر
+                      {en ? 'Approve & publish' : 'موافقة ونشر'}
                     </button>
                     <button
                       type="button"
                       className="offer-reject-btn"
                       onClick={() => setPendingListings((prev) => prev.filter((p) => p.id !== item.id))}
                     >
-                      رفض
+                      {en ? 'Reject' : 'رفض'}
                     </button>
                   </div>
                 </article>
@@ -201,7 +212,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                 <div className="dash-row-main">
                   <p className="dash-row-title">{item.name}</p>
                   <p className="dash-row-meta">
-                    {item.role === 'owner' ? 'مالك' : 'مستأجر'} · الرقم القومي: {item.maskedId}
+                    {item.role === 'owner' ? (en ? 'Landlord' : 'مالك') : en ? 'Tenant' : 'مستأجر'} · {en ? 'National ID: ' : 'الرقم القومي: '}{item.maskedId}
                   </p>
                 </div>
                 <div className="dash-row-side">
@@ -210,7 +221,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                       item.status === 'pending' ? 'is-counter' : item.status === 'verified' ? 'is-preliminary' : 'is-rejected'
                     }`}
                   >
-                    {item.status === 'pending' ? 'قيد المراجعة' : item.status === 'verified' ? 'موثّق' : 'مرفوض'}
+                    {item.status === 'pending' ? (en ? 'Under review' : 'قيد المراجعة') : item.status === 'verified' ? (en ? 'Verified' : 'موثّق') : en ? 'Rejected' : 'مرفوض'}
                   </span>
                   {item.status === 'pending' && (
                     <div className="offer-counter-actions">
@@ -223,7 +234,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                           )
                         }
                       >
-                        اعتماد
+                        {en ? 'Approve' : 'اعتماد'}
                       </button>
                       <button
                         type="button"
@@ -234,7 +245,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                           )
                         }
                       >
-                        رفض
+                        {en ? 'Reject' : 'رفض'}
                       </button>
                     </div>
                   )}
@@ -247,14 +258,14 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
         {tab === 'reports' && (
           <div className="dashboard-list">
             {reports.length === 0 ? (
-              <p className="favorites-muted">ما فيش بلاغات حالياً.</p>
+              <p className="favorites-muted">{en ? 'No reports right now.' : 'ما فيش بلاغات حالياً.'}</p>
             ) : (
               reports.map((report) => (
                 <article key={report.id} className="dash-row-card">
                   <div className="dash-row-main">
                     <p className="dash-row-title">{report.listingTitle}</p>
                     <p className="dash-row-meta">
-                      السبب: {report.reason}
+                      {en ? 'Reason: ' : 'السبب: '}{en ? REASON_EN[report.reason] ?? report.reason : report.reason}
                       {report.note ? ` · ${report.note}` : ''}
                     </p>
                   </div>
@@ -264,7 +275,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                         report.status === 'pending' ? 'is-counter' : report.status === 'resolved' ? 'is-preliminary' : 'is-pending'
                       }`}
                     >
-                      {report.status === 'pending' ? 'قيد المراجعة' : report.status === 'resolved' ? 'تم الحل' : 'تم التجاهل'}
+                      {report.status === 'pending' ? (en ? 'Under review' : 'قيد المراجعة') : report.status === 'resolved' ? (en ? 'Resolved' : 'تم الحل') : en ? 'Dismissed' : 'تم التجاهل'}
                     </span>
                     {report.status === 'pending' && (
                       <div className="offer-counter-actions">
@@ -277,7 +288,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                             )
                           }
                         >
-                          تم الحل
+                          {en ? 'Resolve' : 'تم الحل'}
                         </button>
                         <button
                           type="button"
@@ -288,7 +299,7 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                             )
                           }
                         >
-                          تجاهل
+                          {en ? 'Dismiss' : 'تجاهل'}
                         </button>
                       </div>
                     )}
@@ -302,14 +313,14 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
         {tab === 'payments' && (
           <div className="dashboard-list">
             {payments.length === 0 ? (
-              <p className="favorites-muted">ما فيش مدفوعات مسجلة لسه.</p>
+              <p className="favorites-muted">{en ? 'No payments recorded yet.' : 'ما فيش مدفوعات مسجلة لسه.'}</p>
             ) : (
               payments.map((payment) => (
                 <article key={payment.id} className="dash-row-card">
                   <div className="dash-row-main">
                     <p className="dash-row-title">{payment.label}</p>
                     <p className="dash-row-meta">
-                      {formatNumber(payment.amount)} ج · {payment.receiptName || 'بدون إيصال مرفوع'}
+                      {en ? `EGP ${formatNumber(payment.amount)}` : `${formatNumber(payment.amount)} ج`} · {payment.receiptName || (en ? 'No receipt uploaded' : 'بدون إيصال مرفوع')}
                     </p>
                   </div>
                   <div className="dash-row-side">
@@ -322,15 +333,15 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
                             : 'is-rejected'
                       }`}
                     >
-                      {payment.status === 'pending' ? 'قيد التأكيد' : payment.status === 'confirmed' ? 'تم الدفع' : 'مرفوض'}
+                      {payment.status === 'pending' ? (en ? 'Pending confirmation' : 'قيد التأكيد') : payment.status === 'confirmed' ? (en ? 'Paid' : 'تم الدفع') : en ? 'Rejected' : 'مرفوض'}
                     </span>
                     {payment.status === 'pending' && (
                       <div className="offer-counter-actions">
                         <button type="button" className="offer-accept-btn" onClick={() => onConfirmPayment(payment.id)}>
-                          تأكيد
+                          {en ? 'Confirm' : 'تأكيد'}
                         </button>
                         <button type="button" className="offer-reject-btn" onClick={() => onRejectPayment(payment.id)}>
-                          رفض
+                          {en ? 'Reject' : 'رفض'}
                         </button>
                       </div>
                     )}
@@ -344,24 +355,24 @@ export default function AdminPage({ payments, stats, onApproveListing, onConfirm
         {tab === 'stats' && (
           <div className="dashboard-stats admin-stats">
             <div className="dashboard-stat-card">
-              <span className="dashboard-stat-label">إعلانات</span>
+              <span className="dashboard-stat-label">{en ? 'Listings' : 'إعلانات'}</span>
               <span className="dashboard-stat-value">{stats.listings}</span>
-              <span className="dashboard-stat-sub">إجمالي المنشور والمنتظر</span>
+              <span className="dashboard-stat-sub">{en ? 'Published + pending total' : 'إجمالي المنشور والمنتظر'}</span>
             </div>
             <div className="dashboard-stat-card">
-              <span className="dashboard-stat-label">مستخدمين تجريبي</span>
+              <span className="dashboard-stat-label">{en ? 'Demo users' : 'مستخدمين تجريبي'}</span>
               <span className="dashboard-stat-value">{formatNumber(stats.users)}</span>
-              <span className="dashboard-stat-sub">رقم تجريبي للتوضيح</span>
+              <span className="dashboard-stat-sub">{en ? 'Demo number, for illustration' : 'رقم تجريبي للتوضيح'}</span>
             </div>
             <div className="dashboard-stat-card">
-              <span className="dashboard-stat-label">عروض</span>
+              <span className="dashboard-stat-label">{en ? 'Offers' : 'عروض'}</span>
               <span className="dashboard-stat-value">{stats.offers}</span>
-              <span className="dashboard-stat-sub">عروض مقدمة في المنصة</span>
+              <span className="dashboard-stat-sub">{en ? 'Offers made on the platform' : 'عروض مقدمة في المنصة'}</span>
             </div>
             <div className="dashboard-stat-card">
-              <span className="dashboard-stat-label">إيراد تجريبي</span>
-              <span className="dashboard-stat-value">{formatNumber(stats.revenue)} ج</span>
-              <span className="dashboard-stat-sub">من المدفوعات المؤكدة التجريبية</span>
+              <span className="dashboard-stat-label">{en ? 'Demo revenue' : 'إيراد تجريبي'}</span>
+              <span className="dashboard-stat-value">{en ? `EGP ${formatNumber(stats.revenue)}` : `${formatNumber(stats.revenue)} ج`}</span>
+              <span className="dashboard-stat-sub">{en ? 'From confirmed demo payments' : 'من المدفوعات المؤكدة التجريبية'}</span>
             </div>
           </div>
         )}

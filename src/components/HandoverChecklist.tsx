@@ -56,7 +56,7 @@ export default function HandoverChecklist({ listingId }: { listingId: string }) 
       </div>
 
       <div className="checklist-progress-row">
-        <div className="checklist-progress-track" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={ITEMS.length} aria-label="تقدم قائمة الاستلام">
+        <div className="checklist-progress-track" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={ITEMS.length} aria-label={en ? 'Handover checklist progress' : 'تقدم قائمة الاستلام'}>
           <div className="checklist-progress-fill" style={{ width: `${pct}%` }} />
         </div>
         <span className="checklist-progress-label">

@@ -90,7 +90,7 @@ export default function MessagesPage({
                         {last ? `${last.from === 'me' ? (en ? 'You: ' : 'أنت: ') : ''}${last.text}` : (en ? 'Start the conversation' : 'ابدأ المحادثة')}
                       </span>
                     </span>
-                    {last && <span className="chat-row-time">{formatChatTime(last.ts)}</span>}
+                    {last && <span className="chat-row-time">{formatChatTime(last.ts, lang)}</span>}
                   </button>
                 );
               })}
@@ -114,7 +114,7 @@ export default function MessagesPage({
         <div className="chat-thread-head">
           <button type="button" className="chat-back-btn" onClick={() => onSelectThread(null)} aria-label={en ? 'Back to messages' : 'رجوع لرسايلي'}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M14 5l7 7-7 7" />
+              <path d={en ? 'M14 5l-7 7 7 7' : 'M14 5l7 7-7 7'} />
             </svg>
           </button>
           <span className="chat-avatar chat-avatar-sm" aria-hidden="true">
@@ -140,7 +140,7 @@ export default function MessagesPage({
                 <p>{message.text}</p>
               </div>
               <span className="chat-message-time">
-                {formatChatDate(message.ts)} · {formatChatTime(message.ts)}
+                {formatChatDate(message.ts)} · {formatChatTime(message.ts, lang)}
               </span>
             </div>
           ))}

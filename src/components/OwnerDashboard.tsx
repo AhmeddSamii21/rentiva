@@ -1,8 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { formatNumber, LISTINGS, type DemoUser, type Listing, type MyListing } from '../data/listings';
-import SceneArt from './SceneArt';
+import ListingArt from './ListingArt';
 import EmptyState from './EmptyState';
 import OwnerAnalytics from './OwnerAnalytics';
+import { placeNameFor, useLang } from '../data/i18n';
+
+const MAINT_EN: Record<string, string> = { 'سباكة': 'Plumbing', 'كهرباء': 'Electrical', 'تكييف': 'AC', 'أخرى': 'Other', 'جديد': 'New' };
 import type { PaymentRecord } from '../data/money';
 
 interface ViewingRequest {
@@ -109,7 +112,14 @@ export default function OwnerDashboard({
   onAddListing,
   onLoginClick,
 }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const seedListing = myListings[0] ?? LISTINGS[0];
+  const titleFor = (id: string | undefined, fallback: string) => {
+    if (!en || !id) return fallback;
+    const found = LISTINGS.find((l) => l.id === id) ?? myListings.find((l) => l.id === id);
+    return found?.titleEn ?? fallback;
+  };
 
   const [viewingRequests, setViewingRequests] = useState<ViewingRequest[]>(() =>
     loadStored<ViewingRequest>(REQUESTS_KEY, [
@@ -222,15 +232,15 @@ export default function OwnerDashboard({
     return (
       <div className="favorites-page">
         <div className="favorites-container">
-          <h1 className="favorites-h1">لوحة المالك</h1>
+          <h1 className="favorites-h1">{en ? 'Owner dashboard' : 'لوحة المالك'}</h1>
           <div className="favorites-empty">
             <EmptyState kind="key" />
-            <h2 className="favorites-h2">سجّل دخولك عشان تشوف لوحة المالك</h2>
+            <h2 className="favorites-h2">{en ? 'Log in to see the owner dashboard' : 'سجّل دخولك عشان تشوف لوحة المالك'}</h2>
             <p className="favorites-muted">
-              من هنا تقدر تنشر مكانك وتتابع المعاينات والعروض وإدارة الإيجار في مكان واحد.
+              {en ? 'From here you can publish your place and track viewings, offers and rent management in one place.' : 'من هنا تقدر تنشر مكانك وتتابع المعاينات والعروض وإدارة الإيجار في مكان واحد.'}
             </p>
             <button type="button" className="favorites-primary-btn" onClick={onLoginClick}>
-              تسجيل الدخول
+              {en ? 'Log in' : 'تسجيل الدخول'}
             </button>
           </div>
         </div>
@@ -251,7 +261,7 @@ export default function OwnerDashboard({
       id: `${Date.now()}`,
       dateLabel: formatDate(new Date()),
       amount: rentalListing.monthlyRent,
-      note: `إيجار ${rentalListing.title}`,
+      note: en ? `Rent for ${rentalListing.title}` : `إيجار ${rentalListing.title}`,
     };
     setPayments((prev) => [payment, ...prev]);
   };
@@ -270,31 +280,31 @@ export default function OwnerDashboard({
   return (
     <div className="favorites-page">
       <div className="dashboard-container">
-        <h1 className="favorites-h1 dashboard-h1">لوحة المالك</h1>
-        <p className="dashboard-demo-note">أرقام المشاهدات والطلبات المعروضة تجريبية للتوضيح.</p>
+        <h1 className="favorites-h1 dashboard-h1">{en ? 'Owner dashboard' : 'لوحة المالك'}</h1>
+        <p className="dashboard-demo-note">{en ? 'View and request numbers shown are demo-only, for illustration.' : 'أرقام المشاهدات والطلبات المعروضة تجريبية للتوضيح.'}</p>
 
         <div className="dashboard-stats">
           <div className="dashboard-stat-card">
-            <span className="dashboard-stat-label">إعلاناتي</span>
+            <span className="dashboard-stat-label">{en ? 'My listings' : 'إعلاناتي'}</span>
             <span className="dashboard-stat-value">{publishedCount}</span>
             <span className="dashboard-stat-sub">
-              {publishedCount} منشور · {pausedCount} موقوف
+              {en ? `${publishedCount} published · ${pausedCount} paused` : `${publishedCount} منشور · ${pausedCount} موقوف`}
             </span>
           </div>
           <div className="dashboard-stat-card">
-            <span className="dashboard-stat-label">مشاهدات تجريبية</span>
+            <span className="dashboard-stat-label">{en ? 'Demo views' : 'مشاهدات تجريبية'}</span>
             <span className="dashboard-stat-value">{formatNumber(totalViews)}</span>
-            <span className="dashboard-stat-sub">رقم تجريبي للتوضيح فقط</span>
+            <span className="dashboard-stat-sub">{en ? 'Demo number, illustration only' : 'رقم تجريبي للتوضيح فقط'}</span>
           </div>
           <div className="dashboard-stat-card">
-            <span className="dashboard-stat-label">طلبات معاينة</span>
+            <span className="dashboard-stat-label">{en ? 'Viewing requests' : 'طلبات معاينة'}</span>
             <span className="dashboard-stat-value">{viewingRequests.length}</span>
-            <span className="dashboard-stat-sub">طلبات واردة على أماكنك</span>
+            <span className="dashboard-stat-sub">{en ? 'Requests arriving on your places' : 'طلبات واردة على أماكنك'}</span>
           </div>
           <div className="dashboard-stat-card">
-            <span className="dashboard-stat-label">عروض واردة</span>
+            <span className="dashboard-stat-label">{en ? 'Incoming offers' : 'عروض واردة'}</span>
             <span className="dashboard-stat-value">{incomingOffers.length}</span>
-            <span className="dashboard-stat-sub">عروض سعر من مستأجرين</span>
+            <span className="dashboard-stat-sub">{en ? 'Price offers from tenants' : 'عروض سعر من مستأجرين'}</span>
           </div>
         </div>
 
@@ -307,18 +317,18 @@ export default function OwnerDashboard({
 
         <section className="dashboard-section">
           <div className="dashboard-section-head">
-            <h2 className="favorites-h2 dashboard-section-title">إعلاناتي</h2>
+            <h2 className="favorites-h2 dashboard-section-title">{en ? 'My listings' : 'إعلاناتي'}</h2>
             <button type="button" className="dashboard-add-btn" onClick={onAddListing}>
-              أضف مكانك
+              {en ? 'Add your place' : 'أضف مكانك'}
             </button>
           </div>
 
           {myListings.length === 0 ? (
             <div className="dashboard-empty">
               <EmptyState kind="key" />
-              <p className="favorites-muted">لسه ما نشرت إعلانات. انشر أول مكان وابدأ استقبل العروض.</p>
+              <p className="favorites-muted">{en ? 'No listings published yet. Publish your first place and start receiving offers.' : 'لسه ما نشرت إعلانات. انشر أول مكان وابدأ استقبل العروض.'}</p>
               <button type="button" className="favorites-primary-btn" onClick={onAddListing}>
-                أضف مكانك
+                {en ? 'Add your place' : 'أضف مكانك'}
               </button>
             </div>
           ) : (
@@ -326,29 +336,29 @@ export default function OwnerDashboard({
               {myListings.map((listing) => (
                 <article key={listing.id} className="dash-row-card">
                   <span className="dash-thumb">
-                    <SceneArt kind={listing.type === 'shop' ? 'shop' : 'garage'} seed={listing.id} />
+                    <ListingArt listing={listing} index={0} seed={listing.id} />
                   </span>
                   <div className="dash-row-main">
-                    <p className="dash-row-title">{listing.title}</p>
+                    <p className="dash-row-title">{en && listing.titleEn ? listing.titleEn : listing.title}</p>
                     <p className="dash-row-meta">
-                      {formatNumber(listing.monthlyRent)} ج / شهر · {formatNumber(listing.sizeM2)} م² · {listing.city}
+                      {en ? `EGP ${formatNumber(listing.monthlyRent)} / month` : `${formatNumber(listing.monthlyRent)} ج / شهر`} · {en ? `${formatNumber(listing.sizeM2)} m²` : `${formatNumber(listing.sizeM2)} م²`} · {en ? placeNameFor(listing.city, lang) : listing.city}
                     </p>
                   </div>
                   <div className="dash-row-side">
-                    {verified && <span className="offer-status-chip is-accepted">موثّق</span>}
+                    {verified && <span className="offer-status-chip is-accepted">{en ? 'Verified' : 'موثّق'}</span>}
                     <span className={`offer-status-chip ${listing.status === 'published' ? 'is-preliminary' : 'is-pending'}`}>
-                      {listing.status === 'published' ? 'منشور' : 'موقوف'}
+                      {listing.status === 'published' ? (en ? 'Published' : 'منشور') : en ? 'Paused' : 'موقوف'}
                     </span>
                     {(() => {
                       const expiry = featuredMap[listing.id];
                       const isFeatured = expiry ? Date.parse(expiry) > Date.now() : false;
                       return isFeatured ? (
                         <span className="offer-status-chip is-counter">
-                          مميز حتى {new Date(expiry).getDate()}/{new Date(expiry).getMonth() + 1}
+                          {en ? 'Featured until' : 'مميز حتى'} {new Date(expiry).getDate()}/{new Date(expiry).getMonth() + 1}
                         </span>
                       ) : (
                         <button type="button" className="dash-toggle-btn" onClick={() => onBoost(listing)}>
-                          ميّز إعلانك (99 ج)
+                          {en ? 'Feature your listing (EGP 99)' : 'ميّز إعلانك (99 ج)'}
                         </button>
                       );
                     })()}
@@ -357,7 +367,7 @@ export default function OwnerDashboard({
                       className="dash-toggle-btn"
                       onClick={() => onToggleMyListing(listing.id)}
                     >
-                      {listing.status === 'published' ? 'إيقاف النشر' : 'نشر من جديد'}
+                      {listing.status === 'published' ? (en ? 'Pause publishing' : 'إيقاف النشر') : en ? 'Publish again' : 'نشر من جديد'}
                     </button>
                   </div>
                 </article>
@@ -367,18 +377,18 @@ export default function OwnerDashboard({
         </section>
 
         <section className="dashboard-section">
-          <h2 className="favorites-h2 dashboard-section-title">العروض الواردة</h2>
-          <p className="dashboard-section-note">عروض تجريبية واردة على إعلاناتك — القبول أو الرفض بيحدّث حالتها.</p>
+          <h2 className="favorites-h2 dashboard-section-title">{en ? 'Incoming offers' : 'العروض الواردة'}</h2>
+          <p className="dashboard-section-note">{en ? 'Demo offers arriving on your listings — accepting or rejecting updates their status.' : 'عروض تجريبية واردة على إعلاناتك — القبول أو الرفض بيحدّث حالتها.'}</p>
           <div className="dashboard-list">
             {incomingOffers.map((offer) => (
               <article key={offer.id} className="dash-row-card">
                 <div className="dash-row-main">
-                  <p className="dash-row-title">{offer.listingTitle}</p>
+                  <p className="dash-row-title">{titleFor(offer.listingId, offer.listingTitle)}</p>
                   <p className="dash-row-meta">
-                    من {offer.fromName} · عرض <strong>{formatNumber(offer.amount)} ج</strong> من إيجار{' '}
-                    {formatNumber(offer.currentRent)} ج
+                    {en ? 'From' : 'من'} {offer.fromName} · {en ? 'offer' : 'عرض'} <strong>{en ? `EGP ${formatNumber(offer.amount)}` : `${formatNumber(offer.amount)} ج`}</strong> {en ? 'against rent' : 'من إيجار'}{' '}
+                    {en ? `EGP ${formatNumber(offer.currentRent)}` : `${formatNumber(offer.currentRent)} ج`}
                     {typeof offer.completeness === 'number' && (
-                      <span className="profile-completeness-chip">ملف مكتمل {offer.completeness}%</span>
+                      <span className="profile-completeness-chip">{en ? 'Profile complete' : 'ملف مكتمل'} {offer.completeness}%</span>
                     )}
                   </p>
                 </div>
@@ -392,7 +402,7 @@ export default function OwnerDashboard({
                           : 'is-rejected'
                     }`}
                   >
-                    {offer.status === 'pending' ? 'قيد الانتظار' : offer.status === 'accepted' ? 'مقبول' : 'مرفوض'}
+                    {offer.status === 'pending' ? (en ? 'Pending' : 'قيد الانتظار') : offer.status === 'accepted' ? (en ? 'Accepted' : 'مقبول') : en ? 'Rejected' : 'مرفوض'}
                   </span>
                   {offer.status === 'pending' && (
                     <div className="offer-counter-actions">
@@ -405,7 +415,7 @@ export default function OwnerDashboard({
                           )
                         }
                       >
-                        قبول
+                        {en ? 'Accept' : 'قبول'}
                       </button>
                       <button
                         type="button"
@@ -416,7 +426,7 @@ export default function OwnerDashboard({
                           )
                         }
                       >
-                        رفض
+                        {en ? 'Reject' : 'رفض'}
                       </button>
                     </div>
                   )}
@@ -427,14 +437,14 @@ export default function OwnerDashboard({
         </section>
 
         <section className="dashboard-section">
-          <h2 className="favorites-h2 dashboard-section-title">طلبات المعاينة</h2>
+          <h2 className="favorites-h2 dashboard-section-title">{en ? 'Viewing requests' : 'طلبات المعاينة'}</h2>
           <div className="dashboard-list">
             {viewingRequests.map((request) => (
               <article key={request.id} className="dash-row-card">
                 <div className="dash-row-main">
                   <p className="dash-row-title">{request.visitorName}</p>
                   <p className="dash-row-meta">
-                    {request.listingTitle} · {request.date} · الساعة {request.time}
+                    {titleFor(request.listingId, request.listingTitle)} · {request.date} · {en ? 'at' : 'الساعة'} {request.time}
                   </p>
                 </div>
                 <div className="dash-row-side">
@@ -448,10 +458,10 @@ export default function OwnerDashboard({
                     }`}
                   >
                     {request.status === 'pending'
-                      ? 'قيد الانتظار'
+                      ? en ? 'Pending' : 'قيد الانتظار'
                       : request.status === 'confirmed'
-                        ? 'مؤكد'
-                        : 'ملغي'}
+                        ? en ? 'Confirmed' : 'مؤكد'
+                        : en ? 'Cancelled' : 'ملغي'}
                   </span>
                   {request.status === 'confirmed' && (
                     <button
@@ -459,7 +469,7 @@ export default function OwnerDashboard({
                       className="offer-reject-btn"
                       onClick={() => onChat(request.listingId, request.listingTitle, request.visitorName)}
                     >
-                      مراسلة
+                      {en ? 'Message' : 'مراسلة'}
                     </button>
                   )}
                   {request.status === 'pending' && (
@@ -474,7 +484,7 @@ export default function OwnerDashboard({
                           onNotifyViewing(request);
                         }}
                       >
-                        تأكيد
+                        {en ? 'Confirm' : 'تأكيد'}
                       </button>
                       <button
                         type="button"
@@ -485,7 +495,7 @@ export default function OwnerDashboard({
                           )
                         }
                       >
-                        إلغاء
+                        {en ? 'Cancel' : 'إلغاء'}
                       </button>
                     </div>
                   )}
@@ -496,30 +506,29 @@ export default function OwnerDashboard({
         </section>
 
         <section className="dashboard-section">
-          <h2 className="favorites-h2 dashboard-section-title">إدارة الإيجار</h2>
-          <p className="dashboard-section-note">بيانات عقد تجريبي حالي للتوضيح — الأرقام والتواريخ محسوبة من بيانات المكان.</p>
+          <h2 className="favorites-h2 dashboard-section-title">{en ? 'Rent management' : 'إدارة الإيجار'}</h2>
+          <p className="dashboard-section-note">{en ? 'Demo current-contract data for illustration — amounts and dates are computed from the place data.' : 'بيانات عقد تجريبي حالي للتوضيح — الأرقام والتواريخ محسوبة من بيانات المكان.'}</p>
 
           <div className="rental-card">
             <div className="rental-main">
-              <p className="dash-row-title">{rentalListing.title}</p>
+              <p className="dash-row-title">{en && rentalListing.titleEn ? rentalListing.titleEn : rentalListing.title}</p>
               <p className="dash-row-meta">
-                المستأجر: سارة محمود · {formatNumber(rentalListing.monthlyRent)} ج / شهر
+                {en ? 'Tenant: Sarah Mahmoud' : 'المستأجر: سارة محمود'} · {en ? `EGP ${formatNumber(rentalListing.monthlyRent)} / month` : `${formatNumber(rentalListing.monthlyRent)} ج / شهر`}
               </p>
               <p className="dash-row-meta">
-                موعد الاستحقاق القادم: <strong>{formatDate(dueDate)}</strong> — باقي{' '}
-                <strong>{daysRemaining} يوم</strong>
+                {en ? 'Next due date: ' : 'موعد الاستحقاق القادم: '}<strong>{formatDate(dueDate)}</strong> — {en ? `${daysRemaining} days left` : <>باقي <strong>{daysRemaining} يوم</strong></>}
               </p>
             </div>
             <button type="button" className="offer-accept-btn rental-pay-btn" onClick={recordPayment}>
-              سجل دفعة
+              {en ? 'Record a payment' : 'سجل دفعة'}
             </button>
           </div>
 
           <div className="dashboard-subgrid">
             <div className="dash-panel">
-              <h3 className="dash-panel-title">المدفوعات المسجلة</h3>
+              <h3 className="dash-panel-title">{en ? 'Recorded payments' : 'المدفوعات المسجلة'}</h3>
               {payments.length === 0 ? (
-                <p className="favorites-muted dash-panel-empty">لسه ما سجلت دفعات. سجّل أول دفعة من الزرار فوق.</p>
+                <p className="favorites-muted dash-panel-empty">{en ? 'No payments recorded yet. Record the first one with the button above.' : 'لسه ما سجلت دفعات. سجّل أول دفعة من الزرار فوق.'}</p>
               ) : (
                 <ul className="dash-record-list">
                   {payments.map((payment) => (
@@ -527,20 +536,20 @@ export default function OwnerDashboard({
                       <span>
                         {payment.note} · {payment.dateLabel}
                       </span>
-                      <strong>{formatNumber(payment.amount)} ج</strong>
+                      <strong>{en ? `EGP ${formatNumber(payment.amount)}` : `${formatNumber(payment.amount)} ج`}</strong>
                     </li>
                   ))}
                 </ul>
               )}
 
               <label className="alert-toggle-row">
-                <span>تذكير بموعد الدفع</span>
+                <span>{en ? 'Payment due reminder' : 'تذكير بموعد الدفع'}</span>
                 <button
                   type="button"
                   className={`alert-toggle ${remindersOn ? 'is-on' : ''}`}
                   onClick={toggleReminders}
                   aria-pressed={remindersOn}
-                  aria-label="تذكير بموعد الدفع"
+                  aria-label={en ? 'Payment due reminder' : 'تذكير بموعد الدفع'}
                 >
                   <span className="alert-toggle-thumb" />
                 </button>
@@ -548,35 +557,35 @@ export default function OwnerDashboard({
             </div>
 
             <div className="dash-panel">
-              <h3 className="dash-panel-title">طلب صيانة جديد</h3>
+              <h3 className="dash-panel-title">{en ? 'New maintenance request' : 'طلب صيانة جديد'}</h3>
               <form onSubmit={submitMaintenance} className="maintenance-form">
                 <label className="filters-field">
-                  <span className="filters-field-label">نوع الصيانة</span>
+                  <span className="filters-field-label">{en ? 'Maintenance type' : 'نوع الصيانة'}</span>
                   <select
                     className="filters-input"
                     value={maintType}
                     onChange={(e) => setMaintType(e.target.value)}
-                    aria-label="نوع الصيانة"
+                    aria-label={en ? 'Maintenance type' : 'نوع الصيانة'}
                   >
-                    <option value="سباكة">سباكة</option>
-                    <option value="كهرباء">كهرباء</option>
-                    <option value="تكييف">تكييف</option>
-                    <option value="أخرى">أخرى</option>
+                    <option value="سباكة">{en ? 'Plumbing' : 'سباكة'}</option>
+                    <option value="كهرباء">{en ? 'Electrical' : 'كهرباء'}</option>
+                    <option value="تكييف">{en ? 'AC' : 'تكييف'}</option>
+                    <option value="أخرى">{en ? 'Other' : 'أخرى'}</option>
                   </select>
                 </label>
                 <label className="filters-field">
-                  <span className="filters-field-label">وصف المشكلة</span>
+                  <span className="filters-field-label">{en ? 'Problem description' : 'وصف المشكلة'}</span>
                   <textarea
                     className="offer-textarea"
                     rows={3}
-                    placeholder="اكتب وصف المشكلة…"
+                    placeholder={en ? 'Write the problem description…' : 'اكتب وصف المشكلة…'}
                     value={maintDescription}
                     onChange={(e) => setMaintDescription(e.target.value)}
-                    aria-label="وصف مشكلة الصيانة"
+                    aria-label={en ? 'Maintenance problem description' : 'وصف مشكلة الصيانة'}
                   />
                 </label>
                 <button type="submit" className="offer-accept-btn maintenance-submit">
-                  إرسال الطلب
+                  {en ? 'Send request' : 'إرسال الطلب'}
                 </button>
               </form>
 
@@ -585,9 +594,9 @@ export default function OwnerDashboard({
                   {maintenance.map((item) => (
                     <li key={item.id} className="dash-record-row">
                       <span>
-                        {item.type} — {item.description}
+                        {en ? MAINT_EN[item.type] ?? item.type : item.type} — {item.description}
                       </span>
-                      <span className="offer-status-chip is-counter">{item.status}</span>
+                      <span className="offer-status-chip is-counter">{en ? MAINT_EN[item.status] ?? item.status : item.status}</span>
                     </li>
                   ))}
                 </ul>

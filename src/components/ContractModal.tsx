@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatNumber, type Listing } from '../data/listings';
+import { activityName, placeNameFor, useLang } from '../data/i18n';
 
 interface Props {
   listing: Listing | null;
@@ -32,6 +33,26 @@ const CLAUSES: { title: string; text: string }[] = [
   },
 ];
 
+
+const CLAUSES_EN: { title: string; text: string }[] = [
+  {
+    title: 'Use',
+    text: 'The place must be used only for the agreed purpose — the commercial activity stated in this sample — and the activity may not be changed or sublet without the first party\'s written approval.',
+  },
+  {
+    title: 'Maintenance',
+    text: 'The tenant bears minor routine maintenance inside the place, while the owner bears repair of major defects in the structure and core utilities unless caused by misuse.',
+  },
+  {
+    title: 'Termination',
+    text: 'Either party may terminate with written notice at least two months before the agreed end, handing over the keys and drawing up a handover record on vacating.',
+  },
+  {
+    title: 'Deposit',
+    text: 'Any overdue amounts or damage beyond normal use is deducted from the deposit; the balance is refunded to the tenant at term end once the place is handed over as agreed.',
+  },
+];
+
 function todayIso(): string {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -46,6 +67,8 @@ interface SavedSignature {
 }
 
 export default function ContractModal({ listing, agreedRent, onClose }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const [duration, setDuration] = useState('1');
   const [startDate, setStartDate] = useState(todayIso());
   const [signerName, setSignerName] = useState('');
@@ -132,11 +155,11 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
   const signContract = () => {
     const canvas = canvasRef.current;
     if (!canvas || !hasDrawn) {
-      setSignError('ارسم توقيعك على اللوحة الأول');
+      setSignError(en ? 'Draw your signature on the pad first' : 'ارسم توقيعك على اللوحة الأول');
       return;
     }
     if (!signerName.trim()) {
-      setSignError('اكتب اسمك الكامل الأول');
+      setSignError(en ? 'Enter your full name first' : 'اكتب اسمك الكامل الأول');
       return;
     }
     if (!listing) return;
@@ -176,8 +199,10 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
 
   const monthlyRent = agreedRent ?? listing.monthlyRent;
   const deposit = listing.depositMonths * monthlyRent;
-  const durationLabel = DURATIONS.find((d) => d.value === duration)?.label ?? 'سنة';
-  const typeLabel = listing.type === 'shop' ? 'محل تجاري' : 'جراج';
+  const DURATIONS_EN: Record<string, string> = { '1': '1 year', '2': '2 years', '3': '3 years' };
+  const durationLabel = en ? DURATIONS_EN[duration] ?? '1 year' : DURATIONS.find((d) => d.value === duration)?.label ?? 'سنة';
+  const typeLabel = en ? (listing.type === 'shop' ? 'commercial shop' : 'garage') : listing.type === 'shop' ? 'محل تجاري' : 'جراج';
+  const clauses = en ? CLAUSES_EN : CLAUSES;
   const startLabel = startDate ? startDate.replaceAll('-', '/') : '…………/…………/……';
 
   return (
@@ -186,25 +211,25 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
         className="login-modal contract-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="عقد نموذجي"
+        aria-label={en ? 'Sample contract' : 'عقد نموذجي'}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="login-close" onClick={onClose} aria-label={en ? 'Close' : 'إغلاق'}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
 
-        <h2 className="login-title contract-title">عقد نموذجي</h2>
+        <h2 className="login-title contract-title">{en ? 'Sample contract' : 'عقد نموذجي'}</h2>
 
         <div className="contract-controls">
           <label className="filters-field">
-            <span className="filters-field-label">مدة العقد</span>
+            <span className="filters-field-label">{en ? 'Contract duration' : 'مدة العقد'}</span>
             <select
               className="filters-input contract-select"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
-              aria-label="مدة العقد"
+              aria-label={en ? 'Contract duration' : 'مدة العقد'}
             >
               {DURATIONS.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -214,57 +239,58 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
             </select>
           </label>
           <label className="filters-field">
-            <span className="filters-field-label">تاريخ بداية العقد</span>
+            <span className="filters-field-label">{en ? 'Contract start date' : 'تاريخ بداية العقد'}</span>
             <input
               type="date"
-              lang="ar-EG"
+              lang={en ? 'en-EG' : 'ar-EG'}
               className="filters-input"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              aria-label="تاريخ بداية العقد"
+              aria-label={en ? 'Contract start date' : 'تاريخ بداية العقد'}
             />
           </label>
         </div>
 
         <div className="contract-print">
-          <p className="contract-demo-label">نموذج استرشادي تجريبي، مش عقد قانوني</p>
+          <p className="contract-demo-label">{en ? 'Guidance demo sample — not a legal contract' : 'نموذج استرشادي تجريبي، مش عقد قانوني'}</p>
 
-          <h3 className="contract-doc-title">عقد إيجار {typeLabel}</h3>
+          <h3 className="contract-doc-title">{en ? `Lease contract — ${typeLabel}` : `عقد إيجار ${typeLabel}`}</h3>
 
           <p className="contract-line">
-            <strong>الطرف الأول (المالك):</strong> …………………………………… — الرقم القومي: …………………………
+            <strong>{en ? 'First party (landlord):' : 'الطرف الأول (المالك):'}</strong> …………………………………… — {en ? 'National ID:' : 'الرقم القومي:'} …………………………
           </p>
           <p className="contract-line">
-            <strong>الطرف الثاني (المستأجر):</strong> …………………………………… — الرقم القومي: …………………………
+            <strong>{en ? 'Second party (tenant):' : 'الطرف الثاني (المستأجر):'}</strong> …………………………………… — {en ? 'National ID:' : 'الرقم القومي:'} …………………………
           </p>
 
           <p className="contract-line">
-            اتفق الطرفان على إيجار {typeLabel} بعنوان: {listing.title} — {listing.area}، {listing.city}،
-            بمساحة {formatNumber(listing.sizeM2)} م²، وذلك للاستخدام في نشاط: {listing.activity}.
+            {en
+              ? <>The parties agreed to lease a {typeLabel} at: {listing.title} — {placeNameFor(listing.area, lang)}, {placeNameFor(listing.city, lang)}, measuring {formatNumber(listing.sizeM2)} m², for use in activity: {activityName(listing.activity, lang)}.</>
+              : <>اتفق الطرفان على إيجار {typeLabel} بعنوان: {listing.title} — {listing.area}، {listing.city}، بمساحة {formatNumber(listing.sizeM2)} م²، وذلك للاستخدام في نشاط: {listing.activity}.</>}
           </p>
 
           <ul className="contract-facts">
             <li>
-              <span>الإيجار الشهري</span>
-              <strong>{formatNumber(monthlyRent)} ج</strong>
+              <span>{en ? 'Monthly rent' : 'الإيجار الشهري'}</span>
+              <strong>{en ? `EGP ${formatNumber(monthlyRent)}` : `${formatNumber(monthlyRent)} ج`}</strong>
             </li>
             <li>
-              <span>مبلغ التأمين ({listing.depositMonths} × شهر)</span>
-              <strong>{formatNumber(deposit)} ج</strong>
+              <span>{en ? `Deposit (${listing.depositMonths} × month)` : `مبلغ التأمين (${listing.depositMonths} × شهر)`}</span>
+              <strong>{en ? `EGP ${formatNumber(deposit)}` : `${formatNumber(deposit)} ج`}</strong>
             </li>
             <li>
-              <span>مدة العقد</span>
+              <span>{en ? 'Contract duration' : 'مدة العقد'}</span>
               <strong>{durationLabel}</strong>
             </li>
             <li>
-              <span>يبدأ من تاريخ</span>
+              <span>{en ? 'Starts on' : 'يبدأ من تاريخ'}</span>
               <strong>{startLabel}</strong>
             </li>
           </ul>
 
-          <h4 className="contract-clauses-title">البنود الأساسية</h4>
+          <h4 className="contract-clauses-title">{en ? 'Key clauses' : 'البنود الأساسية'}</h4>
           <ol className="contract-clauses">
-            {CLAUSES.map((clause) => (
+            {clauses.map((clause) => (
               <li key={clause.title}>
                 <strong>{clause.title}:</strong> {clause.text}
               </li>
@@ -273,16 +299,16 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
 
           <div className="contract-signatures">
             <p>
-              <strong>توقيع الطرف الأول (المالك):</strong> …………………………
+              <strong>{en ? 'First party signature (landlord):' : 'توقيع الطرف الأول (المالك):'}</strong> …………………………
             </p>
             <div>
               <p>
-                <strong>توقيع الطرف الثاني (المستأجر):</strong> {signature ? signature.name : '…………………………'}
+                <strong>{en ? 'Second party signature (tenant):' : 'توقيع الطرف الثاني (المستأجر):'}</strong> {signature ? signature.name : '…………………………'}
               </p>
               {signature && (
                 <div className="contract-signature-block">
-                  <img src={signature.img} alt={`توقيع ${signature.name}`} className="contract-signature-img" />
-                  <p className="contract-signature-date">تم التوقيع في {signature.dateLabel}</p>
+                  <img src={signature.img} alt={en ? `Signature of ${signature.name}` : `توقيع ${signature.name}`} className="contract-signature-img" />
+                  <p className="contract-signature-date">{en ? `Signed on ${signature.dateLabel}` : `تم التوقيع في ${signature.dateLabel}`}</p>
                 </div>
               )}
             </div>
@@ -290,16 +316,16 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
         </div>
 
         <div className="signature-pad-section">
-          <h3 className="contract-clauses-title signature-pad-title">توقيع إلكتروني تجريبي</h3>
+          <h3 className="contract-clauses-title signature-pad-title">{en ? 'Demo electronic signature' : 'توقيع إلكتروني تجريبي'}</h3>
           <label className="filters-field">
-            <span className="filters-field-label">اسم المستأجر (الموقّع)</span>
+            <span className="filters-field-label">{en ? 'Tenant name (signer)' : 'اسم المستأجر (الموقّع)'}</span>
             <input
               type="text"
               className="filters-input"
-              placeholder="اكتب اسمك الكامل"
+              placeholder={en ? 'Enter your full name' : 'اكتب اسمك الكامل'}
               value={signerName}
               onChange={(e) => setSignerName(e.target.value)}
-              aria-label="اسم المستأجر الموقّع"
+              aria-label={en ? 'Signer tenant name' : 'اسم المستأجر الموقّع'}
             />
           </label>
           <canvas
@@ -311,23 +337,23 @@ export default function ContractModal({ listing, agreedRent, onClose }: Props) {
             onPointerMove={moveDraw}
             onPointerUp={endDraw}
             onPointerLeave={endDraw}
-            aria-label="لوحة التوقيع — ارسم توقيعك هنا"
+            aria-label={en ? 'Signature pad — draw your signature here' : 'لوحة التوقيع — ارسم توقيعك هنا'}
           />
-          <p className="signature-pad-note">ارسم توقيعك بالماوس أو اللمس — التوقيع التجريبي يُحفظ على جهازك فقط.</p>
+          <p className="signature-pad-note">{en ? 'Draw with mouse or touch — the demo signature is stored only on your device.' : 'ارسم توقيعك بالماوس أو اللمس — التوقيع التجريبي يُحفظ على جهازك فقط.'}</p>
           {signError && <p className="login-error">{signError}</p>}
           <div className="signature-actions">
             <button type="button" className="offer-reject-btn" onClick={clearPad}>
-              مسح وإعادة الرسم
+              {en ? 'Clear and redraw' : 'مسح وإعادة الرسم'}
             </button>
             <button type="button" className="login-continue-btn signature-sign-btn" onClick={signContract}>
-              وقّع
+              {en ? 'Sign' : 'وقّع'}
             </button>
           </div>
-          {signature && <p className="signature-saved-note">✓ تم حفظ التوقيع باسم {signature.name} في {signature.dateLabel} — هيظهر في النسخة المنزلة.</p>}
+          {signature && <p className="signature-saved-note">{en ? `✓ Signature saved under ${signature.name} on ${signature.dateLabel} — it will appear in the downloaded copy.` : `✓ تم حفظ التوقيع باسم ${signature.name} في ${signature.dateLabel} — هيظهر في النسخة المنزلة.`}</p>}
         </div>
 
         <button type="button" className="login-continue-btn contract-print-btn" onClick={() => window.print()}>
-          نزّل نسخة
+          {en ? 'Download a copy' : 'نزّل نسخة'}
         </button>
       </div>
     </div>

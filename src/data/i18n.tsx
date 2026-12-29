@@ -87,6 +87,10 @@ export const DICT: Dict = {
   showLess: { ar: 'عرض أقل', en: 'Show less' },
   currency: { ar: 'ج', en: 'EGP' },
   inCompare: { ar: 'في المقارنة', en: 'In compare' },
+  addCompare: { ar: 'إضافة للمقارنة', en: 'Add to compare' },
+  removeCompare: { ar: 'إزالة من المقارنة', en: 'Remove from compare' },
+  previousPhoto: { ar: 'الصورة السابقة', en: 'Previous photo' },
+  nextPhoto: { ar: 'الصورة التالية', en: 'Next photo' },
   navExplore: { ar: 'استكشف', en: 'Explore' },
   navAccount: { ar: 'الحساب', en: 'Account' },
   footerSupport: { ar: 'الدعم', en: 'Support' },
@@ -199,17 +203,59 @@ const PLACE_EN: Record<string, string> = {
   '6 أكتوبر': '6th of October',
   'الشيخ زايد': 'Sheikh Zayed',
   'التجمع الخامس': 'Fifth Settlement',
+  'التجمع الخامس الشمالي': 'North Fifth Settlement',
   'مدينة نصر': 'Nasr City',
+  'المعادي': 'Maadi',
+  'الرحاب': 'Rehab City',
   'الحي الأول': 'First District',
   'الحي الثاني': 'Second District',
   'الحي الثالث': 'Third District',
   'الحي السادس': 'Sixth District',
+  'الحي السابع': 'Seventh District',
   'الحي الثامن': 'Eighth District',
   'الحي التاسع': 'Ninth District',
   'المنطقة الصناعية': 'Industrial Zone',
   'البستان': 'Al-Bustan',
+  'طريق الأوتوستراد': 'Autostrad Road',
 };
 
 export function placeName(name: string): string {
   return PLACE_EN[name] ?? name;
+}
+
+export function placeNameFor(name: string, lang: Lang): string {
+  return lang === 'en' ? placeName(name) : name;
+}
+
+const MONTH_EN: Record<string, string> = {
+  'يناير': 'January',
+  'فبراير': 'February',
+  'مارس': 'March',
+  'أبريل': 'April',
+  'مايو': 'May',
+  'يونيو': 'June',
+  'يوليو': 'July',
+  'أغسطس': 'August',
+  'سبتمبر': 'September',
+  'أكتوبر': 'October',
+  'نوفمبر': 'November',
+  'ديسمبر': 'December',
+};
+
+export function translateVerifiedAt(value: string | null | undefined, lang: Lang): string {
+  if (!value) return '';
+  if (lang !== 'en') return value;
+  return value.replace(/[\u0600-\u06FF]+/g, (m) => MONTH_EN[m] ?? m);
+}
+
+const ACTIVITY_EN: Record<string, string> = {
+  'كافيه ومطعم': 'Café & restaurant',
+  'ملابس ومعرض': 'Clothing & showroom',
+  'صالون وبوتيك': 'Salon & boutique',
+  'ورشة ومخزن': 'Workshop & storage',
+  'جراج عربية': 'Car garage',
+};
+
+export function activityName(activity: string, lang: Lang): string {
+  return lang === 'en' ? (ACTIVITY_EN[activity] ?? activity) : activity;
 }

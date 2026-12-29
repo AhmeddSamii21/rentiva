@@ -113,13 +113,13 @@ export default function OwnerAnalytics({ myListings, payments, incomingCount, in
           <div className="analytics-metric">
             <p className="dash-panel-title analytics-metric-title">{en ? 'Income summary' : 'ملخص الدخل'}</p>
             <p className="analytics-metric-line">
-              {en ? 'Confirmed platform payments' : 'مدفوعات منصة مؤكدة'}: <strong>{formatNumber(confirmedIncome)} ج</strong>
+              {en ? 'Confirmed platform payments' : 'مدفوعات منصة مؤكدة'}: <strong>{en ? `EGP ${formatNumber(confirmedIncome)}` : `${formatNumber(confirmedIncome)} ج`}</strong>
             </p>
             <p className="analytics-metric-line">
-              {en ? 'Recorded rent receipts' : 'إيصالات إيجار مسجلة'}: <strong>{formatNumber(receiptsTotal)} ج</strong>
+              {en ? 'Recorded rent receipts' : 'إيصالات إيجار مسجلة'}: <strong>{en ? `EGP ${formatNumber(receiptsTotal)}` : `${formatNumber(receiptsTotal)} ج`}</strong>
             </p>
             <p className="analytics-metric-total">
-              {en ? 'Total' : 'الإجمالي'}: <strong>{formatNumber(confirmedIncome + receiptsTotal)} ج</strong>
+              {en ? 'Total' : 'الإجمالي'}: <strong>{en ? `EGP ${formatNumber(confirmedIncome + receiptsTotal)}` : `${formatNumber(confirmedIncome + receiptsTotal)} ج`}</strong>
             </p>
           </div>
         </div>

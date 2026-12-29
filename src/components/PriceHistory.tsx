@@ -63,7 +63,7 @@ export default function PriceHistory({ listing }: { listing: Listing }) {
       </div>
       <p className="price-history-note">{en ? 'Demo record of rent movement over the last 6 months — for illustration only.' : 'سجل تجريبي لحركة السعر في آخر 6 شهور — للتوضيح فقط.'}</p>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="price-history-chart" role="img" aria-label="رسم بياني لتاريخ الإيجار التجريبي">
+      <svg viewBox={`0 0 ${W} ${H}`} className="price-history-chart" role="img" aria-label={en ? 'Demo rent history chart' : 'رسم بياني لتاريخ الإيجار التجريبي'}>
         <polyline points={`${PAD},${H - 34} ${W - PAD},${H - 34}`} className="price-history-axis" />
         <polyline points={polyline} className="price-history-line" />
         {coords.map((c, i) => (

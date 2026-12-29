@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useLang } from '../data/i18n';
 
 export interface InfoTopic {
   title: string;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export default function InfoModal({ topic, onClose }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   useEffect(() => {
     if (!topic) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -35,7 +38,7 @@ export default function InfoModal({ topic, onClose }: Props) {
         aria-label={topic.title}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="login-close" onClick={onClose} aria-label={en ? 'Close' : 'إغلاق'}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
@@ -47,7 +50,7 @@ export default function InfoModal({ topic, onClose }: Props) {
             <p key={line}>{line}</p>
           ))}
         </div>
-        <p className="info-modal-demo">صفحة تجريبية للعرض داخل رينتيفا — بيانات توضيحية فقط.</p>
+        <p className="info-modal-demo">{en ? 'Demo page inside Rentiva — illustrative data only.' : 'صفحة تجريبية للعرض داخل رينتيفا — بيانات توضيحية فقط.'}</p>
       </div>
     </div>
   );

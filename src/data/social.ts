@@ -63,12 +63,37 @@ const DEFAULT_REPLIES = [
   'ماشي، نتفق على المعاينة وبعدين نكمل باقي التفاصيل.',
 ];
 
-export function simulatedReply(text: string, turn: number): string {
+const PRICE_REPLIES_EN = [
+  'The listed price is roughly final, but we can talk if the term is longer.',
+  'Basic maintenance is included, and the deposit depends on the agreed months.',
+  'The price is slightly negotiable — send your offer with "Make an offer" and we will reply.',
+];
+
+const VISIT_REPLIES_EN = [
+  'Sure, you can come view it any time that suits you, from 10 AM to 6 PM.',
+  'Viewings are available every day. Confirm a time that suits you and I will be there.',
+  'Welcome — seeing it in person will clarify all the details.',
+];
+
+const AVAILABLE_REPLIES_EN = [
+  'Yes, the place is still available. Would you like to book a viewing?',
+  'It is available now. Send me a suitable viewing time.',
+  'Still available — if it suits you we can discuss the details.',
+];
+
+const DEFAULT_REPLIES_EN = [
+  'Thanks, I received your message. Happy to answer any other question.',
+  'Thank you for reaching out. The place is available for viewing, and you can also make an offer.',
+  'OK, let us agree on a viewing and then work out the rest of the details.',
+];
+
+export function simulatedReply(text: string, turn: number, lang: 'ar' | 'en' = 'ar'): string {
+  const en = lang === 'en';
   const pick = (pool: string[]) => pool[Math.abs(turn) % pool.length];
-  if (/سعر|إيجار|كام|خصم|عرض/.test(text)) return pick(PRICE_REPLIES);
-  if (/معاينة|ازور|أزور|ميعاد|امتى|إمتى/.test(text)) return pick(VISIT_REPLIES);
-  if (/متاح|متوفر|لسه|موجود/.test(text)) return pick(AVAILABLE_REPLIES);
-  return pick(DEFAULT_REPLIES);
+  if (/سعر|إيجار|كام|خصم|عرض|price|rent|discount|offer/i.test(text)) return pick(en ? PRICE_REPLIES_EN : PRICE_REPLIES);
+  if (/معاينة|ازور|أزور|ميعاد|امتى|إمتى|visit|viewing|when/i.test(text)) return pick(en ? VISIT_REPLIES_EN : VISIT_REPLIES);
+  if (/متاح|متوفر|لسه|موجود|available/i.test(text)) return pick(en ? AVAILABLE_REPLIES_EN : AVAILABLE_REPLIES);
+  return pick(en ? DEFAULT_REPLIES_EN : DEFAULT_REPLIES);
 }
 
 /** Detects phone-number-like sequences and masks them. Returns the cleaned text + whether a number was found. */
@@ -139,11 +164,11 @@ export function averageStars(reviews: Review[]): number {
   return Math.round((reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length) * 10) / 10;
 }
 
-export function formatChatTime(ts: number): string {
+export function formatChatTime(ts: number, lang: 'ar' | 'en' = 'ar'): string {
   const date = new Date(ts);
   const hours = date.getHours();
   const minutes = String(date.getMinutes()).padStart(2, '0');
-  const suffix = hours >= 12 ? 'م' : 'ص';
+  const suffix = lang === 'en' ? (hours >= 12 ? 'PM' : 'AM') : hours >= 12 ? 'م' : 'ص';
   const hour12 = hours % 12 === 0 ? 12 : hours % 12;
   return `${hour12}:${minutes} ${suffix}`;
 }

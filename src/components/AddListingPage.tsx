@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ACTIVITIES, type ListingType } from '../data/listings';
 import { resizePhoto } from '../data/photos';
 import { HOST_ZONE_NAMES } from '../data/hosting';
-import { useLang } from '../data/i18n';
+import { placeNameFor, useLang } from '../data/i18n';
 
 export interface NewListingInput {
   type: ListingType;
@@ -72,7 +72,7 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
       setPhotos((prev) => [...prev, ...resized].slice(0, 3));
       setError('');
     } catch {
-      setError('الصورة دي مش راضية تتقرا، جرّب صورة JPG أو PNG');
+      setError(en ? 'That image could not be read — try a JPG or PNG' : 'الصورة دي مش راضية تتقرا، جرّب صورة JPG أو PNG');
     }
   };
 
@@ -125,7 +125,7 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
         <p className="add-listing-sub">{en ? 'Fill in your place details and we will publish your listing right away on home and search results.' : 'املأ بيانات المكان وهننشر إعلانك على طول في الرئيسية ونتائج البحث.'}</p>
 
         <form className="add-listing-form" onSubmit={submit} noValidate>
-          <div className="host-type-toggle add-listing-type" role="group" aria-label="نوع المكان">
+          <div className="host-type-toggle add-listing-type" role="group" aria-label={en ? 'Place type' : 'نوع المكان'}>
             <button
               type="button"
               className={`host-type-btn ${type === 'shop' ? 'is-active' : ''}`}
@@ -173,7 +173,7 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
           {photos.length > 0 && (
             <div className="add-photos-row">
               {photos.map((src, i) => (
-                <button key={i} type="button" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} aria-label="احذف الصورة">
+                <button key={i} type="button" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} aria-label={en ? 'Remove photo' : 'احذف الصورة'}>
                   <img src={src} alt="" />
                   <span aria-hidden="true">×</span>
                 </button>
@@ -204,7 +204,7 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
               >
                 {HOST_ZONE_NAMES.map((name) => (
                   <option key={name} value={name}>
-                    {name}
+                    {placeNameFor(name, lang)}
                   </option>
                 ))}
               </select>
@@ -284,7 +284,7 @@ export default function AddListingPage({ onSubmitListing, onCancel, existingTitl
                       type="checkbox"
                       checked={active}
                       onChange={() => toggleSpec(spec)}
-                      aria-label={spec}
+                      aria-label={en ? SPEC_EN[spec] ?? spec : spec}
                     />
                     <span>{en ? SPEC_EN[spec] ?? spec : spec}</span>
                   </label>

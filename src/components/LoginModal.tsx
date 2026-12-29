@@ -28,7 +28,8 @@ function AppleIcon() {
 }
 
 export default function LoginModal({ open, onClose, onLogin }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const en = lang === 'en';
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
 
@@ -51,17 +52,18 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
     e.preventDefault();
     const trimmed = value.trim();
     if (!trimmed) {
-      setError('اكتب رقم الموبايل أو الإيميل الأول');
+      setError(en ? 'Enter your mobile number or email first' : 'اكتب رقم الموبايل أو الإيميل الأول');
       return;
     }
     setError('');
-    const name = trimmed.includes('@') ? trimmed.split('@')[0] || 'مستخدم رينتيفا' : 'مستخدم رينتيفا';
+    const fallbackName = en ? 'Rentiva user' : 'مستخدم رينتيفا';
+    const name = trimmed.includes('@') ? trimmed.split('@')[0] || fallbackName : fallbackName;
     onLogin({ name, identifier: trimmed });
     setValue('');
   };
 
   const demoLogin = (identifier: string) => {
-    onLogin({ name: 'مستخدم رينتيفا', identifier });
+    onLogin({ name: en ? 'Rentiva user' : 'مستخدم رينتيفا', identifier });
   };
 
   return (
@@ -70,10 +72,10 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
         className="login-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="تسجيل الدخول أو إنشاء حساب"
+        aria-label={t('loginTitle')}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="login-close" onClick={onClose} aria-label={t('close')}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
@@ -91,7 +93,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               autoComplete="username"
-              aria-label="رقم الموبايل أو الإيميل"
+              aria-label={t('loginField')}
             />
           </label>
           {error && <p className="login-error">{error}</p>}
@@ -102,7 +104,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
 
         <div className="login-divider-row" aria-hidden="true">
           <span className="login-divider-line" />
-          <span>أو</span>
+          <span>{en ? 'or' : 'أو'}</span>
           <span className="login-divider-line" />
         </div>
 
@@ -111,7 +113,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
             type="button"
             className="login-social-btn"
             onClick={() => demoLogin('google')}
-            aria-label="المتابعة باستخدام جوجل"
+            aria-label={t('googleLogin')}
           >
             <GoogleIcon />
           </button>
@@ -119,7 +121,7 @@ export default function LoginModal({ open, onClose, onLogin }: Props) {
             type="button"
             className="login-social-btn login-social-apple"
             onClick={() => demoLogin('apple')}
-            aria-label="المتابعة باستخدام آبل"
+            aria-label={t('appleLogin')}
           >
             <AppleIcon />
           </button>

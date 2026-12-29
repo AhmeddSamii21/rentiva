@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useLang } from '../data/i18n';
 
-const REASONS = ['سعر وهمي', 'صور مش حقيقية', 'مكان مش موجود', 'طلب تحويل بره المنصة', 'غير ذلك'];
+const REASONS = ['سعر وهمي', 'صور مش حقيقية', 'مكان مش موجود', 'طلب تحويل بره المنصة', 'غير ذلك'] as const;
+const REASONS_EN = ['Fake price', 'Fake photos', 'Place does not exist', 'Asked to pay outside the platform', 'Other'] as const;
 
 interface Props {
   open: boolean;
@@ -9,7 +11,10 @@ interface Props {
 }
 
 export default function ReportModal({ open, onClose, onSubmit }: Props) {
-  const [reason, setReason] = useState(REASONS[0]);
+  const { lang } = useLang();
+  const en = lang === 'en';
+  const reasons = en ? REASONS_EN : REASONS;
+  const [reason, setReason] = useState<string>(REASONS[0]);
   const [note, setNote] = useState('');
 
   useEffect(() => {
@@ -33,26 +38,26 @@ export default function ReportModal({ open, onClose, onSubmit }: Props) {
         className="login-modal report-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="بلّغ عن الإعلان"
+        aria-label={en ? 'Report this listing' : 'بلّغ عن الإعلان'}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="login-close" onClick={onClose} aria-label={en ? 'Close' : 'إغلاق'}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
 
-        <h2 className="info-modal-title report-title">بلّغ عن الإعلان</h2>
-        <p className="report-sub">اختر سبب البلاغ وهنراجعه خلال يومي عمل. البلاغ تجريبي ولا يُرسل لأي جهة حقيقية.</p>
+        <h2 className="info-modal-title report-title">{en ? 'Report this listing' : 'بلّغ عن الإعلان'}</h2>
+        <p className="report-sub">{en ? 'Pick a reason and we will review it within two business days. This demo report is not sent anywhere real.' : 'اختر سبب البلاغ وهنراجعه خلال يومي عمل. البلاغ تجريبي ولا يُرسل لأي جهة حقيقية.'}</p>
 
-        <div className="report-reasons" role="radiogroup" aria-label="سبب البلاغ">
-          {REASONS.map((option) => (
-            <label key={option} className={`report-reason-row ${reason === option ? 'is-checked' : ''}`}>
+        <div className="report-reasons" role="radiogroup" aria-label={en ? 'Report reason' : 'سبب البلاغ'}>
+          {reasons.map((option, i) => (
+            <label key={option} className={`report-reason-row ${reason === REASONS[i] ? 'is-checked' : ''}`}>
               <input
                 type="radio"
                 name="report-reason"
-                checked={reason === option}
-                onChange={() => setReason(option)}
+                checked={reason === REASONS[i]}
+                onChange={() => setReason(REASONS[i])}
                 aria-label={option}
               />
               <span>{option}</span>
@@ -61,14 +66,14 @@ export default function ReportModal({ open, onClose, onSubmit }: Props) {
         </div>
 
         <label className="filters-field report-note-field">
-          <span className="filters-field-label">ملاحظات إضافية (اختياري)</span>
+          <span className="filters-field-label">{en ? 'Extra notes (optional)' : 'ملاحظات إضافية (اختياري)'}</span>
           <textarea
             className="offer-textarea"
             rows={3}
-            placeholder="اكتب أي تفاصيل تساعدنا في المراجعة…"
+            placeholder={en ? 'Write any details that help the review…' : 'اكتب أي تفاصيل تساعدنا في المراجعة…'}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            aria-label="ملاحظات البلاغ"
+            aria-label={en ? 'Report notes' : 'ملاحظات البلاغ'}
           />
         </label>
 
@@ -76,13 +81,13 @@ export default function ReportModal({ open, onClose, onSubmit }: Props) {
           type="button"
           className="login-continue-btn"
           onClick={() => {
-            onSubmit(reason, note.trim());
+            onSubmit(en ? REASONS_EN[REASONS.indexOf(reason as (typeof REASONS)[number])] ?? reason : reason, note.trim());
             setNote('');
             setReason(REASONS[0]);
             onClose();
           }}
         >
-          إرسال البلاغ
+          {en ? 'Send report' : 'إرسال البلاغ'}
         </button>
       </div>
     </div>

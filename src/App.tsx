@@ -44,7 +44,7 @@ import {
 } from './data/money';
 import { hashFor, parseHash } from './data/route';
 import SiteFooter from './components/SiteFooter';
-import SceneArt from './components/SceneArt';
+import { ACTIVITY_PHOTOS, FALLBACK_PHOTO } from './data/defaultPhotos';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
 import {
   EMPTY_FILTERS,
@@ -85,13 +85,7 @@ const ACTIVITY_EN: Record<string, string> = {
   'جراج عربية': 'Car garage',
 };
 
-const TILE_KIND: Record<string, 'shop' | 'garage'> = {
-  'كافيه ومطعم': 'shop',
-  'ملابس ومعرض': 'shop',
-  'صالون وبوتيك': 'shop',
-  'ورشة ومخزن': 'garage',
-  'جراج عربية': 'garage',
-};
+{}
 
 function loadUser(): DemoUser | null {
   try {
@@ -178,6 +172,61 @@ const INFO_TOPICS: Record<string, InfoTopic> = {
     lines: [
       'استخدامك للنسخة التجريبية يعني موافقتك على أن كل المحتوى عرض توضيحي وغير ملزم قانونياً.',
       'العقود النماذج استرشادية وليست عقوداً قانونية.',
+    ],
+  },
+};
+
+const INFO_TOPICS_EN: Record<string, InfoTopic> = {
+  'مركز المساعدة': {
+    title: 'Help Center',
+    lines: [
+      'For any question about booking, viewings or offers, message us inside the app and we will reply as soon as we can.',
+      'You can follow viewing requests and offers from "My offers" and "My alerts" in the menu.',
+      'All data shown right now is demo data, for display only.',
+    ],
+  },
+  'الإلغاء والاسترداد': {
+    title: 'Cancellation & refunds',
+    lines: [
+      'Cancelling a viewing request before its time carries no fees in this demo version.',
+      'If a contract is signed, the deposit is refunded after deducting any amounts stated in the sample contract.',
+      'This information is indicative demo guidance, not a binding policy.',
+    ],
+  },
+  'الإبلاغ عن مشكلة': {
+    title: 'Report a problem',
+    lines: [
+      'If you notice a problem in a listing or a dealing, report it here and we will review it within two business days.',
+      'This demo contact sends no real data to any outside party.',
+    ],
+  },
+  'من نحن': {
+    title: 'About us',
+    lines: [
+      'Rentiva is an Egyptian platform for renting shops and garages between landlords and tenants, simply and transparently.',
+      'Our goal is to make finding a place for your activity faster, and renting out your place easier.',
+    ],
+  },
+  'الوظائف': {
+    title: 'Jobs',
+    lines: ['Our team is growing in Cairo and Alexandria. Open roles will be posted here as soon as they appear.'],
+  },
+  'الأخبار': {
+    title: 'News',
+    lines: ['The latest Rentiva news and platform updates will appear here. This version is a demo, for display only.'],
+  },
+  'الخصوصية': {
+    title: 'Privacy',
+    lines: [
+      'In this demo version your data is stored only on your device and is never sent to a server.',
+      'Your phone number never appears to the landlord, and all negotiation stays inside Rentiva.',
+    ],
+  },
+  'الشروط': {
+    title: 'Terms',
+    lines: [
+      'Using this demo version means you agree that all content is illustrative and not legally binding.',
+      'Sample contracts are indicative and are not legal contracts.',
     ],
   },
 };
@@ -390,14 +439,14 @@ export default function App() {
 
   useEffect(() => {
     const sync = () => setCompareIds(loadCompareIds());
-    const full = () => setAppToast('تقدر تقارن 3 أماكن بس');
+    const full = () => setAppToast(lang === 'en' ? 'You can compare up to 3 places' : 'تقدر تقارن 3 أماكن بس');
     window.addEventListener(COMPARE_EVENT, sync);
     window.addEventListener('rentiva-compare-full', full);
     return () => {
       window.removeEventListener(COMPARE_EVENT, sync);
       window.removeEventListener('rentiva-compare-full', full);
     };
-  }, []);
+  }, [lang]);
   const [dark, setDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
   );
@@ -499,8 +548,8 @@ export default function App() {
         {
           id: dateId,
           kind: 'payment-due' as const,
-          title: 'تذكير بموعد الدفع',
-          body: `موعد استحقاق الإيجار القادم بعد ${days} يوم — تابع المدفوعات من لوحة المالك.`,
+          title: lang === 'en' ? 'Payment due reminder' : 'تذكير بموعد الدفع',
+          body: lang === 'en' ? `Rent is due in ${days} day(s) — track payments from the owner dashboard.` : `موعد استحقاق الإيجار القادم بعد ${days} يوم — تابع المدفوعات من لوحة المالك.`,
           ts: Date.now(),
           read: false,
           target: 'dashboard' as const,
@@ -519,7 +568,7 @@ export default function App() {
       const expiry = new Date(Date.now() + FEATURED_DAYS * 86400000).toISOString();
       setFeaturedMap((prev) => ({ ...prev, [payment.listingId as string]: expiry }));
     }
-    pushNotification('payment', 'تم تأكيد دفعك', `تم تأكيد «${payment.label}» بنجاح.`, 'payments');
+    pushNotification('payment', lang === 'en' ? 'Your payment was confirmed' : 'تم تأكيد دفعك', lang === 'en' ? `"${payment.label}" was confirmed successfully.` : `تم تأكيد «${payment.label}» بنجاح.`, 'payments');
   };
 
   // Simulated payment confirmation ~6s after submit (remaining-time based).
@@ -532,7 +581,7 @@ export default function App() {
             prev.map((p) => (p.id === payment.id && p.status === 'pending' ? { ...p, status: 'confirmed' as const } : p)),
           );
           applyConfirmedPayment(payment);
-          setAppToast('تم الدفع');
+          setAppToast(lang === 'en' ? 'Payment done' : 'تم الدفع');
         }, Math.max(0, 6000 - (Date.now() - payment.ts))),
       );
     return () => timers.forEach((t) => window.clearTimeout(t));
@@ -548,7 +597,7 @@ export default function App() {
       const delay = Math.max(0, 3000 - (Date.now() - last.ts));
       return [
         window.setTimeout(() => {
-          const replyText = simulatedReply(last.text, thread.messages.length);
+          const replyText = simulatedReply(last.text, thread.messages.length, lang);
           setChats((prev) =>
             prev.map((t) =>
               t.id === thread.id
@@ -560,7 +609,7 @@ export default function App() {
                 : t,
             ),
           );
-          pushNotification('chat', `رسالة جديدة من ${thread.counterpartName}`, replyText, 'messages', thread.id);
+          pushNotification('chat', lang === 'en' ? `New message from ${thread.counterpartName}` : `رسالة جديدة من ${thread.counterpartName}`, replyText, 'messages', thread.id);
         }, delay),
       ];
     });
@@ -574,8 +623,8 @@ export default function App() {
     const delay = Number.isFinite(created) ? Math.max(0, 8000 - (Date.now() - created)) : 8000;
     const t = window.setTimeout(() => {
       setVerification((prev) => (prev && prev.status === 'pending' ? { ...prev, status: 'verified' } : prev));
-      setAppToast('تم توثيق حسابك');
-      pushNotification('verification', 'تم توثيق حسابك', 'حسابك بقى موثّق وشارة التوثيق ظاهرة على حسابك وإعلاناتك.', 'verification');
+      setAppToast(lang === 'en' ? 'Your account is verified' : 'تم توثيق حسابك');
+      pushNotification('verification', lang === 'en' ? 'Your account is verified' : 'تم توثيق حسابك', lang === 'en' ? 'Your account is now verified and the badge shows on your account and listings.' : 'حسابك بقى موثّق وشارة التوثيق ظاهرة على حسابك وإعلاناتك.', 'verification');
     }, delay);
     return () => window.clearTimeout(t);
   }, [verification?.status, verification?.submittedAt]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -593,15 +642,21 @@ export default function App() {
           setSavedOffers((prev) =>
             prev.map((o) => (o.id === offer.id && o.status === 'pending' ? { ...o, ...reply } : o)),
           );
-          setAppToast(replyMessage(offer));
+          setAppToast(replyMessage(offer, lang));
           pushNotification(
             'offer',
-            reply.status === 'preliminary'
-              ? 'المالك وافق مبدئياً على عرضك'
-              : reply.status === 'counter'
-                ? 'المالك رد بعرض مضاد'
-                : 'اترفض عرضك',
-            replyMessage(offer),
+            lang === 'en'
+              ? reply.status === 'preliminary'
+                ? 'The owner preliminarily approved your offer'
+                : reply.status === 'counter'
+                  ? 'The owner sent a counter-offer'
+                  : 'Your offer was rejected'
+              : reply.status === 'preliminary'
+                ? 'المالك وافق مبدئياً على عرضك'
+                : reply.status === 'counter'
+                  ? 'المالك رد بعرض مضاد'
+                  : 'اترفض عرضك',
+            replyMessage(offer, lang),
             'offers',
           );
         }, delay);
@@ -617,7 +672,7 @@ export default function App() {
     } catch {
       /* التخزين المحلي غير متاح */
     }
-    setAppToast('أهلاً بيك في رينتيفا');
+    setAppToast(lang === 'en' ? 'Welcome to Rentiva' : 'أهلاً بيك في رينتيفا');
     const afterLogin = pendingLoginAction.current;
     pendingLoginAction.current = null;
     afterLogin?.();
@@ -640,17 +695,17 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
     setSavedOffers((prev) => [offer, ...prev]);
-    setAppToast('اتبعت عرضك للمالك');
+    setAppToast(lang === 'en' ? 'Your offer was sent to the landlord' : 'اتبعت عرضك للمالك');
   };
 
   const acceptCounterOffer = (id: string) => {
     setSavedOffers((prev) => prev.map((o) => (o.id === id ? { ...o, status: 'accepted' as const } : o)));
-    setAppToast('اتقبل العرض المضاد');
+    setAppToast(lang === 'en' ? 'Counter-offer accepted' : 'اتقبل العرض المضاد');
   };
 
   const rejectCounterOffer = (id: string) => {
     setSavedOffers((prev) => prev.map((o) => (o.id === id ? { ...o, status: 'rejected' as const } : o)));
-    setAppToast('اترفض العرض المضاد');
+    setAppToast(lang === 'en' ? 'Counter-offer rejected' : 'اترفض العرض المضاد');
   };
 
   const handleLogout = () => {
@@ -670,7 +725,7 @@ export default function App() {
     } catch {
       /* التخزين المحلي غير متاح */
     }
-    setAppToast('اتسجل خروجك');
+    setAppToast(lang === 'en' ? 'You have been logged out' : 'اتسجل خروجك');
   };
 
   const toggleFavourite = (id: string) => {
@@ -689,7 +744,7 @@ export default function App() {
     try {
       localStorage.setItem(MY_LISTINGS_KEY, JSON.stringify(myListings));
     } catch {
-      setAppToast('الإعلان مش هيفضل محفوظ: مساحة المتصفح اتملت، جرّب صور أقل');
+      setAppToast(lang === 'en' ? 'The listing could not be saved: browser storage is full — try fewer photos' : 'الإعلان مش هيفضل محفوظ: مساحة المتصفح اتملت، جرّب صور أقل');
     }
   }, [myListings]);
 
@@ -742,7 +797,7 @@ export default function App() {
       return;
     }
     if (planKey === 'free' && myListings.length >= 1) {
-      setAppToast('خطتك المجانية بتغطي إعلان واحد — رقّي خطتك عشان تنشر أكتر');
+      setAppToast(lang === 'en' ? 'Your free plan covers one listing — upgrade to publish more' : 'خطتك المجانية بتغطي إعلان واحد — رقّي خطتك عشان تنشر أكتر');
       closeAllViews();
       setSelectedId(null);
       setPlansOpen(true);
@@ -790,7 +845,7 @@ export default function App() {
     setMyListings((prev) => [...prev, listing]);
     setAddOpen(false);
     setHostOpen(false);
-    setAppToast('اتنشر إعلانك');
+    setAppToast(lang === 'en' ? 'Your listing was published' : 'اتنشر إعلانك');
     window.scrollTo({ top: 0 });
   };
 
@@ -831,7 +886,7 @@ export default function App() {
   const sendChatMessage = (threadId: string, rawText: string) => {
     const { text, found } = maskPhoneNumbers(rawText);
     if (found) {
-      setAppToast('رقم الموبايل ممنوع جوه المحادثة — خلي التواصل كله داخل رينتيفا');
+      setAppToast(lang === 'en' ? 'Phone numbers are not allowed in chat — keep all contact inside Rentiva' : 'رقم الموبايل ممنوع جوه المحادثة — خلي التواصل كله داخل رينتيفا');
     }
     const message = { id: `msg-${Date.now()}`, from: 'me' as const, text, ts: Date.now() };
     setChats((prev) =>
@@ -855,7 +910,7 @@ export default function App() {
       submittedAt: new Date().toISOString(),
     };
     setVerification(record);
-    setAppToast('وصل طلب التوثيق، قيد المراجعة');
+    setAppToast(lang === 'en' ? 'Verification request received, under review' : 'وصل طلب التوثيق، قيد المراجعة');
   };
 
   const startPayment = (next: {
@@ -892,7 +947,7 @@ export default function App() {
     };
     setPayments((prev) => [record, ...prev]);
     setPaymentIntent(null);
-    setAppToast('وصلنا إيصالك، قيد التأكيد');
+    setAppToast(lang === 'en' ? 'Receipt received, pending confirmation' : 'وصلنا إيصالك، قيد التأكيد');
   };
 
   const confirmPaymentById = (id: string) => {
@@ -941,7 +996,7 @@ export default function App() {
       status: 'published',
     };
     setApprovedListings((prev) => [...prev, listing]);
-    setAppToast('اتنشر الإعلان بعد الموافقة');
+    setAppToast(lang === 'en' ? 'Listing published after approval' : 'اتنشر الإعلان بعد الموافقة');
   };
 
   const filtered = useMemo(() => {
@@ -1095,7 +1150,7 @@ export default function App() {
       active: true,
     };
     persistAlerts([alert, ...savedAlerts]);
-    setAppToast('اتحفظ البحث كتنبيه');
+    setAppToast(lang === 'en' ? 'Search saved as an alert' : 'اتحفظ البحث كتنبيه');
   };
 
   const goHome = () => {
@@ -1147,7 +1202,7 @@ export default function App() {
   };
 
   const openInfoLink = (label: string) => {
-    setInfoTopic(INFO_TOPICS[label] ?? { title: label, lines: ['صفحة تجريبية للعرض داخل رينتيفا.'] });
+    setInfoTopic((lang === 'en' ? INFO_TOPICS_EN[label] : INFO_TOPICS[label]) ?? { title: label, lines: [lang === 'en' ? 'Demo page inside Rentiva.' : 'صفحة تجريبية للعرض داخل رينتيفا.'] });
   };
 
   const mobileNavActive: MobileNavKey = favoritesOpen
@@ -1323,10 +1378,10 @@ export default function App() {
             savedOffers.some((o) => o.listingId === selected.id)
           }
           onViewingBooked={(listing) =>
-            pushNotification('viewing', 'تم تأكيد معاينة', `تم حجز معاينة لـ«${listing.title}».`, 'dashboard')
+            pushNotification('viewing', lang === 'en' ? 'Viewing confirmed' : 'تم تأكيد معاينة', lang === 'en' ? `A viewing was booked for "${listing.title}".` : `تم حجز معاينة لـ«${listing.title}».`, 'dashboard')
           }
           onReportReceived={(listing) =>
-            pushNotification('report', 'وصل بلاغ جديد', `تم استلام بلاغ عن «${listing.title}» وقيد المراجعة.`, 'admin')
+            pushNotification('report', lang === 'en' ? 'New report received' : 'وصل بلاغ جديد', lang === 'en' ? `A report about "${listing.title}" was received and is under review.` : `تم استلام بلاغ عن «${listing.title}» وقيد المراجعة.`, 'admin')
           }
         />
       ) : offersOpen ? (
@@ -1344,12 +1399,12 @@ export default function App() {
             setOffersOpen(false); setMessagesOpen(false); setNotificationsOpen(false); setPaymentsOpen(false); setPlansOpen(false); setAdminOpen(false); setCompareOpen(false); setInvoicesOpen(false); setProfileOpen(false); setLandingOpen(false); setHelpOpen(false); setPoliciesOpen(false); setVerificationOpen(false);
             window.scrollTo({ top: 0 });
           }}
-          onChat={(offer) => openChat(offer.listingId, offer.listingTitle, 'المالك')}
+          onChat={(offer) => openChat(offer.listingId, offer.listingTitle, lang === 'en' ? 'Owner' : 'المالك')}
           onPayCommission={(offer) => {
             const agreed = offer.counterAmount ?? offer.amount;
             startPayment({
               purpose: 'commission',
-              title: `عمولة عن «${offer.listingTitle}»`,
+              title: lang === 'en' ? `Commission for "${offer.listingTitle}"` : `عمولة عن «${offer.listingTitle}»`,
               amount: commissionFor(agreed),
               listingId: offer.listingId,
               offerId: offer.id,
@@ -1413,7 +1468,7 @@ export default function App() {
           onBoost={(listing) =>
             startPayment({
               purpose: 'featured',
-              title: `تمييز «${listing.title}» لمدة أسبوع`,
+              title: lang === 'en' ? `Feature "${listing.title}" for a week` : `تمييز «${listing.title}» لمدة أسبوع`,
               amount: FEATURED_PRICE,
               listingId: listing.id,
             })
@@ -1421,8 +1476,10 @@ export default function App() {
           onNotifyViewing={(request) =>
             pushNotification(
               'viewing',
-              'تم تأكيد معاينة',
-              `أكدت معاينة ${request.visitorName} لـ«${request.listingTitle}» يوم ${request.date} الساعة ${request.time}.`,
+              lang === 'en' ? 'Viewing confirmed' : 'تم تأكيد معاينة',
+              lang === 'en'
+                ? `You confirmed ${request.visitorName}'s viewing for "${request.listingTitle}" on ${request.date} at ${request.time}.`
+                : `أكدت معاينة ${request.visitorName} لـ«${request.listingTitle}» يوم ${request.date} الساعة ${request.time}.`,
               'dashboard',
             )
           }
@@ -1527,7 +1584,7 @@ export default function App() {
         <TenantProfilePage
           user={user}
           onLoginClick={() => setLoginOpen(true)}
-          onSaved={() => setAppToast('اتحفظ ملفك')}
+          onSaved={() => setAppToast(lang === 'en' ? 'Your profile was saved' : 'اتحفظ ملفك')}
         />
       ) : landingOpen ? (
         <LandingPage
@@ -1651,7 +1708,14 @@ export default function App() {
               aria-pressed={activity === a}
             >
               <span className="activity-photo">
-                <SceneArt kind={TILE_KIND[a]} seed={a} />
+                <img
+                  src={ACTIVITY_PHOTOS[a] ?? FALLBACK_PHOTO}
+                  alt=""
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_PHOTO;
+                  }}
+                />
               </span>
               <span className="activity-label">
                 {lang === 'en' ? ACTIVITY_EN[a] ?? a : a}

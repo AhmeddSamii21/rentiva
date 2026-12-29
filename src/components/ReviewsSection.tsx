@@ -22,8 +22,9 @@ function loadUserReviews(listingId: string): Review[] {
 }
 
 function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  const { lang } = useLang();
   return (
-    <span className="review-stars" aria-label={`تقييم ${value} من 5`}>
+    <span className="review-stars" aria-label={lang === 'en' ? `Rated ${value} out of 5` : `تقييم ${value} من 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} className={n <= Math.round(value) ? 'is-filled' : ''} style={{ fontSize: size }} aria-hidden="true">
           ★
@@ -59,7 +60,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
       name: en ? 'You' : 'أنت',
       stars: userStars,
       text: text.trim() || (en ? 'Good experience with the place and the owner.' : 'تجربة جيدة مع المكان والمالك.'),
-      dateLabel: 'الآن',
+      dateLabel: en ? 'Now' : 'الآن',
     };
     try {
       const raw = localStorage.getItem(REVIEWS_KEY);
@@ -118,7 +119,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
       {canReview ? (
         <div className="review-form">
           <p className="review-form-title">{en ? 'Write your review' : 'اكتب تقييمك عن المكان'}</p>
-          <div className="star-picker" role="radiogroup" aria-label="عدد النجوم">
+          <div className="star-picker" role="radiogroup" aria-label={en ? 'Star rating' : 'عدد النجوم'}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -127,7 +128,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
                 onClick={() => setUserStars(n)}
                 onMouseEnter={() => setHoverStars(n)}
                 onMouseLeave={() => setHoverStars(0)}
-                aria-label={`${n} نجوم`}
+                aria-label={en ? `${n} stars` : `${n} نجوم`}
                 aria-pressed={userStars === n}
               >
                 ★
@@ -140,7 +141,7 @@ export default function ReviewsSection({ listingId, canReview }: Props) {
             placeholder={en ? 'Share your experience with the place and owner…' : 'شاركنا تجربتك مع المكان والمالك…'}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            aria-label="نص التقييم"
+            aria-label={en ? 'Review text' : 'نص التقييم'}
           />
           {error && <p className="login-error">{error}</p>}
           <button type="button" className="review-submit-btn" onClick={submit}>

@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { formatNumber, type Listing } from '../data/listings';
 import { hashOf } from '../data/searchFilters';
+import { useLang } from '../data/i18n';
 
 interface Props {
   listings: Listing[];
@@ -26,6 +27,8 @@ function positionOf(listing: Listing): [number, number] {
 }
 
 export default function MapPanel({ listings, highlightedId, onMarkerClick, onMarkerHover }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef(new Map<string, L.Marker>());
@@ -59,7 +62,7 @@ export default function MapPanel({ listings, highlightedId, onMarkerClick, onMar
     const markers = markersRef.current;
     for (const listing of listings) {
       const marker = L.marker(positionOf(listing), {
-        icon: L.divIcon({ className: 'map-pin', html: `<span>${formatNumber(listing.monthlyRent)} ج</span>`, iconSize: [0, 0] }),
+        icon: L.divIcon({ className: 'map-pin', html: `<span>${en ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</span>`, iconSize: [0, 0] }),
         title: listing.title,
       }).addTo(map);
       marker.on('click', () => handlers.current.onMarkerClick(listing));
@@ -73,7 +76,7 @@ export default function MapPanel({ listings, highlightedId, onMarkerClick, onMar
       markers.clear();
     };
     // Rebuild only when the set of results changes.
-  }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ids, en]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     markersRef.current.forEach((marker, id) => {
@@ -85,7 +88,7 @@ export default function MapPanel({ listings, highlightedId, onMarkerClick, onMar
   return (
     <div className="map-panel">
       <div ref={boxRef} className="map-canvas" dir="ltr" />
-      <p className="map-note">المواقع تقريبية على مستوى المنطقة</p>
+      <p className="map-note">{en ? 'Locations are approximate, at area level' : 'المواقع تقريبية على مستوى المنطقة'}</p>
     </div>
   );
 }

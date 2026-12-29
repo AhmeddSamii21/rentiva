@@ -43,6 +43,7 @@ export const ACTIVITIES = [
 export const LISTINGS: Listing[] = [
   {
     id: 's1',
+    photos: ['https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Glass-front café with outdoor seating in the First District',
     coords: { x: 38, y: 30 },
     type: 'shop',
@@ -61,6 +62,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's2',
+    photos: ['https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Clothing shop on a busy commercial street',
     coords: { x: 30, y: 46 },
     type: 'shop',
@@ -79,6 +81,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's3',
+    photos: ['https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Women’s boutique in a small mall in the Sixth District',
     coords: { x: 47, y: 38 },
     type: 'shop',
@@ -97,6 +100,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's4',
+    photos: ['https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Restaurant with an outdoor terrace on a main square',
     coords: { x: 56, y: 25 },
     type: 'shop',
@@ -115,6 +119,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's5',
+    photos: ['https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1587293852726-70cdb56c2866?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1694885169342-909981fb408a?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1772305336606-989a457ffbae?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Craft workshop with a loading door on a side street',
     coords: { x: 22, y: 60 },
     type: 'shop',
@@ -133,6 +138,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 's6',
+    photos: ['https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Clothing showroom with a wide frontage in a mall',
     coords: { x: 63, y: 47 },
     type: 'shop',
@@ -151,6 +157,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g1',
+    photos: ['https://images.unsplash.com/photo-1548343361-02248be15911?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1632019187655-872b82fdd275?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1604063165585-e17e9c3c3f0b?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1694885171249-b17cbaf9beb5?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Private single-car garage near the gate',
     coords: { x: 72, y: 29 },
     type: 'garage',
@@ -169,6 +176,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g2',
+    photos: ['https://images.unsplash.com/photo-1758448721043-2cc4eba0e483?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1758448721161-7b3df5ec04b3?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1596982093901-eb285922c89f?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1771931108437-7be483b48043?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Double garage with a roller shutter in Al-Bustan',
     coords: { x: 81, y: 41 },
     type: 'garage',
@@ -187,6 +195,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g3',
+    photos: ['https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1771530789155-b1f03fbf82b5?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1772300704502-410f0fbd43bb?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1644079446600-219068676743?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Workshop garage with double height in the Ninth District',
     coords: { x: 68, y: 56 },
     type: 'garage',
@@ -205,6 +214,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g4',
+    photos: ['https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1620726068483-d4d53738ba48?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1545179605-1296651e9d43?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1578859695220-856a4f5edd39?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Covered parking on Teseen Street',
     coords: { x: 87, y: 65 },
     type: 'garage',
@@ -223,6 +233,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g5',
+    photos: ['https://images.unsplash.com/photo-1772171386004-9417a5b10392?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1642802434537-ace4629fcade?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1570003002183-382712de0b47?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1727238451791-af16e7f7999b?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Garage under a residential building in Nasr City',
     coords: { x: 77, y: 76 },
     type: 'garage',
@@ -241,6 +252,7 @@ export const LISTINGS: Listing[] = [
   },
   {
     id: 'g6',
+    photos: ['https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1771531072574-af6ed6b954c0?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1772306814076-ff65f53ac438?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1777026321659-64941fb943dd?auto=format&fit=crop&w=1200&q=80'],
     titleEn: 'Large store-garage in Maadi near the highway',
     coords: { x: 15, y: 79 },
     type: 'garage',

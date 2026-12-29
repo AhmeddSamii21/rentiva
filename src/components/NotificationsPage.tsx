@@ -2,6 +2,7 @@ import type { DemoUser } from '../data/listings';
 import { formatChatDate, formatChatTime } from '../data/social';
 import type { AppNotification as Notif } from '../data/money';
 import EmptyState from './EmptyState';
+import { useLang } from '../data/i18n';
 
 interface Props {
   user: DemoUser | null;
@@ -41,17 +42,19 @@ function KindIcon({ kind }: { kind: Notif['kind'] }) {
 }
 
 export default function NotificationsPage({ user, notifications, onOpenNotification, onMarkAllRead, onLoginClick }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   if (!user) {
     return (
       <div className="favorites-page">
         <div className="favorites-container">
-          <h1 className="favorites-h1">الإشعارات</h1>
+          <h1 className="favorites-h1">{en ? 'Notifications' : 'الإشعارات'}</h1>
           <div className="favorites-empty">
             <EmptyState kind="bell" />
-            <h2 className="favorites-h2">سجّل دخولك عشان تشوف إشعاراتك</h2>
-            <p className="favorites-muted">ردود العروض والرسائل وتنبيهات الدفع هتوصلك هنا أول بأول.</p>
+            <h2 className="favorites-h2">{en ? 'Log in to see your notifications' : 'سجّل دخولك عشان تشوف إشعاراتك'}</h2>
+            <p className="favorites-muted">{en ? 'Offer replies, messages and payment alerts will reach you here right away.' : 'ردود العروض والرسائل وتنبيهات الدفع هتوصلك هنا أول بأول.'}</p>
             <button type="button" className="favorites-primary-btn" onClick={onLoginClick}>
-              تسجيل الدخول
+              {en ? 'Log in' : 'تسجيل الدخول'}
             </button>
           </div>
         </div>
@@ -65,10 +68,10 @@ export default function NotificationsPage({ user, notifications, onOpenNotificat
     <div className="favorites-page">
       <div className="notifications-container">
         <div className="notifications-head">
-          <h1 className="favorites-h1 notifications-h1">الإشعارات</h1>
+          <h1 className="favorites-h1 notifications-h1">{en ? 'Notifications' : 'الإشعارات'}</h1>
           {unreadCount > 0 && (
             <button type="button" className="notifications-mark-all" onClick={onMarkAllRead}>
-              تحديد الكل كمقروء
+              {en ? 'Mark all as read' : 'تحديد الكل كمقروء'}
             </button>
           )}
         </div>
@@ -76,8 +79,8 @@ export default function NotificationsPage({ user, notifications, onOpenNotificat
         {notifications.length === 0 ? (
           <div className="favorites-empty">
             <EmptyState kind="bell" />
-            <h2 className="favorites-h2">لسه ما عندكش إشعارات</h2>
-            <p className="favorites-muted">لما يوصلك رد عرض أو رسالة أو تنبيه دفع هتلاقيه هنا.</p>
+            <h2 className="favorites-h2">{en ? 'No notifications yet' : 'لسه ما عندكش إشعارات'}</h2>
+            <p className="favorites-muted">{en ? 'When an offer reply, message or payment alert reaches you, it will appear here.' : 'لما يوصلك رد عرض أو رسالة أو تنبيه دفع هتلاقيه هنا.'}</p>
           </div>
         ) : (
           <div className="notifications-list">
@@ -95,10 +98,10 @@ export default function NotificationsPage({ user, notifications, onOpenNotificat
                   <span className="notification-title">{notification.title}</span>
                   <span className="notification-body">{notification.body}</span>
                   <span className="notification-time">
-                    {formatChatDate(notification.ts)} · {formatChatTime(notification.ts)}
+                    {formatChatDate(notification.ts)} · {formatChatTime(notification.ts, lang)}
                   </span>
                 </span>
-                {!notification.read && <span className="notification-dot" aria-label="غير مقروء" />}
+                {!notification.read && <span className="notification-dot" aria-label={en ? 'Unread' : 'غير مقروء'} />}
               </button>
             ))}
           </div>

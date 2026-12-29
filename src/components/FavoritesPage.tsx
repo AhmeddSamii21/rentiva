@@ -3,6 +3,7 @@ import type { DemoUser, Listing } from '../data/listings';
 import ListingCard from './ListingCard';
 import EmptyState from './EmptyState';
 import { shareOrCopy } from '../data/share';
+import { useLang } from '../data/i18n';
 
 interface Props {
   user: DemoUser | null;
@@ -23,45 +24,66 @@ export default function FavoritesPage({
   onLoginClick,
   onBackHome,
 }: Props) {
+  const { lang } = useLang();
+  const en = lang === 'en';
   const [shareMsg, setShareMsg] = useState('');
 
   const shareFavorites = async () => {
-    const text = `مفضلتي على رينتيفا:\n${favouriteListings.map((l) => `• ${l.title}`).join('\n')}`;
-    const result = await shareOrCopy('المفضلة — رينتيفا', text);
-    setShareMsg(result === 'copied' ? 'اتنسخ رابط المفضلة' : result === 'shared' ? 'اتشاركت المفضلة' : 'تعذرت المشاركة');
+    const title = (l: Listing) => (en && l.titleEn ? l.titleEn : l.title);
+    const text = en
+      ? `My favorites on Rentiva:\n${favouriteListings.map((l) => `• ${title(l)}`).join('\n')}`
+      : `مفضلتي على رينتيفا:\n${favouriteListings.map((l) => `• ${l.title}`).join('\n')}`;
+    const result = await shareOrCopy(en ? 'Favorites — Rentiva' : 'المفضلة — رينتيفا', text);
+    setShareMsg(
+      result === 'copied'
+        ? en
+          ? 'Favorites link copied'
+          : 'اتنسخ رابط المفضلة'
+        : result === 'shared'
+          ? en
+            ? 'Favorites shared'
+            : 'اتشاركت المفضلة'
+          : en
+            ? 'Could not share'
+            : 'تعذرت المشاركة',
+    );
   };
   return (
     <div className="favorites-page">
       <div className="favorites-container">
-        <h1 className="favorites-h1">المفضلة</h1>
+        <h1 className="favorites-h1">{en ? 'Favorites' : 'المفضلة'}</h1>
 
         {!user ? (
           <div className="favorites-empty">
             <EmptyState kind="heart" />
-            <h2 className="favorites-h2">سجّل دخولك عشان تشوف مفضلتك</h2>
+            <h2 className="favorites-h2">{en ? 'Log in to see your favorites' : 'سجّل دخولك عشان تشوف مفضلتك'}</h2>
             <p className="favorites-muted">
-              لما تسجّل دخولك هتلاقي كل الأماكن اللي حفظتها هنا في مكان واحد.
+              {en
+                ? 'When you log in, every place you saved will be here in one place.'
+                : 'لما تسجّل دخولك هتلاقي كل الأماكن اللي حفظتها هنا في مكان واحد.'}
             </p>
             <button type="button" className="favorites-primary-btn" onClick={onLoginClick}>
-              تسجيل الدخول
+              {en ? 'Log in' : 'تسجيل الدخول'}
             </button>
           </div>
         ) : favouriteListings.length === 0 ? (
           <div className="favorites-empty">
             <EmptyState kind="heart" />
-            <h2 className="favorites-h2">لسه ما حفظتش أماكن</h2>
+            <h2 className="favorites-h2">{en ? 'No saved places yet' : 'لسه ما حفظتش أماكن'}</h2>
             <p className="favorites-muted">
-              دوس على القلب في أي مكان عشان تحفظه هنا وتلاقيه بسرعة.
+              {en
+                ? 'Tap the heart on any place to save it here and find it quickly.'
+                : 'دوس على القلب في أي مكان عشان تحفظه هنا وتلاقيه بسرعة.'}
             </p>
             <button type="button" className="favorites-primary-btn" onClick={onBackHome}>
-              استكشف الأماكن
+              {en ? 'Explore places' : 'استكشف الأماكن'}
             </button>
           </div>
         ) : (
           <>
             <div className="favorites-share-row">
               <button type="button" className="results-save-alert-btn" onClick={shareFavorites}>
-                شارك المفضلة
+                {en ? 'Share favorites' : 'شارك المفضلة'}
               </button>
               {shareMsg && <span className="favorites-share-msg">{shareMsg}</span>}
             </div>

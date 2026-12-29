@@ -32,16 +32,16 @@ export interface SavedAlert extends AlertQuery {
   active: boolean;
 }
 
-export const CHIP_DEFS: { key: string; label: string }[] = [
-  { key: 'all', label: 'الكل' },
-  { key: 'shop', label: 'محلات' },
-  { key: 'garage', label: 'جراجات' },
-  { key: 'verified', label: 'موثّق بزيارة' },
-  { key: 'quality85', label: 'درجة مكان 85+' },
-  { key: 'outdoor', label: 'أوت دور' },
-  { key: 'roller', label: 'رولر شاتر' },
-  { key: 'access24', label: 'دخول 24 ساعة' },
-  { key: 'cameras', label: 'كاميرات' },
+export const CHIP_DEFS: { key: string; label: string; labelEn: string }[] = [
+  { key: 'all', label: 'الكل', labelEn: 'All' },
+  { key: 'shop', label: 'محلات', labelEn: 'Shops' },
+  { key: 'garage', label: 'جراجات', labelEn: 'Garages' },
+  { key: 'verified', label: 'موثّق بزيارة', labelEn: 'Visit verified' },
+  { key: 'quality85', label: 'درجة مكان 85+', labelEn: 'Place score 85+' },
+  { key: 'outdoor', label: 'أوت دور', labelEn: 'Outdoor' },
+  { key: 'roller', label: 'رولر شاتر', labelEn: 'Roller shutter' },
+  { key: 'access24', label: 'دخول 24 ساعة', labelEn: '24h access' },
+  { key: 'cameras', label: 'كاميرات', labelEn: 'Cameras' },
 ];
 
 const EXTRA_CHIP_KEYS = ['verified', 'quality85', 'outdoor', 'roller', 'access24', 'cameras'];
@@ -173,17 +173,18 @@ export function isChipActive(chipKey: string, tab: ResultsTab, chips: string[]):
   return EXTRA_CHIP_KEYS.includes(chipKey) && chips.includes(chipKey);
 }
 
-export function filterSummary(alert: AlertQuery): string {
+export function filterSummary(alert: AlertQuery, lang: 'ar' | 'en' = 'ar'): string {
+  const en = lang === 'en';
   const parts: string[] = [];
 
-  parts.push(alert.query.trim() ? `منطقة: ${alert.query.trim()}` : 'كل المناطق');
+  parts.push(alert.query.trim() ? (en ? `Area: ${alert.query.trim()}` : `منطقة: ${alert.query.trim()}`) : en ? 'All areas' : 'كل المناطق');
 
-  if (alert.tab === 'shop') parts.push('محلات');
-  else if (alert.tab === 'garage') parts.push('جراجات');
+  if (alert.tab === 'shop') parts.push(en ? 'Shops' : 'محلات');
+  else if (alert.tab === 'garage') parts.push(en ? 'Garages' : 'جراجات');
 
   for (const chip of alert.chips) {
     const def = CHIP_DEFS.find((c) => c.key === chip);
-    if (def) parts.push(def.label);
+    if (def) parts.push(en ? def.labelEn : def.label);
   }
 
   const f = alert.filters;
@@ -192,13 +193,13 @@ export function filterSummary(alert: AlertQuery): string {
   if (minPrice !== null || maxPrice !== null) {
     const from = minPrice !== null ? formatNumber(minPrice) : '…';
     const to = maxPrice !== null ? formatNumber(maxPrice) : '…';
-    parts.push(`السعر ${from} – ${to} ج`);
+    parts.push(en ? `Price EGP ${from} – ${to}` : `السعر ${from} – ${to} ج`);
   }
   const minArea = parseNum(f.minArea);
-  if (minArea !== null) parts.push(`مساحة ${formatNumber(minArea)} م² فأكثر`);
-  if (f.minLocationScore > 0) parts.push(`درجة موقع ${f.minLocationScore}+`);
+  if (minArea !== null) parts.push(en ? `${formatNumber(minArea)} m² or more` : `مساحة ${formatNumber(minArea)} م² فأكثر`);
+  if (f.minLocationScore > 0) parts.push(en ? `Location score ${f.minLocationScore}+` : `درجة موقع ${f.minLocationScore}+`);
   const maxDeposit = parseNum(f.maxDepositMonths);
-  if (maxDeposit !== null) parts.push(`تأمين بحد أقصى ${formatNumber(maxDeposit)} شهر`);
+  if (maxDeposit !== null) parts.push(en ? `Deposit up to ${formatNumber(maxDeposit)} months` : `تأمين بحد أقصى ${formatNumber(maxDeposit)} شهر`);
 
   return parts.join(' · ');
 }

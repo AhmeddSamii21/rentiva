@@ -45,6 +45,7 @@ function clampPercent(value: number): number {
 }
 
 const OWNER_NAMES = ['أحمد سامي', 'منى خالد', 'كريم عادل', 'سارة محمود', 'عمرو فاروق', 'هبة مصطفى'];
+const OWNER_NAMES_EN = ['Ahmed Samy', 'Mona Khaled', 'Karim Adel', 'Sarah Mahmoud', 'Amr Farouk', 'Heba Mostafa'];
 
 /* Small inline stroke icons (24px) */
 function SpecIcon({ name }: { name: string }) {
@@ -171,7 +172,7 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
         { label: 'Nearby competitors', value: clampPercent(100 - listing.score * 7 + (h % 9)) },
         { label: 'Accessibility', value: clampPercent(quality - (h % 8)) },
       ],
-      ownerName: listing.ownerName ?? OWNER_NAMES[h % OWNER_NAMES.length],
+      ownerName: listing.ownerName ?? OWNER_NAMES_EN[h % OWNER_NAMES_EN.length],
       ownerStats: `Usually replies within ${h % 2 === 0 ? 'an hour' : 'two hours'} · ${2 + (h % 5)} other places`,
       ownerRating: Math.round((4.2 + (h % 8) / 10) * 10) / 10,
       ownerRatingCount: 12 + (h % 60),
@@ -297,15 +298,15 @@ export default function DetailPage({
   }, [listing.id]);
 
   const share = async () => {
-    const result = await shareOrCopy(listing.title, `شوف المكان ده على رينتيفا: ${listing.title} — ${formatNumber(listing.monthlyRent)} ج/شهر`);
-    setToast(result === 'shared' ? 'اتشارك المكان' : result === 'copied' ? 'اتنسخ رابط المكان' : 'تعذرت المشاركة');
+    const result = await shareOrCopy(listing.title, en ? `Check this place on Rentiva: ${listing.title} — EGP ${formatNumber(listing.monthlyRent)}/month` : `شوف المكان ده على رينتيفا: ${listing.title} — ${formatNumber(listing.monthlyRent)} ج/شهر`);
+    setToast(result === 'shared' ? (en ? 'Place shared' : 'اتشارك المكان') : result === 'copied' ? (en ? 'Place link copied' : 'اتنسخ رابط المكان') : en ? 'Could not share' : 'تعذرت المشاركة');
   };
 
   const toggleCompare = () => {
     const result = toggleCompareId(listing.id);
-    if (result.result === 'full') setToast('تقدر تقارن 3 أماكن بس');
-    else if (result.result === 'added') setToast('اتضاف للمقارنة');
-    else setToast('اتشال من المقارنة');
+    if (result.result === 'full') setToast(en ? 'You can compare up to 3 places' : 'تقدر تقارن 3 أماكن بس');
+    else if (result.result === 'added') setToast(en ? 'Added to comparison' : 'اتضاف للمقارنة');
+    else setToast(en ? 'Removed from comparison' : 'اتشال من المقارنة');
   };
 
   const scrollToBooking = () => {
@@ -325,18 +326,11 @@ export default function DetailPage({
     </svg>
   );
   const heartIcon = (filled: boolean) => (
-    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-      <path
-        d="M12 20.7C6.4 16.9 3 13.6 3 9.8 3 6.9 5.2 4.8 8 4.8c1.7 0 3.2.9 4 2.2.8-1.3 2.3-2.2 4-2.2 2.8 0 5 2.1 5 5 0 3.8-3.4 7.1-9 10.9Z"
-        fill={filled ? '#E31C5F' : 'none'}
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-    </svg>
+    <span className="heart-glyph" style={{ fontSize: 20, color: filled ? '#E31C5F' : 'currentColor' }} aria-hidden="true">♥</span>
   );
   const backIcon = (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M14 5l7 7-7 7" />
+      <path d={en ? 'M14 5l-7 7 7 7' : 'M14 5l7 7-7 7'} />
     </svg>
   );
 
@@ -648,7 +642,7 @@ export default function DetailPage({
           } catch {
             /* التخزين المحلي غير متاح */
           }
-          setToast('شكراً، وصلنا بلاغك وهنراجعه');
+          setToast(en ? 'Thanks, we received your report and will review it' : 'شكراً، وصلنا بلاغك وهنراجعه');
           onReportReceived(listing);
         }}
       />

@@ -78,10 +78,11 @@ export default function SiteFooter({
         </div>
 
         <p className="footer-demo-line">{t('demoFooter')}</p>
+        <p className="footer-photos-line">{lang === 'en' ? 'Demo photos from Unsplash' : 'صور تجريبية من Unsplash'}</p>
 
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © {year} Rentiva <span aria-hidden="true">·</span>{' '}
+            {`© ${year} Rentiva`} <span aria-hidden="true">·</span>{' '}
             <button type="button" className="footer-inline-link" onClick={() => onOpenPolicies('privacy')}>
               {t('footerPrivacy')}
             </button>{' '}

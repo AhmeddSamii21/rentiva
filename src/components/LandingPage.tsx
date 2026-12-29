@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { formatNumber, type Listing } from '../data/listings';
 import { useLang } from '../data/i18n';
-import SceneArt from './SceneArt';
+import { HERO_PHOTO } from '../data/defaultPhotos';
 import ListingCard from './ListingCard';
 
 interface Props {
@@ -137,7 +137,7 @@ export default function LandingPage({ listings, favourites, onToggleFavourite, o
             </button>
           </div>
           <div className="landing-hero-art" aria-hidden="true">
-            <SceneArt kind="shop" seed="landing-hero" />
+            <img src={HERO_PHOTO} alt="" loading="eager" />
           </div>
         </section>
 
@@ -151,7 +151,7 @@ export default function LandingPage({ listings, favourites, onToggleFavourite, o
             <span className="dashboard-stat-label">{L(COPY.statCities)}</span>
           </div>
           <div className="dashboard-stat-card">
-            <span className="dashboard-stat-value">{formatNumber(avgRent)} ج</span>
+            <span className="dashboard-stat-value">{lang === 'en' ? `EGP ${formatNumber(avgRent)}` : `${formatNumber(avgRent)} ج`}</span>
             <span className="dashboard-stat-label">{L(COPY.statAvg)}</span>
           </div>
         </section>

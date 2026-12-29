@@ -60,10 +60,10 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
         className="login-modal offer-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="قدّم عرضك"
+        aria-label={en ? 'Make your offer' : 'قدّم عرضك'}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="login-close" onClick={onClose} aria-label="إغلاق">
+        <button type="button" className="login-close" onClick={onClose} aria-label={en ? 'Close' : 'إغلاق'}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
@@ -84,7 +84,7 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
               className="login-input"
               value={amountRaw}
               onChange={(e) => setAmountRaw(e.target.value)}
-              aria-label="عرضك الشهري بالجنيه"
+              aria-label={en ? 'Your monthly offer in EGP' : 'عرضك الشهري بالجنيه'}
             />
           </label>
 
@@ -109,7 +109,7 @@ export default function OfferModal({ open, listing, onClose, onSend }: Props) {
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
               placeholder={en ? 'Add any details about your offer…' : 'اكتب أي تفاصيل إضافية عن عرضك…'}
-              aria-label="رسالة للمالك"
+              aria-label={en ? 'Message to the owner' : 'رسالة للمالك'}
             />
           </label>
 

@@ -132,7 +132,7 @@ export default function HelpCenterPage({ user, onLoginClick }: Props) {
     const ticket: Ticket = {
       id: `t-${Date.now()}`,
       number: `TKT-${String(Date.now()).slice(-6)}`,
-      title: name.trim() ? `رسالة من ${name.trim()}` : en ? 'Support ticket' : 'تذكرة دعم',
+      title: name.trim() ? (en ? `Message from ${name.trim()}` : `رسالة من ${name.trim()}`) : en ? 'Support ticket' : 'تذكرة دعم',
       message: message.trim(),
       status: en ? 'New' : 'جديدة',
       ts: Date.now(),

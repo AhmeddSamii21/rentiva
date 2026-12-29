@@ -73,7 +73,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
       const unavailable = (seed + i * 3 + d.getDate()) % 4 === 0;
       return { iso, dayNum: d.getDate(), weekday: (lang === 'en' ? WEEKDAYS_EN : WEEKDAYS)[d.getDay()], unavailable };
     });
-  }, [seed]);
+  }, [seed, lang]);
 
   const slotUnavailable = (iso: string, slot: string, index: number) => {
     if (bookedSlots.some((s) => s.listingId === listing.id && s.date === iso && s.time === slot)) return true;
@@ -137,7 +137,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
           </span>
           <p className="booking-success-title">{t('bookedMsg')}</p>
           <p className="booking-success-sub">
-            {en ? `Viewing day: ${booking.date}` : `يوم المعاينة: ${booking.date}`} · الميعاد: {booking.time}
+            {en ? `Viewing day: ${booking.date} · at ${booking.time}` : `يوم المعاينة: ${booking.date} · الميعاد: ${booking.time}`}
           </p>
           <button type="button" className="booking-cancel" onClick={cancel}>
             {t('cancelBooking')}
@@ -146,7 +146,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
       ) : (
         <form onSubmit={submit} noValidate>
           <p className="booking-cell-label booking-calendar-label">{en ? 'Viewing day — available days in the next two weeks' : 'يوم المعاينة — الأيام المتاحة في أسبوعين'}</p>
-          <div className="booking-calendar" role="group" aria-label="أيام المعاينة المتاحة">
+          <div className="booking-calendar" role="group" aria-label={en ? 'Available viewing days' : 'أيام المعاينة المتاحة'}>
             {days.map((day) => (
               <button
                 key={day.iso}
@@ -169,7 +169,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
           {date && (
             <>
               <p className="booking-cell-label booking-calendar-label">{t('viewingTime')}</p>
-              <div className="booking-slots" role="group" aria-label="مواعيد المعاينة">
+              <div className="booking-slots" role="group" aria-label={en ? 'Viewing times' : 'مواعيد المعاينة'}>
                 {TIME_SLOTS.map((slot, index) => {
                   const unavailable = slotUnavailable(date, slot, index);
                   return (
@@ -181,7 +181,7 @@ export default function BookingCard({ listing, onBooked, onMakeOffer }: Props) {
                       onClick={() => setTime(slot)}
                       aria-pressed={time === slot}
                     >
-                      {slot}
+                      {en ? `${Number(slot.slice(0, 2)) % 12 === 0 ? 12 : Number(slot.slice(0, 2)) % 12}:${slot.slice(3)} ${Number(slot.slice(0, 2)) >= 12 ? 'PM' : 'AM'}` : slot}
                     </button>
                   );
                 })}

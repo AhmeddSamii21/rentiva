@@ -20,6 +20,18 @@ export const STATUS_LABELS: Record<OfferStatus, string> = {
   accepted: 'مقبول',
 };
 
+export const STATUS_LABELS_EN: Record<OfferStatus, string> = {
+  pending: 'Pending',
+  preliminary: 'Preliminary approval',
+  counter: 'Counter-offer',
+  rejected: 'Rejected',
+  accepted: 'Accepted',
+};
+
+export function statusLabel(status: OfferStatus, lang: 'ar' | 'en' = 'ar'): string {
+  return lang === 'en' ? STATUS_LABELS_EN[status] : STATUS_LABELS[status];
+}
+
 export function replyForOffer(offer: Offer): Pick<Offer, 'status' | 'counterAmount'> {
   const ratio = offer.rent > 0 ? offer.amount / offer.rent : 0;
   if (ratio >= 0.9) {
@@ -32,8 +44,13 @@ export function replyForOffer(offer: Offer): Pick<Offer, 'status' | 'counterAmou
   return { status: 'rejected' };
 }
 
-export function replyMessage(offer: Offer): string {
+export function replyMessage(offer: Offer, lang: 'ar' | 'en' = 'ar'): string {
   const reply = replyForOffer(offer);
+  if (lang === 'en') {
+    if (reply.status === 'preliminary') return 'The owner preliminarily approved your offer';
+    if (reply.status === 'counter') return `The owner countered at EGP ${reply.counterAmount}`;
+    return 'The owner rejected the offer';
+  }
   if (reply.status === 'preliminary') return 'المالك وافق مبدئياً على عرضك';
   if (reply.status === 'counter') return `المالك رد بعرض مضاد ${reply.counterAmount} ج`;
   return 'المالك رفض العرض';

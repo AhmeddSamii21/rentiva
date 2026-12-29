@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function MobileNav({ active, onExplore, onFavorites, onMessages, onAlerts, onOffers, onAccount }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const items: { key: MobileNavKey; label: string; onClick: () => void; icon: React.ReactNode }[] = [
     {
       key: 'explore',
@@ -80,7 +80,7 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
   ];
 
   return (
-    <nav className="mobile-nav" aria-label="التنقل السفلي">
+    <nav className="mobile-nav" aria-label={lang === 'en' ? 'Bottom navigation' : 'التنقل السفلي'}>
       {items.map((item) => (
         <button
           key={item.key}
