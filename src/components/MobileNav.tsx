@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../data/i18n';
+import { scrollToTopSmooth } from '../data/scrollTop';
 
 export type MobileNavKey = 'explore' | 'favorites' | 'messages' | 'alerts' | 'offers' | 'account';
 
@@ -14,6 +16,28 @@ interface Props {
 
 export default function MobileNav({ active, onExplore, onFavorites, onMessages, onAlerts, onOffers, onAccount }: Props) {
   const { t, lang } = useLang();
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Partial<Record<MobileNavKey, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = navRef.current;
+      const activeButton = itemRefs.current[active];
+      if (!nav || !activeButton) return;
+      setIndicator({ left: activeButton.offsetLeft, width: activeButton.offsetWidth });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const nav = navRef.current;
+    const observer =
+      nav && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (nav && observer) observer.observe(nav);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  }, [active, lang]);
   const items: { key: MobileNavKey; label: string; onClick: () => void; icon: React.ReactNode }[] = [
     {
       key: 'explore',
@@ -80,19 +104,30 @@ export default function MobileNav({ active, onExplore, onFavorites, onMessages, 
   ];
 
   return (
-    <nav className="mobile-nav" aria-label={lang === 'en' ? 'Bottom navigation' : 'التنقل السفلي'}>
+    <nav className="mobile-nav" aria-label={lang === 'en' ? 'Bottom navigation' : 'التنقل السفلي'} ref={navRef}>
       {items.map((item) => (
         <button
           key={item.key}
           type="button"
+          ref={(el) => {
+            itemRefs.current[item.key] = el;
+          }}
           className={`mobile-nav-item ${active === item.key ? 'is-active' : ''}`}
-          onClick={item.onClick}
+          onClick={() => {
+            item.onClick();
+            scrollToTopSmooth();
+          }}
           aria-current={active === item.key ? 'page' : undefined}
         >
           {item.icon}
           <span>{item.label}</span>
         </button>
       ))}
+      <span
+        className="mobile-nav-indicator"
+        aria-hidden="true"
+        style={indicator ? { left: indicator.left, width: indicator.width, opacity: 1 } : undefined}
+      />
     </nav>
   );
 }

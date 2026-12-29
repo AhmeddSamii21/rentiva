@@ -43,6 +43,7 @@ import {
   type PlanKey,
 } from './data/money';
 import { hashFor, parseHash } from './data/route';
+import { scrollToTopSmooth } from './data/scrollTop';
 import SiteFooter from './components/SiteFooter';
 import { ACTIVITY_PHOTOS, FALLBACK_PHOTO } from './data/defaultPhotos';
 import { ACTIVITIES, LISTINGS, type DemoUser, type Listing, type MyListing } from './data/listings';
@@ -1227,6 +1228,7 @@ export default function App() {
           setHostOpen(false);
           setAddOpen(false);
           setDashboardOpen(false);
+          scrollToTopSmooth();
         }}
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
@@ -1725,35 +1727,37 @@ export default function App() {
           ))}
         </Rail>
 
-        {shops.length > 0 && (
-          <Rail title={t('railShopsOct')}>
-            {shops.map((l) => (
-              <ListingCard
-                key={l.id}
-                listing={l}
-                favourite={favourites.includes(l.id)}
-                onToggleFavourite={toggleFavourite}
-                onOpen={openListing}
-              />
-            ))}
-          </Rail>
-        )}
+        <div key={tab} className="tab-content">
+          {shops.length > 0 && (
+            <Rail title={t('railShopsOct')}>
+              {shops.map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  favourite={favourites.includes(l.id)}
+                  onToggleFavourite={toggleFavourite}
+                  onOpen={openListing}
+                />
+              ))}
+            </Rail>
+          )}
 
-        {garages.length > 0 && (
-          <Rail title={t('railGaragesZayed')}>
-            {garages.map((l) => (
-              <ListingCard
-                key={l.id}
-                listing={l}
-                favourite={favourites.includes(l.id)}
-                onToggleFavourite={toggleFavourite}
-                onOpen={openListing}
-              />
-            ))}
-          </Rail>
-        )}
+          {garages.length > 0 && (
+            <Rail title={t('railGaragesZayed')}>
+              {garages.map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  favourite={favourites.includes(l.id)}
+                  onToggleFavourite={toggleFavourite}
+                  onOpen={openListing}
+                />
+              ))}
+            </Rail>
+          )}
 
-        {empty && <p className="empty-state">{t('noPlaces')}</p>}
+          {empty && <p className="empty-state">{t('noPlaces')}</p>}
+        </div>
       </main>
       </>
       )}

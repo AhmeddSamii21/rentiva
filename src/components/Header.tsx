@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { MENU_STORE_PHOTO } from '../data/defaultPhotos';
 import type { DemoUser } from '../data/listings';
 import { useLang, type Lang } from '../data/i18n';
@@ -110,6 +110,28 @@ export default function Header({
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLDivElement>(null);
+  const tabsNavRef = useRef<HTMLElement>(null);
+  const tabButtonRefs = useRef<Partial<Record<TabKey, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = tabsNavRef.current;
+      const activeButton = tabButtonRefs.current[tab];
+      if (!nav || !activeButton) return;
+      setIndicator({ left: activeButton.offsetLeft, width: activeButton.offsetWidth });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const nav = tabsNavRef.current;
+    const observer =
+      nav && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (nav && observer) observer.observe(nav);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  }, [tab, lang]);
   const { t } = useLang();
   const tabLabel = (key: TabKey) => (key === 'all' ? t('tabAll') : key === 'shop' ? t('tabShops') : t('tabGarages'));
 
@@ -144,11 +166,14 @@ export default function Header({
           Rentiva
         </button>
 
-        <nav className="header-tabs" aria-label={lang === 'en' ? 'Place categories' : 'تصنيفات الأماكن'}>
+        <nav className="header-tabs" aria-label={lang === 'en' ? 'Place categories' : 'تصنيفات الأماكن'} ref={tabsNavRef}>
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
+              ref={(el) => {
+                tabButtonRefs.current[t.key] = el;
+              }}
               className={`header-tab ${tab === t.key ? 'is-active' : ''}`}
               onClick={() => onTabChange(t.key)}
               aria-pressed={tab === t.key}
@@ -157,6 +182,15 @@ export default function Header({
               <span>{tabLabel(t.key)}</span>
             </button>
           ))}
+          <span
+            className="header-tab-indicator"
+            aria-hidden="true"
+            style={
+              indicator
+                ? { left: indicator.left, width: indicator.width, opacity: 1 }
+                : undefined
+            }
+          />
         </nav>
 
         <div className="header-actions">
