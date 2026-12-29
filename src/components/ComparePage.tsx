@@ -33,7 +33,8 @@ export function CompareBar({ count, onOpen, onClear }: BarProps) {
 }
 
 function ComparePhoto({ listing }: { listing: Listing }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const isRtl = lang === 'ar';
   const [index, setIndex] = useState(0);
   const count = photosFor(listing).length;
   const step = (dir: 1 | -1) => (e: React.MouseEvent) => {
@@ -41,16 +42,19 @@ function ComparePhoto({ listing }: { listing: Listing }) {
     e.preventDefault();
     setIndex((i) => (count > 0 ? ((i + dir) % count + count) % count : 0));
   };
+  // Physical positioning is in CSS ([dir=rtl] swaps left/right px for is-next/is-prev):
+  // Arabic: NEXT on LEFT ‹ advances (+1), PREVIOUS on RIGHT › returns (-1)
+  // English: NEXT on RIGHT › advances (+1), PREVIOUS on LEFT ‹ returns (-1)
   return (
     <span className="compare-photo-wrap">
       <ListingArt listing={listing} index={index} seed={listing.id} />
       {count > 1 && (
         <>
           <button type="button" className="carousel-arrow is-prev" onClick={step(-1)} aria-label={t('previousPhoto')}>
-            <span aria-hidden="true">‹</span>
+            <span aria-hidden="true">{isRtl ? '‹' : '‹'}</span>
           </button>
           <button type="button" className="carousel-arrow is-next" onClick={step(1)} aria-label={t('nextPhoto')}>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">{isRtl ? '›' : '›'}</span>
           </button>
         </>
       )}

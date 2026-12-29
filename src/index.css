@@ -6512,8 +6512,11 @@ html.dark .landing-search-btn {
   z-index: 3;
   padding: 0 0 2px;
 }
-.carousel-arrow.is-prev { left: 8px; }
-.carousel-arrow.is-next { right: 8px; }
+/* Physical left/right (not logical start/end): LTR prev=left, next=right; RTL swaps sides. */
+.carousel-arrow.is-prev { left: 8px; right: auto; }
+.carousel-arrow.is-next { right: 8px; left: auto; }
+[dir="rtl"] .carousel-arrow.is-prev { right: 8px; left: auto; }
+[dir="rtl"] .carousel-arrow.is-next { left: 8px; right: auto; }
 .carousel-arrow:hover { background: rgba(255, 255, 255, 0.9); }
 .carousel-arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (min-width: 768px) {

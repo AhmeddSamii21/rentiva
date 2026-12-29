@@ -36,6 +36,10 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
     e.stopPropagation();
     setPhotoIndex((i) => (photoCount > 0 ? ((i + dir) % photoCount + photoCount) % photoCount : 0));
   };
+  // Physical positioning is in CSS ([dir=rtl] swaps left/right px for is-next/is-prev):
+  // Arabic: NEXT on LEFT ‹ advances (+1), PREVIOUS on RIGHT › returns (-1)
+  // English: NEXT on RIGHT › advances (+1), PREVIOUS on LEFT ‹ returns (-1)
+  const isRtl = lang === 'ar';
 
   useEffect(() => {
     const sync = () => setInCompare(loadCompareIds().includes(listing.id));
@@ -57,7 +61,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
               onClick={stepPhoto(-1)}
               aria-label={t('previousPhoto')}
             >
-              <span aria-hidden="true">‹</span>
+              <span aria-hidden="true">{isRtl ? '‹' : '‹'}</span>
             </button>
             <button
               type="button"
@@ -65,7 +69,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
               onClick={stepPhoto(1)}
               aria-label={t('nextPhoto')}
             >
-              <span aria-hidden="true">›</span>
+              <span aria-hidden="true">{isRtl ? '›' : '›'}</span>
             </button>
           </>
         )}
