@@ -1,0 +1,22 @@
+/* Rentiva listing page upgrade */
+.detail-title { font-size: 22px; line-height: 1.5; }
+.detail-section { border-bottom: 1px solid var(--hairline); }
+.highlight-icon, .spec-icon { width: 44px; height: 44px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
+.specs-grid { gap: 10px; }
+.spec-row { border: 1px solid var(--hairline); border-radius: 18px; padding: 12px; }
+.location-bar-track { height: 8px !important; border-radius: 999px; overflow: hidden; }
+.owner-card { border: 1px solid var(--hairline) !important; border-radius: 24px !important; box-shadow: 0 6px 20px rgba(0,0,0,.08) !important; }
+.booking-card { border-radius: 24px !important; box-shadow: 0 12px 34px rgba(7,60,64,.14) !important; }
+.booking-btn, .mobile-booking-btn, .offer-btn, .owner-message-btn, .contract-open-btn, .detail-more-btn { border-radius: 999px !important; }
+.gallery-circle-btn { background: rgba(255,255,255,.78) !important; color: #222 !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0 !important; }
+.gallery-mosaic { border-radius: 24px; overflow: hidden; }
+@media (max-width: 899px) {
+  .gallery-mobile { margin-bottom: 0; }
+  .mobile-booking-bar { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: color-mix(in srgb, var(--surface) 80%, transparent) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; }
+}
+.specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 899px) {
+  .spec-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .spec-icon { width: 40px; height: 40px; }
+}
+.spec-row, .spec-text { min-width: 0; } .spec-text { max-width: 100%; } .spec-label, .spec-value { white-space: normal !important; overflow-wrap: break-word; }
