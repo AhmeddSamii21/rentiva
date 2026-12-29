@@ -41,3 +41,39 @@
   [dir="ltr"] .home-hero-text { margin-left: 0; margin-right: 28%; }
   .home-hero-title { font-size: 24px !important; }
 }
+
+.home-quick-filters {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  overflow-x: auto;
+  margin: 14px auto 22px;
+  padding: 2px 1px 8px;
+  scrollbar-width: none;
+}
+.home-quick-filters::-webkit-scrollbar { display: none; }
+.home-quick-filter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.home-quick-filter:hover { border-color: var(--ink); }
+@media (max-width: 899px) {
+  .home-quick-filters {
+    justify-content: flex-start;
+    margin-inline: -4px;
+  }
+}

@@ -1121,6 +1121,20 @@ export default function App() {
     setTab('all');
   };
 
+  const applyQuickFilter = (chip: string | null, maxPrice = '') => {
+    setAppliedFilters({ ...EMPTY_FILTERS, maxPrice });
+    setExtraChips(chip ? [chip] : []);
+    openResults();
+    setResultsMapOpen(false);
+  };
+
+  const openHomeMap = () => {
+    setAppliedFilters(EMPTY_FILTERS);
+    setExtraChips([]);
+    openResults();
+    setResultsMapOpen(true);
+  };
+
   const handleChipClick = (key: string) => {
     if (key === 'shop' || key === 'garage') {
       setTab((prev) => (prev === key ? 'all' : key));
@@ -1678,6 +1692,28 @@ export default function App() {
           }}
           onMaxPriceChange={(maxPrice) => setAppliedFilters((f) => ({ ...f, maxPrice }))}
         />
+
+        <div className="home-quick-filters" aria-label={lang === 'en' ? 'Quick filters' : 'فلاتر سريعة'}>
+          <button type="button" className="home-quick-filter" onClick={openHomeMap}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+              <path d="M9 3v15M15 6v15" />
+            </svg>
+            <span>{lang === 'en' ? 'Show map' : 'شوف على الخريطة'}</span>
+          </button>
+          <button type="button" className="home-quick-filter" onClick={() => applyQuickFilter(null, '10000')}>
+            {lang === 'en' ? 'Under EGP 10k' : 'أقل من 10 آلاف'}
+          </button>
+          <button type="button" className="home-quick-filter" onClick={() => applyQuickFilter('verified')}>
+            {lang === 'en' ? 'Visit verified' : 'موثّق بزيارة'}
+          </button>
+          <button type="button" className="home-quick-filter" onClick={() => applyQuickFilter('outdoor')}>
+            {lang === 'en' ? 'Outdoor' : 'أوت دور'}
+          </button>
+          <button type="button" className="home-quick-filter" onClick={() => applyQuickFilter('quality85')}>
+            {lang === 'en' ? 'Place score 85+' : 'درجة مكان 85+'}
+          </button>
+        </div>
 
         {!heroDismissed && (
           <section className="home-hero-band">
