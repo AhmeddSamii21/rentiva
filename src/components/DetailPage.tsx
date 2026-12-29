@@ -113,6 +113,13 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
   const ceiling = (3 + (h % 4) * 0.5).toFixed(1).replace('.', ',');
   const outdoor = listing.features.some((f) => f.includes('أوت') || f.includes('تراس') || f.includes('خارجي'));
   const loading = listing.features.some((f) => f.includes('تحميل'));
+  // Values the add-listing form can actually supply via its spec chips.
+  // Demo listings keep their seeded/hash-derived specs unchanged; for
+  // user-created listings anything not entered here is "غير محدد".
+  const readyFinishing = listing.features.some((f) => f.includes('تشطيب جاهز'));
+  const fullFinishing = listing.features.some((f) => f.includes('تشطيب كامل'));
+  const hasCameras = listing.features.some((f) => f.includes('كاميرات'));
+  const has24hAccess = listing.features.some((f) => f.includes('دخول 24 ساعة'));
   const quality = Math.round(listing.score * 10);
 
   if (lang === 'en') {
@@ -126,26 +133,26 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
             : 'cars';
     const specsEn = isShop
       ? [
-          { icon: 'check', label: 'Finishing', value: listing.features.some((f) => f.includes('تشطيب جاهز')) ? 'Ready commercial finishing' : 'Ready to operate immediately' },
-          { icon: 'shield', label: 'License', value: h % 3 === 0 ? 'Valid license' : 'Eligible for a commercial license' },
+          { icon: 'check', label: 'Finishing', value: isDemo ? (readyFinishing ? 'Ready commercial finishing' : 'Ready to operate immediately') : readyFinishing ? 'Ready commercial finishing' : fullFinishing ? 'Full finishing' : 'Not specified' },
+          { icon: 'shield', label: 'License', value: isDemo ? (h % 3 === 0 ? 'Valid license' : 'Eligible for a commercial license') : 'Not specified' },
           { icon: 'ruler', label: 'Area', value: `${formatNumber(listing.sizeM2)} m²` },
-          { icon: 'door', label: 'Frontage width', value: `${frontage} m` },
-          { icon: 'up', label: 'Ceiling height', value: `${ceiling} m` },
-          { icon: 'sun', label: 'Outdoor area', value: outdoor ? 'Available' : 'Not available' },
-          { icon: 'truck', label: 'Loading door', value: loading ? 'Loading door included' : 'Not available' },
+          { icon: 'door', label: 'Frontage width', value: isDemo ? `${frontage} m` : 'Not specified' },
+          { icon: 'up', label: 'Ceiling height', value: isDemo ? `${ceiling} m` : 'Not specified' },
+          { icon: 'sun', label: 'Outdoor area', value: outdoor ? 'Available' : isDemo ? 'Not available' : 'Not specified' },
+          { icon: 'truck', label: 'Loading door', value: loading ? 'Loading door included' : isDemo ? 'Not available' : 'Not specified' },
         ]
       : [
-          { icon: 'door', label: 'Door width', value: `${doorWidth} m` },
-          { icon: 'up', label: 'Internal height', value: `${ceiling} m` },
-          { icon: 'camera', label: 'CCTV cameras', value: h % 2 === 0 ? 'Cameras installed' : 'Not available' },
-          { icon: 'shield', label: 'Security', value: h % 2 === 0 ? 'Card access + cameras' : 'Card access' },
-          { icon: 'clock', label: 'Access', value: 'Available around the clock' },
-          { icon: 'bolt', label: 'Water & electricity', value: 'Both available inside' },
+          { icon: 'door', label: 'Door width', value: isDemo ? `${doorWidth} m` : 'Not specified' },
+          { icon: 'up', label: 'Internal height', value: isDemo ? `${ceiling} m` : 'Not specified' },
+          { icon: 'camera', label: 'CCTV cameras', value: isDemo ? (h % 2 === 0 ? 'Cameras installed' : 'Not available') : hasCameras ? 'Cameras installed' : 'Not specified' },
+          { icon: 'shield', label: 'Security', value: isDemo ? (h % 2 === 0 ? 'Card access + cameras' : 'Card access') : 'Not specified' },
+          { icon: 'clock', label: 'Access', value: isDemo ? 'Available around the clock' : has24hAccess ? 'Available around the clock' : 'Not specified' },
+          { icon: 'bolt', label: 'Water & electricity', value: isDemo ? 'Both available inside' : 'Not specified' },
         ];
     const highlightsEn = isShop
       ? [
           { icon: 'pin', title: `Prime location in ${placeName(listing.city)}`, sub: `High street traffic, suitable for ${activityEn}` },
-          { icon: 'key', title: 'Ready for immediate handover', sub: `${translateFeature(listing.features[0], 'en')} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Finishing ready to operate'}` },
+          { icon: 'key', title: 'Ready for immediate handover', sub: `${listing.features[0] ? translateFeature(listing.features[0], 'en') : isDemo ? '' : 'Not specified'} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : isDemo ? 'Finishing ready to operate' : 'Not specified'}` },
           {
             icon: 'shield',
             title: listing.verifiedAt ? 'Verified by a site visit' : 'Full details shown',
@@ -153,8 +160,8 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
           },
         ]
       : [
-          { icon: 'pin', title: `Easy access in ${placeName(listing.city)}`, sub: hasDistinctArea ? `${placeName(rawArea)} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road'}` : (listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Near the main road') },
-          { icon: 'door', title: 'Secure protected door', sub: `${translateFeature(listing.features[0], 'en')} · Suitable for a car or storage` },
+          { icon: 'pin', title: `Easy access in ${placeName(listing.city)}`, sub: hasDistinctArea ? `${placeName(rawArea)} · ${listing.features[1] ? translateFeature(listing.features[1], 'en') : isDemo ? 'Near the main road' : 'Not specified'}` : (listing.features[1] ? translateFeature(listing.features[1], 'en') : isDemo ? 'Near the main road' : 'Not specified') },
+          { icon: 'door', title: 'Secure protected door', sub: `${listing.features[0] ? translateFeature(listing.features[0], 'en') : isDemo ? '' : 'Not specified'} · Suitable for a car or storage` },
           {
             icon: 'shield',
             title: listing.verifiedAt ? 'Verified by a site visit' : 'Full details shown',
@@ -162,13 +169,19 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
           },
         ];
     return {
-      frontageOrDoor: isShop ? `Frontage ${frontage} m` : `Door ${doorWidth} m wide`,
+      frontageOrDoor: isDemo ? (isShop ? `Frontage ${frontage} m` : `Door ${doorWidth} m wide`) : 'Not specified',
       finishing: isShop
-        ? listing.features.some((f) => f.includes('تشطيب جاهز'))
-          ? 'Ready finishing'
-          : 'Commercial finishing'
-        : (listing.features[1] ? translateFeature(listing.features[1], 'en') : 'Concrete floor'),
-      ceilingHeight: ceiling,
+        ? isDemo
+          ? readyFinishing
+            ? 'Ready finishing'
+            : 'Commercial finishing'
+          : readyFinishing
+            ? 'Ready finishing'
+            : fullFinishing
+              ? 'Full finishing'
+              : 'Not specified'
+        : (listing.features[1] ? translateFeature(listing.features[1], 'en') : isDemo ? 'Concrete floor' : 'Not specified'),
+      ceilingHeight: isDemo ? ceiling : 'Not specified',
       specs: specsEn,
       highlights: highlightsEn,
       locationScores: [
@@ -185,27 +198,27 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
 
   const specs = isShop
     ? [
-        { icon: 'check', label: 'التشطيب', value: listing.features.some((f) => f.includes('تشطيب جاهز')) ? 'تشطيب تجاري جاهز' : 'جاهز للتشغيل فوراً' },
-        { icon: 'shield', label: 'الترخيص', value: h % 3 === 0 ? 'رخصة سارية' : 'قابل للترخيص التجاري' },
+        { icon: 'check', label: 'التشطيب', value: isDemo ? (readyFinishing ? 'تشطيب تجاري جاهز' : 'جاهز للتشغيل فوراً') : readyFinishing ? 'تشطيب تجاري جاهز' : fullFinishing ? 'تشطيب كامل' : 'غير محدد' },
+        { icon: 'shield', label: 'الترخيص', value: isDemo ? (h % 3 === 0 ? 'رخصة سارية' : 'قابل للترخيص التجاري') : 'غير محدد' },
         { icon: 'ruler', label: 'المساحة', value: `${formatNumber(listing.sizeM2)} م²` },
-        { icon: 'door', label: 'عرض الواجهة', value: `${frontage} م` },
-        { icon: 'up', label: 'ارتفاع السقف', value: `${ceiling} م` },
-        { icon: 'sun', label: 'أوت دور', value: outdoor ? 'متاح' : 'غير متاح' },
-        { icon: 'truck', label: 'باب التحميل', value: loading ? 'يوجد باب تحميل' : 'غير متوفر' },
+        { icon: 'door', label: 'عرض الواجهة', value: isDemo ? `${frontage} م` : 'غير محدد' },
+        { icon: 'up', label: 'ارتفاع السقف', value: isDemo ? `${ceiling} م` : 'غير محدد' },
+        { icon: 'sun', label: 'أوت دور', value: outdoor ? 'متاح' : isDemo ? 'غير متاح' : 'غير محدد' },
+        { icon: 'truck', label: 'باب التحميل', value: loading ? 'يوجد باب تحميل' : isDemo ? 'غير متوفر' : 'غير محدد' },
       ]
     : [
-        { icon: 'door', label: 'عرض الباب', value: `${doorWidth} م` },
-        { icon: 'up', label: 'الارتفاع الداخلي', value: `${ceiling} م` },
-        { icon: 'camera', label: 'كاميرات مراقبة', value: h % 2 === 0 ? 'يوجد كاميرات' : 'غير متوفر' },
-        { icon: 'shield', label: 'الأمن', value: h % 2 === 0 ? 'دخول ذاتي بالبطاقة + كاميرات' : 'دخول ذاتي بالبطاقة' },
-        { icon: 'clock', label: 'الدخول', value: 'متاح على مدار الساعة' },
-        { icon: 'bolt', label: 'مياه وكهرباء', value: 'متوفران داخل المكان' },
+        { icon: 'door', label: 'عرض الباب', value: isDemo ? `${doorWidth} م` : 'غير محدد' },
+        { icon: 'up', label: 'الارتفاع الداخلي', value: isDemo ? `${ceiling} م` : 'غير محدد' },
+        { icon: 'camera', label: 'كاميرات مراقبة', value: isDemo ? (h % 2 === 0 ? 'يوجد كاميرات' : 'غير متوفر') : hasCameras ? 'يوجد كاميرات' : 'غير محدد' },
+        { icon: 'shield', label: 'الأمن', value: isDemo ? (h % 2 === 0 ? 'دخول ذاتي بالبطاقة + كاميرات' : 'دخول ذاتي بالبطاقة') : 'غير محدد' },
+        { icon: 'clock', label: 'الدخول', value: isDemo ? 'متاح على مدار الساعة' : has24hAccess ? 'متاح على مدار الساعة' : 'غير محدد' },
+        { icon: 'bolt', label: 'مياه وكهرباء', value: isDemo ? 'متوفران داخل المكان' : 'غير محدد' },
       ];
 
   const highlights = isShop
     ? [
         { icon: 'pin', title: `موقع حيوي في ${listing.city}`, sub: `حركة الشارع عالية ومناسب لنشاط «${listing.activity}»` },
-        { icon: 'key', title: 'جاهز للاستلام الفوري', sub: `${listing.features[0]} · ${listing.features[1] ?? 'تشطيب مناسب للتشغيل'}` },
+        { icon: 'key', title: 'جاهز للاستلام الفوري', sub: `${listing.features[0] ?? (isDemo ? '' : 'غير محدد')} · ${listing.features[1] ?? (isDemo ? 'تشطيب مناسب للتشغيل' : 'غير محدد')}` },
         {
           icon: 'shield',
           title: listing.verifiedAt ? 'موثّق بزيارة ميدانية' : 'بيانات موضحة بالكامل',
@@ -213,8 +226,8 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
         },
       ]
     : [
-        { icon: 'pin', title: `دخول سهل في ${listing.city}`, sub: hasDistinctArea ? `${rawArea} · ${listing.features[1] ?? 'قريب من الطريق الرئيسي'}` : (listing.features[1] ?? 'قريب من الطريق الرئيسي') },
-        { icon: 'door', title: 'باب آمن ومحمي', sub: `${listing.features[0]} · مناسب لعربية أو تخزين` },
+        { icon: 'pin', title: `دخول سهل في ${listing.city}`, sub: hasDistinctArea ? `${rawArea} · ${listing.features[1] ?? (isDemo ? 'قريب من الطريق الرئيسي' : 'غير محدد')}` : (listing.features[1] ?? (isDemo ? 'قريب من الطريق الرئيسي' : 'غير محدد')) },
+        { icon: 'door', title: 'باب آمن ومحمي', sub: `${listing.features[0] ?? (isDemo ? '' : 'غير محدد')} · مناسب لعربية أو تخزين` },
         {
           icon: 'shield',
           title: listing.verifiedAt ? 'موثّق بزيارة ميدانية' : 'بيانات موضحة بالكامل',
@@ -229,13 +242,19 @@ function derive(listing: Listing, lang: 'ar' | 'en' = 'ar'): Derived {
   ];
 
   return {
-    frontageOrDoor: isShop ? `واجهة ${frontage} م` : `باب بعرض ${doorWidth} م`,
+    frontageOrDoor: isDemo ? (isShop ? `واجهة ${frontage} م` : `باب بعرض ${doorWidth} م`) : 'غير محدد',
     finishing: isShop
-      ? listing.features.some((f) => f.includes('تشطيب جاهز'))
-        ? 'تشطيب جاهز'
-        : 'تشطيب تجاري'
-      : listing.features[1] ?? 'أرضية خرسانية',
-    ceilingHeight: ceiling,
+      ? isDemo
+        ? readyFinishing
+          ? 'تشطيب جاهز'
+          : 'تشطيب تجاري'
+        : readyFinishing
+          ? 'تشطيب جاهز'
+          : fullFinishing
+            ? 'تشطيب كامل'
+            : 'غير محدد'
+      : listing.features[1] ?? (isDemo ? 'أرضية خرسانية' : 'غير محدد'),
+    ceilingHeight: isDemo ? ceiling : 'غير محدد',
     specs,
     highlights,
     locationScores,
@@ -318,16 +337,29 @@ export default function DetailPage({
     bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const isDemo = isDemoListingId(listing.id);
+  const featuresTextEn = listing.features.map((f) => translateFeature(f, 'en')).join(', ');
+  const featuresTextAr = listing.features.join(' و');
   const descriptionShort = en
     ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${placeLabel} — ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}, ready to operate depending on your activity and licenses.`
     : hasDistinctArea
       ? `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${rawArea} بـ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`
       : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.city}، بـ${listing.features.join(' و')}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج، مناسب للتشغيل الفوري حسب طبيعة النشاط والتراخيص المطلوبة.`;
+  const descriptionShortUser = en
+    ? `A ${listing.activity === 'جراج عربية' ? 'garage' : 'shop'} space of ${formatNumber(listing.sizeM2)} m² in ${placeLabel}${featuresTextEn ? ` — ${featuresTextEn}` : ''}. Monthly rent EGP ${formatNumber(listing.monthlyRent)}.`
+    : hasDistinctArea
+      ? `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${rawArea} بـ${listing.city}${featuresTextAr ? `، بـ${featuresTextAr}` : ''}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج.`
+      : `مكان ${listing.activity} بمساحة ${formatNumber(listing.sizeM2)} م² في ${listing.city}${featuresTextAr ? `، بـ${featuresTextAr}` : ''}. إيجار شهري ${formatNumber(listing.monthlyRent)} ج.`;
   const descriptionLong = en
     ? `Located in ${placeLabel}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m² with a ${d.ceilingHeight} m ceiling, featuring ${listing.features.map((f) => translateFeature(f, 'en')).join(', ')}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
     : hasDistinctArea
       ? `يقع المكان في قلب ${listing.city} بمنطقة ${rawArea}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`
       : `يقع المكان في قلب ${listing.city}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م² بارتفاع سقف ${d.ceilingHeight} م، مع ${listing.features.join(' و')}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
+  const descriptionLongUser = en
+    ? `Located in ${placeLabel}, close to main roads and daily services. Interior area ${formatNumber(listing.sizeM2)} m²${featuresTextEn ? `, featuring ${featuresTextEn}` : ''}. A site viewing is the surest way to confirm the place fits your activity — check the payment plan before booking: first payment EGP ${formatNumber(firstPayment(listing))} covers rent, deposit and commission.`
+    : hasDistinctArea
+      ? `يقع المكان في قلب ${listing.city} بمنطقة ${rawArea}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م²${featuresTextAr ? `، مع ${featuresTextAr}` : ''}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`
+      : `يقع المكان في قلب ${listing.city}، على مسافة قريبة من الطرق والخدمات اليومية. المساحة الداخلية ${formatNumber(listing.sizeM2)} م²${featuresTextAr ? `، مع ${featuresTextAr}` : ''}. المعاينة على الطبيعة هي الطريقة الأضمن للتأكد من مطابقة المكان لنشاطك، ويمكنك التأكد قبل الحجز من خطة الدفع: أول دفعة ${formatNumber(firstPayment(listing))} ج تشمل الإيجار والتأمين والعمولة.`;
 
   const shareIcon = (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -488,8 +520,8 @@ export default function DetailPage({
             </section>
 
             <section className="detail-section">
-              <p className="detail-description">{listing.description || descriptionShort}</p>
-              {expanded && !listing.description && <p className="detail-description">{descriptionLong}</p>}
+              <p className="detail-description">{listing.description || (isDemo ? descriptionShort : descriptionShortUser)}</p>
+              {expanded && !listing.description && <p className="detail-description">{isDemo ? descriptionLong : descriptionLongUser}</p>}
               <button type="button" className="detail-more-btn" onClick={() => setExpanded((e) => !e)}>
                 {expanded ? t('showLess') : t('showMore')}
               </button>

@@ -120,7 +120,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
           <span className="listing-score">★ {listing.score.toFixed(1)}/10</span>
         </div>
         <p className="listing-sub">
-          {formatNumber(listing.sizeM2)} {lang === 'en' ? 'm²' : 'م²'} · {translateFeature(listing.features[0], lang)} · {t('qualityScore')} {quality}
+          {formatNumber(listing.sizeM2)} {lang === 'en' ? 'm²' : 'م²'} · {listing.features[0] ? translateFeature(listing.features[0], lang) : (lang === 'en' ? 'Not specified' : 'غير محدد')} · {t('qualityScore')} {quality}
         </p>
         <p className="listing-price">
           <strong>{lang === 'en' ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</strong>
