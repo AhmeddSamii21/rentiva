@@ -1681,6 +1681,7 @@ export default function App() {
 
         {!heroDismissed && (
           <section className="home-hero-band">
+            <img className="home-hero-img" src={FALLBACK_PHOTO} alt="" />
             <div className="home-hero-text">
               <h1 className="home-hero-title">
                 {lang === 'en' ? 'Find your next shop or garage in Egypt' : 'لاقي محلك أو جراجك الجاي في مصر'}

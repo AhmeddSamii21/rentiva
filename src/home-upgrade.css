@@ -1,0 +1,43 @@
+/* Rentiva home upgrade: load after index.css */
+.site-header { background: color-mix(in srgb, var(--surface) 72%, transparent) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 0 !important; box-shadow: 0 1px 14px rgba(7,60,64,.07); }
+.icon-btn { border: 0 !important; box-shadow: 0 3px 10px rgba(7,60,64,.09); background: var(--surface) !important; }
+
+.search-pill { border: 0 !important; box-shadow: 0 12px 34px rgba(7,60,64,.15) !important; background: var(--surface) !important; }
+.search-orb { background: linear-gradient(145deg,#13969b,#075e63 60%,#05474b) !important; box-shadow: 0 6px 16px rgba(7,94,99,.42); }
+
+.home-hero-band { position: relative; display: flex !important; align-items: stretch; gap: 0 !important; padding: 0 !important; overflow: hidden; background: var(--surface) !important; border: 1px solid var(--hairline) !important; border-radius: 24px !important; box-shadow: 0 6px 20px rgba(0,0,0,.08) !important; }
+.home-hero-img { position: absolute; top: 0; left: 0; width: 34%; height: 100%; object-fit: cover; }
+.home-hero-text { flex: 1; min-width: 0; margin-left: 34%; padding: 18px !important; }
+[dir="ltr"] .home-hero-img { left: auto; right: 0; }
+[dir="ltr"] .home-hero-text { margin-left: 0; margin-right: 34%; }
+.home-hero-title { color: var(--ink) !important; font-size: 19px !important; line-height: 1.45 !important; margin: 0 0 6px !important; }
+.home-hero-sub { color: var(--muted) !important; font-size: 13px !important; line-height: 1.7 !important; margin: 0 0 12px !important; }
+.home-hero-cta { background: var(--ink) !important; color: var(--surface) !important; border-radius: 12px !important; padding: 10px 18px !important; font-size: 13px !important; }
+.home-hero-dismiss { position: absolute !important; top: 10px; left: 10px; z-index: 2; width: 32px !important; height: 32px !important; min-width: 0 !important; min-height: 0 !important; background: #fff !important; color: #222 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+[dir="ltr"] .home-hero-dismiss { left: auto; right: 10px; }
+
+.rail-arrow { border: 0 !important; background: var(--surface) !important; box-shadow: 0 4px 12px rgba(7,60,64,.12); }
+.rail-title-arrow { color: var(--primary); }
+.rail-track { padding-bottom: 22px !important; }
+
+.activity-photo { border-radius: 20px !important; overflow: hidden; }
+.listing-photo { border-radius: 20px !important; overflow: hidden; }
+.listing-meta { padding: 10px 2px 0 !important; display: flex; flex-direction: column; gap: 4px; }
+.listing-price { order: 3; margin: 0 !important; }
+.listing-price strong { font-size: 17px; }
+.first-payment { display: block; font-size: 12px; margin-top: 2px; }
+.photo-badge, .compare-toggle-btn, .heart-btn { background: rgba(255,255,255,.72) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0 !important; border-radius: 999px !important; }
+.photo-badge, .compare-toggle-btn { color: #14282a !important; }
+.compare-toggle-btn.is-active { background: var(--primary) !important; color: #fff !important; }
+
+@media (max-width: 899px) {
+  .mobile-nav { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: color-mix(in srgb, var(--surface) 76%, transparent) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; padding-block: 6px !important; }
+  .mobile-nav-indicator { display: none !important; }
+  .mobile-nav-item.is-active { background: rgba(127,160,162,.18); border-radius: 20px; color: var(--primary); }
+}
+@media (min-width: 900px) {
+  .home-hero-img { width: 28%; }
+  .home-hero-text { margin-left: 28%; padding: 28px !important; }
+  [dir="ltr"] .home-hero-text { margin-left: 0; margin-right: 28%; }
+  .home-hero-title { font-size: 24px !important; }
+}

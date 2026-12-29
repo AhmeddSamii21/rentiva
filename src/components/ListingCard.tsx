@@ -125,7 +125,7 @@ export default function ListingCard({ listing, favourite, onToggleFavourite, onO
         <p className="listing-price">
           <strong>{lang === 'en' ? `EGP ${formatNumber(listing.monthlyRent)}` : `${formatNumber(listing.monthlyRent)} ج`}</strong>
           <span className="price-period"> {t('perMonth')}</span>
-          <span className="first-payment"> · {t('firstPayment')} {lang === 'en' ? `EGP ${formatNumber(firstPayment(listing))}` : `${formatNumber(firstPayment(listing))} ج`}</span>
+          <span className="first-payment"> {t('firstPayment')} {lang === 'en' ? `EGP ${formatNumber(firstPayment(listing))}` : `${formatNumber(firstPayment(listing))} ج`}</span>
         </p>
       </div>
     </article>
