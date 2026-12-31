@@ -112,7 +112,9 @@ export default function Header({
   onLogoClick,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLDivElement>(null);
+  const profileAnchorRef = useRef<HTMLDivElement>(null);
   const tabsNavRef = useRef<HTMLElement>(null);
   const tabButtonRefs = useRef<Partial<Record<TabKey, HTMLButtonElement | null>>>({});
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
@@ -139,14 +141,21 @@ export default function Header({
   const tabLabel = (key: TabKey) => (key === 'all' ? t('tabAll') : key === 'shop' ? t('tabShops') : t('tabGarages'));
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !profileMenuOpen) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (menuAnchorRef.current && !menuAnchorRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (menuOpen && menuAnchorRef.current && !menuAnchorRef.current.contains(target)) {
         setMenuOpen(false);
+      }
+      if (profileMenuOpen && profileAnchorRef.current && !profileAnchorRef.current.contains(target)) {
+        setProfileMenuOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setProfileMenuOpen(false);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -154,9 +163,14 @@ export default function Header({
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, profileMenuOpen]);
 
   const close = () => setMenuOpen(false);
+  const closeProfileMenu = () => setProfileMenuOpen(false);
+  const profileAct = (action: () => void) => () => {
+    closeProfileMenu();
+    action();
+  };
   const act = (message: string) => () => {
     close();
     onDemoAction(message);
@@ -229,31 +243,94 @@ export default function Header({
               </svg>
             )}
           </button>
-          <button
-            type="button"
-            className={`icon-btn profile-btn ${user ? 'is-logged' : ''}`}
-            onClick={() => (user ? setMenuOpen((o) => !o) : onProfileClick())}
-            aria-label={t('profile')}
-            aria-expanded={user ? menuOpen : undefined}
-          >
-            {user ? (
-              <span className="profile-initial">
-                {user.name.charAt(0)}
-                {verified && (
-                  <span className="verified-badge" aria-label={lang === 'en' ? 'Verified account' : 'حساب موثّق'}>
-                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                      <path d="M4 12.5l5 5L20 6.5" />
-                    </svg>
+          <div className="profile-anchor" ref={profileAnchorRef}>
+            <button
+              type="button"
+              className={`icon-btn profile-btn ${user ? 'is-logged' : ''}`}
+              onClick={() => (user ? setProfileMenuOpen((open) => !open) : onProfileClick())}
+              aria-label={t('profile')}
+              aria-expanded={user ? profileMenuOpen : undefined}
+              aria-haspopup={user ? 'menu' : undefined}
+            >
+              {user ? (
+                <span className="profile-initial">
+                  {user.name.charAt(0)}
+                  {verified && (
+                    <span className="verified-badge" aria-label={lang === 'en' ? 'Verified account' : 'حساب موثّق'}>
+                      <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                        <path d="M4 12.5l5 5L20 6.5" />
+                      </svg>
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.6" />
+                  <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
+                </svg>
+              )}
+            </button>
+
+            {user && profileMenuOpen && (
+              <div className="account-menu profile-menu" role="menu">
+                <div className="profile-menu-identity">
+                  <span className="profile-menu-avatar" aria-hidden="true">{user.name.charAt(0)}</span>
+                  <span className="profile-menu-name-wrap">
+                    <strong className="profile-menu-name">{user.name}</strong>
+                    {verified && <span className="profile-menu-verified">{t('verified')}</span>}
                   </span>
+                </div>
+
+                <p className="menu-group">{lang === 'en' ? 'For owners' : 'للمالك'}</p>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenDashboard)}>
+                  <span>{t('ownerDashboard')}</span>
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenPlans)}>
+                  <span>{t('ownerPlans')}</span>
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenPayments)}>
+                  <span>{t('payments')}</span>
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenInvoices)}>
+                  <span>{t('myInvoices')}</span>
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(() => onDemoAction(lang === 'en' ? 'Landlord invite link copied' : 'اتنسخ رابط دعوة مالك مكان'))}>
+                  <span>{t('inviteOwner')}</span>
+                </button>
+                {showAdmin && (
+                  <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenAdmin)}>
+                    <span>{t('adminPanel')}</span>
+                    <span className="menu-demo-chip">{lang === 'en' ? 'Demo' : 'تجريبي'}</span>
+                  </button>
                 )}
-              </span>
-            ) : (
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.6" />
-                <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
-              </svg>
+
+                <p className="menu-group">{lang === 'en' ? 'Account' : 'الحساب'}</p>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenProfile)}>
+                  <span>{t('myProfile')}</span>
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenVerification)}>
+                  <span>{t('verifyAccount')}</span>
+                  {verified && <span className="menu-verified-chip">{t('verified')}</span>}
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenNotifications)}>
+                  <span>{t('notifications')}</span>
+                  {notificationCount > 0 && <span className="menu-verified-chip">{notificationCount}</span>}
+                </button>
+                <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onOpenLanding)}>
+                  <span>{t('aboutRentiva')}</span>
+                </button>
+                {canInstall && (
+                  <button type="button" className="menu-row" role="menuitem" onClick={profileAct(onInstallApp)}>
+                    <span>{t('installApp')}</span>
+                  </button>
+                )}
+                <div className="menu-divider" aria-hidden="true" />
+                <button type="button" className="menu-row profile-menu-logout" role="menuitem" onClick={profileAct(onLogout)}>
+                  <span>{t('logout')}</span>
+                </button>
+              </div>
             )}
-          </button>
+          </div>
 
           <div className="menu-anchor" ref={menuAnchorRef}>
             <button

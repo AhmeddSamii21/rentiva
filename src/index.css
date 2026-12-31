@@ -1552,16 +1552,34 @@ html.dark .booking-error {
 }
 
 /* ---- Phase 3: account menu ---- */
-.menu-anchor {
+.menu-anchor,
+.profile-anchor {
   position: relative;
   display: inline-flex;
 }
 
 .profile-btn.is-logged {
-  background: var(--primary);
+  width: 40px;
+  height: 40px;
+  background: #075e63;
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
+  line-height: 1;
+}
+
+.profile-btn:not(.is-logged) {
+  background: #ffffff;
+  color: #222222;
+}
+
+html.dark .profile-btn:not(.is-logged) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html.dark .profile-btn.is-logged {
+  color: #ffffff;
 }
 
 .account-menu {
@@ -1569,7 +1587,7 @@ html.dark .booking-error {
   top: calc(100% + 10px);
   inset-inline-end: 0;
   width: 265px;
-  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 88px);
   overflow-y: auto;
   background: var(--surface);
   color: var(--ink);
@@ -1578,6 +1596,48 @@ html.dark .booking-error {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
   padding: 8px 0;
   z-index: 45;
+}
+
+.profile-menu-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+}
+
+.profile-menu-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: #075e63;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.profile-menu-name-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile-menu-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu-verified {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .menu-row {
@@ -1669,8 +1729,7 @@ html.dark .booking-error {
   flex: none;
 }
 
-html.dark .menu-user-avatar,
-html.dark .profile-btn.is-logged {
+html.dark .menu-user-avatar {
   color: #06231f;
 }
 
@@ -2016,7 +2075,7 @@ html.dark .favorites-primary-btn {
     border-inline-start: none;
     border-inline-end: none;
     border-top: none;
-    max-height: calc(100vh - 75px);
+    max-height: calc(100dvh - 88px);
     overflow-y: auto;
   }
 
@@ -4295,12 +4354,19 @@ html.dark .alert-delete:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .verified-badge {
   position: absolute;
   bottom: -3px;
-  inset-inline-end: -5px;
+  left: -5px;
+  right: auto;
   width: 15px;
   height: 15px;
   border-radius: 50%;
@@ -4309,7 +4375,7 @@ html.dark .alert-delete:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--surface);
+  border: 2px solid #ffffff;
 }
 
 .menu-verified-chip {
