@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Listing } from '../data/listings';
 import {
   CHIP_DEFS,
@@ -9,9 +9,10 @@ import {
 import SearchSelects, { type SelectProps } from './SearchSelects';
 import ListingCard from './ListingCard';
 import FiltersPanel from './FiltersPanel';
-import MapPanel from './MapPanel';
 import EmptyState from './EmptyState';
 import { useLang } from '../data/i18n';
+
+const MapPanel = lazy(() => import('./MapPanel'));
 
 const CHIP_EN: Record<string, string> = {
   all: 'All',
@@ -213,12 +214,14 @@ export default function ResultsPage({
           <div className="results-split">
             <div className="results-split-grid">{grid}</div>
             <div className="results-split-map">
-              <MapPanel
-                listings={listings}
-                highlightedId={highlightedId}
-                onMarkerClick={handleMarkerClick}
-                onMarkerHover={setHighlightedId}
-              />
+              <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-hidden="true" />}>
+                <MapPanel
+                  listings={listings}
+                  highlightedId={highlightedId}
+                  onMarkerClick={handleMarkerClick}
+                  onMarkerHover={setHighlightedId}
+                />
+              </Suspense>
             </div>
           </div>
         ) : (
@@ -238,12 +241,14 @@ export default function ResultsPage({
             <span className="map-sheet-count">{listings.length} {t('resultsAvailable')}</span>
           </div>
           <div className="map-sheet-map">
-            <MapPanel
-              listings={listings}
-              highlightedId={highlightedId}
-              onMarkerClick={handleMarkerClick}
-              onMarkerHover={setHighlightedId}
-            />
+            <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-hidden="true" />}>
+              <MapPanel
+                listings={listings}
+                highlightedId={highlightedId}
+                onMarkerClick={handleMarkerClick}
+                onMarkerHover={setHighlightedId}
+              />
+            </Suspense>
           </div>
           <div className="map-sheet-cards">
             {listings.map((listing) => (

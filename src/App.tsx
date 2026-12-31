@@ -1,34 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Header, { type TabKey } from './components/Header';
 import SearchBar from './components/SearchBar';
 import Rail from './components/Rail';
 import ListingCard from './components/ListingCard';
 import DetailPage from './components/DetailPage';
 import LoginModal from './components/LoginModal';
-import FavoritesPage from './components/FavoritesPage';
-import ResultsPage from './components/ResultsPage';
-import AlertsPage from './components/AlertsPage';
-import MyOffersPage from './components/MyOffersPage';
+import type { NewListingInput } from './components/AddListingPage';
 import ContractModal from './components/ContractModal';
-import HostLanding from './components/HostLanding';
-import AddListingPage, { type NewListingInput } from './components/AddListingPage';
-import OwnerDashboard from './components/OwnerDashboard';
 import MobileNav, { type MobileNavKey } from './components/MobileNav';
 import InfoModal, { type InfoTopic } from './components/InfoModal';
-import MessagesPage from './components/MessagesPage';
-import VerificationPage, { type VerificationInput } from './components/VerificationPage';
+import type { VerificationInput } from './components/VerificationPage';
 import { maskPhoneNumbers, simulatedReply, type ChatThread, type Verification } from './data/social';
-import NotificationsPage from './components/NotificationsPage';
-import PaymentsPage from './components/PaymentsPage';
-import PlansPage from './components/PlansPage';
+import type { PendingListing } from './components/AdminPage';
 import PaymentModal, { type PaymentIntent } from './components/PaymentModal';
-import AdminPage, { type PendingListing } from './components/AdminPage';
 import ComparePage, { CompareBar } from './components/ComparePage';
-import InvoicesPage from './components/InvoicesPage';
-import TenantProfilePage from './components/TenantProfilePage';
-import LandingPage from './components/LandingPage';
-import HelpCenterPage from './components/HelpCenterPage';
-import PoliciesPage, { type PolicyKey } from './components/PoliciesPage';
+import type { PolicyKey } from './components/PoliciesPage';
 import { DICT, LANG_KEY, LangContext, loadLang, type Lang } from './data/i18n';
 import { COMPARE_EVENT, loadCompareIds, saveCompareIds } from './data/compare';
 import {
@@ -63,6 +49,25 @@ import {
   settlePendingOffers,
   type Offer,
 } from './data/offers';
+
+const FavoritesPage = lazy(() => import('./components/FavoritesPage'));
+const ResultsPage = lazy(() => import('./components/ResultsPage'));
+const AlertsPage = lazy(() => import('./components/AlertsPage'));
+const MyOffersPage = lazy(() => import('./components/MyOffersPage'));
+const HostLanding = lazy(() => import('./components/HostLanding'));
+const AddListingPage = lazy(() => import('./components/AddListingPage'));
+const OwnerDashboard = lazy(() => import('./components/OwnerDashboard'));
+const MessagesPage = lazy(() => import('./components/MessagesPage'));
+const VerificationPage = lazy(() => import('./components/VerificationPage'));
+const NotificationsPage = lazy(() => import('./components/NotificationsPage'));
+const PaymentsPage = lazy(() => import('./components/PaymentsPage'));
+const PlansPage = lazy(() => import('./components/PlansPage'));
+const AdminPage = lazy(() => import('./components/AdminPage'));
+const InvoicesPage = lazy(() => import('./components/InvoicesPage'));
+const TenantProfilePage = lazy(() => import('./components/TenantProfilePage'));
+const LandingPage = lazy(() => import('./components/LandingPage'));
+const HelpCenterPage = lazy(() => import('./components/HelpCenterPage'));
+const PoliciesPage = lazy(() => import('./components/PoliciesPage'));
 
 const FAVOURITES_KEY = 'rentiva-favourites';
 const RECENT_KEY = 'rentiva-recent';
@@ -1418,6 +1423,7 @@ export default function App() {
         }}
       />
 
+      <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-hidden="true" />}>
       {selected ? (
         <DetailPage
           listing={selected}
@@ -1872,6 +1878,7 @@ export default function App() {
       </main>
       </>
       )}
+      </Suspense>
 
       <SiteFooter
         onOpenDashboard={openDashboard}
