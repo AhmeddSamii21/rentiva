@@ -8,11 +8,13 @@
 .owner-card { border: 1px solid var(--hairline) !important; border-radius: 24px !important; box-shadow: 0 6px 20px rgba(0,0,0,.08) !important; }
 .booking-card { border-radius: 24px !important; box-shadow: 0 12px 34px rgba(7,60,64,.14) !important; }
 .booking-btn, .mobile-booking-btn, .offer-btn, .owner-message-btn, .contract-open-btn, .detail-more-btn { border-radius: 999px !important; }
-.gallery-circle-btn { background: rgba(255,255,255,.78) !important; color: #222 !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0 !important; }
+.gallery-circle-btn { background: rgba(255,255,255,0.78) !important; color: #222222 !important; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 0 !important; }
+html.dark .gallery-circle-btn { background: rgba(28,36,40,0.78) !important; color: #f2f4f4 !important; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); }
 .gallery-mosaic { border-radius: 24px; overflow: hidden; }
 @media (max-width: 899px) {
   .gallery-mobile { margin-bottom: 0; }
-  .mobile-booking-bar { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: color-mix(in srgb, var(--surface) 80%, transparent) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; }
+  .mobile-booking-bar { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: rgba(255,255,255,0.72) !important; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; }
+  html.dark .mobile-booking-bar { background: rgba(18,24,27,0.72) !important; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
 }
 .specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (max-width: 899px) {

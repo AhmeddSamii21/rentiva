@@ -1,6 +1,8 @@
 /* Rentiva home upgrade: load after index.css */
-.site-header { background: color-mix(in srgb, var(--surface) 72%, transparent) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 0 !important; box-shadow: 0 1px 14px rgba(7,60,64,.07); }
+.site-header { background: rgba(255,255,255,0.72) !important; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom: 0 !important; box-shadow: 0 1px 14px rgba(7,60,64,.07); }
+html.dark .site-header { background: rgba(18,24,27,0.72) !important; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
 .icon-btn { border: 0 !important; box-shadow: 0 3px 10px rgba(7,60,64,.09); background: var(--surface) !important; }
+.icon-btn.profile-btn.is-logged { background: #075E63 !important; color: #ffffff !important; }
 
 .search-pill { border: 0 !important; box-shadow: 0 12px 34px rgba(7,60,64,.15) !important; background: var(--surface) !important; }
 .search-orb { background: linear-gradient(145deg,#13969b,#075e63 60%,#05474b) !important; box-shadow: 0 6px 16px rgba(7,94,99,.42); }
@@ -16,7 +18,7 @@
 .home-hero-dismiss { position: absolute !important; top: 10px; left: 10px; z-index: 2; width: 32px !important; height: 32px !important; min-width: 0 !important; min-height: 0 !important; background: #fff !important; color: #222 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 [dir="ltr"] .home-hero-dismiss { left: auto; right: 10px; }
 
-.rail-arrow { border: 0 !important; background: var(--surface) !important; box-shadow: 0 4px 12px rgba(7,60,64,.12); }
+.rail-arrow { border: 0 !important; background: rgba(255,255,255,0.78) !important; color: #222222 !important; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); box-shadow: 0 4px 12px rgba(7,60,64,.12); }
 .rail-title-arrow { color: var(--primary); }
 .rail-track { padding-bottom: 22px !important; }
 
@@ -26,12 +28,14 @@
 .listing-price { order: 3; margin: 0 !important; }
 .listing-price strong { font-size: 17px; }
 .first-payment { display: block; font-size: 12px; margin-top: 2px; }
-.photo-badge, .compare-toggle-btn, .heart-btn { background: rgba(255,255,255,.72) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0 !important; border-radius: 999px !important; }
-.photo-badge, .compare-toggle-btn { color: #14282a !important; }
-.compare-toggle-btn.is-active { background: var(--primary) !important; color: #fff !important; }
+.photo-badge, .compare-toggle-btn, .heart-btn { background: rgba(255,255,255,0.78) !important; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 0 !important; border-radius: 999px !important; }
+.carousel-arrow { background: rgba(255,255,255,0.78) !important; backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); border: 0 !important; }
+.photo-badge, .compare-toggle-btn, .carousel-arrow { color: #222222 !important; }
+.heart-glyph { color: rgba(0,0,0,0.72); -webkit-text-stroke: 1.2px #ffffff; }
+.compare-toggle-btn.is-active { background: rgba(255,255,255,0.78) !important; color: #222222 !important; border: 1px solid #075E63 !important; }
 
 @media (max-width: 899px) {
-  .mobile-nav { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: color-mix(in srgb, var(--surface) 76%, transparent) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; padding-block: 6px !important; }
+  .mobile-nav { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto !important; border: 0 !important; border-radius: 28px !important; background: rgba(255,255,255,0.72) !important; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 10px 30px rgba(7,60,64,.2) !important; padding-block: 6px !important; }
   .mobile-nav-indicator { display: none !important; }
   .mobile-nav-item.is-active { background: rgba(127,160,162,.18); border-radius: 20px; color: var(--primary); }
 }
@@ -92,4 +96,62 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .listing-photo, .activity-photo, .gallery-tile, .gallery-mobile-slide { animation: none; }
+}
+
+.site-header .icon-btn:not(.profile-btn.is-logged) {
+  background: rgba(255,255,255,0.78) !important;
+  color: #222222 !important;
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+.compare-bar {
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+html.dark .site-header .icon-btn:not(.profile-btn.is-logged),
+html.dark .photo-badge,
+html.dark .compare-toggle-btn,
+html.dark .heart-btn,
+html.dark .carousel-arrow,
+html.dark .rail-arrow {
+  background: rgba(28,36,40,0.78) !important;
+  color: #f2f4f4 !important;
+}
+
+html.dark .site-header .icon-btn:not(.profile-btn.is-logged) {
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+html.dark .photo-badge,
+html.dark .compare-toggle-btn,
+html.dark .heart-btn,
+html.dark .carousel-arrow,
+html.dark .rail-arrow {
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+html.dark .heart-glyph {
+  color: rgba(242,244,244,0.9);
+  -webkit-text-stroke: 1.2px #1c2428;
+}
+
+html.dark .compare-toggle-btn.is-active {
+  border-color: #2fa8a0 !important;
+}
+
+html.dark .site-header .icon-btn.profile-btn.is-logged {
+  background: #075E63 !important;
+  color: #ffffff !important;
+}
+
+html.dark .mobile-nav,
+html.dark .compare-bar {
+  background: rgba(18,24,27,0.72) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
